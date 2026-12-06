@@ -1,0 +1,2992 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSK 1 复习助手 / HSK 1 Study Studio</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              300: '#5EEAD4',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F7F9FB;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Gentle Shake Animation for Wrong Match */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    /* Subtle Fade In */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal (No native confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-fade-in">
+      <h3 id="confirm-title" class="text-lg font-semibold text-slate-900 mb-2">确认操作 / Confirm</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          取消 / Cancel
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition">
+          确认 / Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Brand Logo & Back to Home Button -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <a id="back-home-link" href="https://teachingtools-6lb5.netlify.app/" onclick="handleBackHome(event)" title="回首页 / Back to Home" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-semibold transition flex items-center gap-1 shrink-0 cursor-pointer">
+              <span>←</span>
+              <span>回首页</span>
+              <span class="hidden sm:inline">/ Home</span>
+            </a>
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('quiz-hub')">
+              <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+                1
+              </div>
+              <div>
+                <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">HSK 1 复习助手</h1>
+                <p class="text-xs text-slate-500 font-medium">HSK 1 Study Studio</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="main-nav" class="flex items-center gap-1 overflow-x-auto pb-0 -mb-px no-scrollbar">
+        <button data-tab="quiz-hub" onclick="switchTab('quiz-hub')" class="nav-tab whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition flex items-center gap-1.5">
+          <span>词库与测试</span>
+          <span class="text-xs opacity-75">/ Quiz Hub</span>
+        </button>
+        <button data-tab="flashcards" onclick="switchTab('flashcards')" class="nav-tab whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 transition flex items-center gap-1.5">
+          <span>语音闪卡</span>
+          <span class="text-xs opacity-75">/ Flashcards</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: QUIZ HUB (词库与测试) ==================== -->
+    <section id="view-quiz-hub" class="view-section space-y-6 animate-fade-in">
+
+      <!-- Lesson Selector Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <div class="mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">1. 选择复习范围 / Select Lesson</h2>
+        </div>
+
+        <!-- Quick Selection Buttons -->
+        <div class="flex flex-wrap items-center gap-2 mb-4 pb-4 border-b border-slate-100">
+          <button onclick="selectLessonsPreset('all')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition">全选 / Select All</button>
+          <button onclick="selectLessonsPreset('clear')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition">清空 / Clear</button>
+          <span class="text-slate-300">|</span>
+          <button onclick="selectLessonsPreset('1-5')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition">L1–L5</button>
+          <button onclick="selectLessonsPreset('6-10')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition">L6–L10</button>
+          <button onclick="selectLessonsPreset('11-15')" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition">L11–L15</button>
+        </div>
+
+        <!-- Lesson 1-15 Pill Chips -->
+        <div id="lesson-chips-container" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-5 gap-2">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Quiz Settings & Modes Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 mb-4">2. 测试设置与题型 / Quiz Settings & Mode</h2>
+
+        <!-- Settings Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 mb-6">
+          <!-- Question Count -->
+          <div>
+            <div class="text-xs font-semibold text-slate-600 mb-2">题量 / Questions</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-count="10" onclick="setQuizCount(10)" class="count-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">10</button>
+              <button data-count="15" onclick="setQuizCount(15)" class="count-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">15</button>
+              <button data-count="20" onclick="setQuizCount(20)" class="count-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">20</button>
+              <button data-count="all" onclick="setQuizCount('all')" class="count-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">全部 / All</button>
+            </div>
+          </div>
+
+          <!-- Pinyin Display Toggle -->
+          <div>
+            <div class="text-xs font-semibold text-slate-600 mb-2">拼音提示 / Pinyin Display</div>
+            <button id="hub-pinyin-btn" onclick="toggleGlobalPinyin()" class="w-full sm:w-auto px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition">
+              拼音: 开 / Pinyin On
+            </button>
+          </div>
+        </div>
+
+        <!-- 8 Quiz Mode Cards (Mixed + 7 Types, all with Hanzi + Pinyin + English) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6" id="quiz-modes-grid">
+          <button data-mode="mixed" onclick="selectQuizMode('mixed')" class="mode-card text-left p-4 rounded-xl border-2 transition hover:border-brand-300">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">综合测试</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-medium">全部7种 / All 7</span>
+            </div>
+            <div class="text-xs font-medium text-brand-700">Zōnghé Cèshì · Mixed Quiz</div>
+          </button>
+
+          <button data-mode="mcq" onclick="selectQuizMode('mcq')" class="mode-card text-left p-4 rounded-xl border-2 transition hover:border-brand-300">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">1. 选择题</span>
+              <span class="text-base">☑️</span>
+            </div>
+            <div class="text-xs font-medium text-brand-700">Xuǎnzétí · Multiple Choice</div>
+          </button>
+
+          <button data-mode="tf" onclick="selectQuizMode('tf')" class="mode-card text-left p-4 rounded-xl border-2 transition hover:border-brand-300">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">2. 判断题</span>
+              <span class="text-base">⚖️</span>
+            </div>
+            <div class="text-xs font-medium text-brand-700">Pànduàntí · True or False</div>
+          </button>
+
+          <button data-mode="dialogue" onclick="selectQuizMode('dialogue')" class="mode-card text-left p-4 rounded-xl border-2 transition hover:border-brand-300">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">3. 对话配对</span>
+              <span class="text-base">💬</span>
+            </div>
+            <div class="text-xs font-medium text-brand-700">Duìhuà Pèiduì · Dialogue Match</div>
+          </button>
+
+          <button data-mode="fill_blank" onclick="selectQuizMode('fill_blank')" class="mode-card text-left p-4 rounded-xl border-2 transition hover:border-brand-300">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">4. 选词填空</span>
+              <span class="text-base">✏️</span>
+            </div>
+            <div class="text-xs font-medium text-brand-700">Xuǎncí Tiánkòng · Fill in Blank</div>
+          </button>
+
+          <button data-mode="scramble" onclick="selectQuizMode('scramble')" class="mode-card text-left p-4 rounded-xl border-2 transition hover:border-brand-300">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">5. 连词成句</span>
+              <span class="text-base">🧩</span>
+            </div>
+            <div class="text-xs font-medium text-brand-700">Liáncí Chéngjù · Sentence Order</div>
+          </button>
+
+          <button data-mode="translation" onclick="selectQuizMode('translation')" class="mode-card text-left p-4 rounded-xl border-2 transition hover:border-brand-300">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">6. 翻译</span>
+              <span class="text-base">🌐</span>
+            </div>
+            <div class="text-xs font-medium text-brand-700">Fānyì · Translation</div>
+          </button>
+
+          <button data-mode="reading" onclick="selectQuizMode('reading')" class="mode-card text-left p-4 rounded-xl border-2 transition hover:border-brand-300">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-slate-900">7. 阅读理解</span>
+              <span class="text-base">📖</span>
+            </div>
+            <div class="text-xs font-medium text-brand-700">Yuèdú Lǐjiě · Reading</div>
+          </button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <button onclick="startQuizFromHub()" class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm sm:text-base shadow-xs transition flex items-center justify-center gap-2">
+            <span>开始测试 / Start Quiz</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE QUIZ (答题界面) ==================== -->
+    <section id="view-quiz-active" class="view-section hidden max-w-3xl mx-auto animate-fade-in">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <button onclick="exitQuiz()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          <span>退出 / Exit</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="quiz-pinyin-btn" onclick="toggleGlobalPinyin()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
+            拼音 / Pinyin
+          </button>
+          <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1">
+            <span>⏱</span>
+            <span id="quiz-live-timer">00:00</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+            正确率: <span id="quiz-live-acc" class="text-brand-600">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1.5">
+          <span id="quiz-mode-badge" class="text-brand-700 font-semibold">综合测试 / Mixed Quiz</span>
+          <span id="quiz-progress-text">1 / 10</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-brand-500 transition-all duration-300 rounded-full" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <div id="quiz-question-card" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs"></div>
+      <div id="quiz-feedback-card" class="hidden mt-4 rounded-2xl border p-5 animate-fade-in"></div>
+
+      <div class="hidden sm:flex items-center justify-center gap-4 mt-5 text-xs text-slate-400">
+        <span>快捷键 / Shortcuts:</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">1-4</kbd> 选择 / 判断</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">R</kbd> 重播读音</span>
+        <span><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600">Enter</kbd> 下一题</span>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: QUIZ RESULTS (测试结果) ==================== -->
+    <section id="view-quiz-results" class="view-section hidden max-w-3xl mx-auto animate-fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 text-3xl mb-3">
+          🎉
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">测试完成！/ Quiz Complete!</h2>
+        <p class="text-sm text-slate-500 mt-1" id="result-subtitle"></p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto my-6">
+          <div class="p-3.5 rounded-xl bg-brand-50 border border-brand-100">
+            <div id="result-score-pct" class="text-2xl font-bold text-brand-700">100%</div>
+            <div class="text-xs text-slate-600 mt-0.5">正确率 / Score</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
+            <div id="result-correct-cnt" class="text-2xl font-bold text-emerald-700">0</div>
+            <div class="text-xs text-slate-600 mt-0.5">答对 / Correct</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-100">
+            <div id="result-wrong-cnt" class="text-2xl font-bold text-rose-700">0</div>
+            <div class="text-xs text-slate-600 mt-0.5">答错 / Missed</div>
+          </div>
+        </div>
+
+        <div id="result-type-breakdown" class="flex flex-wrap justify-center gap-2 mb-6"></div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="btn-retry-missed" onclick="retryMissedFromResult()" class="hidden px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition">
+            重练错题 / Retry Missed Words
+          </button>
+          <button onclick="restartSameQuiz()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition">
+            再来一组 / New Quiz
+          </button>
+          <button onclick="switchTab('quiz-hub')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+            返回首页 / Back to Hub
+          </button>
+        </div>
+      </div>
+
+      <div id="result-missed-section" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs mb-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">本次错题回顾 / Missed Words Review</h3>
+        <div id="result-missed-list" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <div id="result-written-section" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs mb-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">翻译作答记录 / Translation Responses</h3>
+        <div id="result-written-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Score Report Card Generator Module -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">生成并提交成绩单 / Generate Score Report</h3>
+            <p class="text-xs text-slate-500 mt-0.5">填写姓名后即可导出官方 PNG 成绩单或复制文本摘要提交作业</p>
+          </div>
+          <span id="report-pinyin-badge" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold border"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+          <div>
+            <label for="report-student-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              学生姓名 / Student Name <span class="text-rose-500">*</span>
+            </label>
+            <input id="report-student-name" type="text" oninput="onStudentProfileInput()" placeholder="例如：张三 / Alex Chen" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+          <div>
+            <label for="report-student-class" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              班级 / Class <span class="text-slate-400 font-normal">(选填 / Optional)</span>
+            </label>
+            <input id="report-student-class" type="text" oninput="onStudentProfileInput()" placeholder="例如：G7 Chinese / HSK1-A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 mb-5">
+          <button onclick="downloadScoreReportPng()" class="flex-1 py-3 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-xs transition flex items-center justify-center gap-2">
+            <span>🖼️</span>
+            <span>生成并下载成绩单 (PNG) / Download PNG Report</span>
+          </button>
+          <button onclick="copyScoreReportText()" class="sm:w-auto py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span>📋</span>
+            <span>复制纯文本摘要 / Copy Text Summary</span>
+          </button>
+        </div>
+
+        <div id="report-preview-wrapper" class="rounded-2xl bg-slate-50 border border-slate-200 p-3 sm:p-4 text-center">
+          <div class="text-xs font-medium text-slate-500 mb-2.5">成绩单实时预览 / Live Report Card Preview</div>
+          <img id="report-preview-img" alt="HSK 1 Score Report Card" class="mx-auto max-w-full sm:max-w-md rounded-xl shadow-md border border-slate-200 bg-white" />
+          <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+            电脑端点击按钮下载图片；iPad / 手机端可长按上方成绩单图片选择「保存到照片」<br />
+            <span class="text-slate-400">Desktop: click Download; iPad/Mobile: press &amp; hold image to Save to Photos.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: FLASHCARDS (语音闪卡) ==================== -->
+    <section id="view-flashcards" class="view-section hidden max-w-2xl mx-auto animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">语音闪卡 / Audio Flashcards</h2>
+          <p id="fc-deck-info" class="text-xs text-slate-500">当前词库：0 词</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="fc-pinyin-btn" onclick="toggleGlobalPinyin()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition">
+            拼音: 开 / Pinyin On
+          </button>
+          <button onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+            🔀 打乱 / Shuffle
+          </button>
+        </div>
+      </div>
+
+      <div id="fc-empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <div class="text-3xl mb-2">🗂️</div>
+        <p class="text-sm font-semibold text-slate-700">当前没有选中的词汇 / No words selected</p>
+        <button onclick="switchTab('quiz-hub')" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition">
+          去选择课次 / Select Lessons
+        </button>
+      </div>
+
+      <div id="fc-active-area" class="space-y-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 px-1">
+          <span id="fc-lesson-tag" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 font-semibold">第1课 / Lesson 1</span>
+          <span id="fc-counter">1 / 30</span>
+        </div>
+
+        <div class="perspective-1000 cursor-pointer" onclick="flipFlashcard()">
+          <div id="fc-card-inner" class="relative w-full min-h-[300px] sm:min-h-[340px] transition-transform duration-500 transform-style-3d">
+            <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+              <div class="text-xs text-slate-400 mb-3">点击翻转或按空格键 / Click or press Space to flip</div>
+              <div id="fc-front-hanzi" class="text-5xl sm:text-6xl font-bold text-slate-900 mb-3">你好</div>
+              <div id="fc-front-pinyin" class="text-xl text-brand-600 font-medium mb-5">nǐ hǎo</div>
+              <button onclick="event.stopPropagation(); speakCurrentFlashcard()" class="px-4 py-2 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition">
+                🔊 朗读 / Listen
+              </button>
+            </div>
+
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-3xl border-2 border-brand-200 shadow-xs p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+              <div class="flex items-center gap-2 mb-1">
+                <span id="fc-back-hanzi" class="text-3xl font-bold text-slate-900">你好</span>
+                <span id="fc-back-pinyin" class="text-lg text-brand-600 font-medium">nǐ hǎo</span>
+              </div>
+              <div id="fc-back-english" class="text-lg font-semibold text-slate-700 mb-5">hello</div>
+
+              <div id="fc-back-example-box" class="w-full max-w-md p-4 rounded-2xl bg-slate-50 border border-slate-100 text-left space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="fc-back-ex-cn" class="text-base font-bold text-slate-800"></span>
+                  <button onclick="event.stopPropagation(); speakCurrentFlashcardExample()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs text-brand-700 hover:bg-brand-50 transition shrink-0">🔊</button>
+                </div>
+                <div id="fc-back-ex-py" class="text-xs text-brand-600 font-medium"></div>
+                <div id="fc-back-ex-en" class="text-xs text-slate-500"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <button onclick="prevFlashcard()" class="py-3 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition">
+            ← 上一个 / Prev
+          </button>
+          <button onclick="markFlashcardMastered()" class="py-3 px-4 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs sm:text-sm transition">
+            ✓ 已掌握 / Mastered
+          </button>
+          <button onclick="nextFlashcard()" class="py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm transition">
+            下一个 / Next →
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-5 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white/50">
+    HSK 1 复习助手 / HSK 1 Study Studio · 离线可用 · 本地保存学习进度
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. COMPLETE HSK 1 VOCABULARY DATA (Lessons 1–15, 150 Core Words)
+    // =========================================================================
+    const HSK1_VOCAB = [
+      // Lesson 1
+      { id: 'hsk1-1', lesson: 1, hanzi: '你', pinyin: 'nǐ', english: 'you', exampleCn: '你好！', examplePy: 'Nǐ hǎo!', exampleEn: 'Hello!', sentenceChunks: ['你', '好', '！'] },
+      { id: 'hsk1-2', lesson: 1, hanzi: '好', pinyin: 'hǎo', english: 'good; fine', exampleCn: '我很好。', examplePy: 'Wǒ hěn hǎo.', exampleEn: 'I am very well.', sentenceChunks: ['我', '很', '好', '。'] },
+      { id: 'hsk1-3', lesson: 1, hanzi: '您', pinyin: 'nín', english: 'you (polite)', exampleCn: '您好，老师！', examplePy: 'Nín hǎo, lǎoshī!', exampleEn: 'Hello, teacher!', sentenceChunks: ['您', '好，', '老师', '！'] },
+      { id: 'hsk1-4', lesson: 1, hanzi: '你们', pinyin: 'nǐmen', english: 'you (plural)', exampleCn: '你们好！', examplePy: 'Nǐmen hǎo!', exampleEn: 'Hello everyone!', sentenceChunks: ['你们', '好', '！'] },
+      { id: 'hsk1-5', lesson: 1, hanzi: '对不起', pinyin: 'duìbuqǐ', english: 'sorry', exampleCn: '对不起，我来晚了。', examplePy: 'Duìbuqǐ, wǒ lái wǎn le.', exampleEn: 'Sorry, I am late.', sentenceChunks: ['对不起，', '我', '来', '晚了', '。'] },
+      { id: 'hsk1-6', lesson: 1, hanzi: '没关系', pinyin: 'méi guānxi', english: 'that is okay; never mind', exampleCn: '没关系，请坐。', examplePy: 'Méi guānxi, qǐng zuò.', exampleEn: 'It is okay, please sit.', sentenceChunks: ['没关系，', '请', '坐', '。'] },
+      { id: 'hsk1-7', lesson: 1, hanzi: '谢谢', pinyin: 'xièxie', english: 'thank you', exampleCn: '谢谢你的帮助。', examplePy: 'Xièxie nǐ de bāngzhù.', exampleEn: 'Thank you for your help.', sentenceChunks: ['谢谢', '你', '的', '帮助', '。'] },
+      { id: 'hsk1-8', lesson: 1, hanzi: '不', pinyin: 'bù', english: 'no; not', exampleCn: '我不喝茶。', examplePy: 'Wǒ bù hē chá.', exampleEn: 'I do not drink tea.', sentenceChunks: ['我', '不', '喝', '茶', '。'] },
+      { id: 'hsk1-9', lesson: 1, hanzi: '不客气', pinyin: 'bú kèqi', english: 'you are welcome', exampleCn: '不客气，再见！', examplePy: 'Bú kèqi, zàijiàn!', exampleEn: 'You are welcome, goodbye!', sentenceChunks: ['不客气，', '再见', '！'] },
+      { id: 'hsk1-10', lesson: 1, hanzi: '再见', pinyin: 'zàijiàn', english: 'goodbye', exampleCn: '明天再见！', examplePy: 'Míngtiān zàijiàn!', exampleEn: 'See you tomorrow!', sentenceChunks: ['明天', '再见', '！'] },
+
+      // Lesson 2
+      { id: 'hsk1-11', lesson: 2, hanzi: '叫', pinyin: 'jiào', english: 'to be called', exampleCn: '你叫什么名字？', examplePy: 'Nǐ jiào shénme míngzi?', exampleEn: 'What is your name?', sentenceChunks: ['你', '叫', '什么', '名字', '？'] },
+      { id: 'hsk1-12', lesson: 2, hanzi: '什么', pinyin: 'shénme', english: 'what', exampleCn: '这是什么书？', examplePy: 'Zhè shì shénme shū?', exampleEn: 'What book is this?', sentenceChunks: ['这', '是', '什么', '书', '？'] },
+      { id: 'hsk1-13', lesson: 2, hanzi: '名字', pinyin: 'míngzi', english: 'name', exampleCn: '我的名字叫大卫。', examplePy: 'Wǒ de míngzi jiào Dàwèi.', exampleEn: 'My name is David.', sentenceChunks: ['我的', '名字', '叫', '大卫', '。'] },
+      { id: 'hsk1-14', lesson: 2, hanzi: '我', pinyin: 'wǒ', english: 'I; me', exampleCn: '我是学生。', examplePy: 'Wǒ shì xuésheng.', exampleEn: 'I am a student.', sentenceChunks: ['我', '是', '学生', '。'] },
+      { id: 'hsk1-15', lesson: 2, hanzi: '是', pinyin: 'shì', english: 'to be (am/is/are)', exampleCn: '他是中国人。', examplePy: 'Tā shì Zhōngguórén.', exampleEn: 'He is Chinese.', sentenceChunks: ['他', '是', '中国人', '。'] },
+      { id: 'hsk1-16', lesson: 2, hanzi: '老师', pinyin: 'lǎoshī', english: 'teacher', exampleCn: '李老师很好。', examplePy: 'Lǐ lǎoshī hěn hǎo.', exampleEn: 'Teacher Li is very nice.', sentenceChunks: ['李老师', '很', '好', '。'] },
+      { id: 'hsk1-17', lesson: 2, hanzi: '吗', pinyin: 'ma', english: 'question particle', exampleCn: '你是老师吗？', examplePy: 'Nǐ shì lǎoshī ma?', exampleEn: 'Are you a teacher?', sentenceChunks: ['你', '是', '老师', '吗', '？'] },
+      { id: 'hsk1-18', lesson: 2, hanzi: '学生', pinyin: 'xuésheng', english: 'student', exampleCn: '她是我的学生。', examplePy: 'Tā shì wǒ de xuésheng.', exampleEn: 'She is my student.', sentenceChunks: ['她', '是', '我的', '学生', '。'] },
+      { id: 'hsk1-19', lesson: 2, hanzi: '人', pinyin: 'rén', english: 'person; people', exampleCn: '这里有很多人。', examplePy: 'Zhèlǐ yǒu hěn duō rén.', exampleEn: 'There are many people here.', sentenceChunks: ['这里', '有', '很多', '人', '。'] },
+      { id: 'hsk1-20', lesson: 2, hanzi: '中国', pinyin: 'Zhōngguó', english: 'China', exampleCn: '我喜欢中国菜。', examplePy: 'Wǒ xǐhuan Zhōngguó cài.', exampleEn: 'I like Chinese food.', sentenceChunks: ['我', '喜欢', '中国', '菜', '。'] },
+
+      // Lesson 3
+      { id: 'hsk1-21', lesson: 3, hanzi: '她', pinyin: 'tā', english: 'she; her', exampleCn: '她是我的朋友。', examplePy: 'Tā shì wǒ de péngyou.', exampleEn: 'She is my friend.', sentenceChunks: ['她', '是', '我的', '朋友', '。'] },
+      { id: 'hsk1-22', lesson: 3, hanzi: '谁', pinyin: 'shéi', english: 'who', exampleCn: '那个人是谁？', examplePy: 'Nàge rén shì shéi?', exampleEn: 'Who is that person?', sentenceChunks: ['那个', '人', '是', '谁', '？'] },
+      { id: 'hsk1-23', lesson: 3, hanzi: '的', pinyin: 'de', english: 'possessive particle', exampleCn: '这是我的电脑。', examplePy: 'Zhè shì wǒ de diànnǎo.', exampleEn: 'This is my computer.', sentenceChunks: ['这', '是', '我', '的', '电脑', '。'] },
+      { id: 'hsk1-24', lesson: 3, hanzi: '汉语', pinyin: 'Hànyǔ', english: 'Chinese language', exampleCn: '我学习汉语。', examplePy: 'Wǒ xuéxí Hànyǔ.', exampleEn: 'I study Chinese.', sentenceChunks: ['我', '学习', '汉语', '。'] },
+      { id: 'hsk1-25', lesson: 3, hanzi: '哪', pinyin: 'nǎ', english: 'which', exampleCn: '你是哪国人？', examplePy: 'Nǐ shì nǎ guó rén?', exampleEn: 'Which country are you from?', sentenceChunks: ['你', '是', '哪', '国', '人', '？'] },
+      { id: 'hsk1-26', lesson: 3, hanzi: '呢', pinyin: 'ne', english: 'question particle (and you?)', exampleCn: '我是学生，你呢？', examplePy: 'Wǒ shì xuésheng, nǐ ne?', exampleEn: 'I am a student, and you?', sentenceChunks: ['我', '是', '学生，', '你', '呢', '？'] },
+      { id: 'hsk1-27', lesson: 3, hanzi: '他', pinyin: 'tā', english: 'he; him', exampleCn: '他在北京工作。', examplePy: 'Tā zài Běijīng gōngzuò.', exampleEn: 'He works in Beijing.', sentenceChunks: ['他', '在', '北京', '工作', '。'] },
+      { id: 'hsk1-28', lesson: 3, hanzi: '同学', pinyin: 'tóngxué', english: 'classmate', exampleCn: '他是我的同学。', examplePy: 'Tā shì wǒ de tóngxué.', exampleEn: 'He is my classmate.', sentenceChunks: ['他', '是', '我的', '同学', '。'] },
+      { id: 'hsk1-29', lesson: 3, hanzi: '朋友', pinyin: 'péngyou', english: 'friend', exampleCn: '我有一个中国朋友。', examplePy: 'Wǒ yǒu yí gè Zhōngguó péngyou.', exampleEn: 'I have a Chinese friend.', sentenceChunks: ['我', '有', '一个', '中国', '朋友', '。'] },
+      { id: 'hsk1-30', lesson: 3, hanzi: '我们', pinyin: 'wǒmen', english: 'we; us', exampleCn: '我们都是学生。', examplePy: 'Wǒmen dōu shì xuésheng.', exampleEn: 'We are all students.', sentenceChunks: ['我们', '都', '是', '学生', '。'] },
+
+      // Lesson 4
+      { id: 'hsk1-31', lesson: 4, hanzi: '家', pinyin: 'jiā', english: 'family; home', exampleCn: '我家有三个人。', examplePy: 'Wǒ jiā yǒu sān gè rén.', exampleEn: 'There are three people in my family.', sentenceChunks: ['我', '家', '有', '三个', '人', '。'] },
+      { id: 'hsk1-32', lesson: 4, hanzi: '有', pinyin: 'yǒu', english: 'to have; there is', exampleCn: '我有一只小猫。', examplePy: 'Wǒ yǒu yì zhī xiǎo māo.', exampleEn: 'I have a little cat.', sentenceChunks: ['我', '有', '一只', '小猫', '。'] },
+      { id: 'hsk1-33', lesson: 4, hanzi: '女儿', pinyin: 'nǚ’ér', english: 'daughter', exampleCn: '她女儿今年五岁。', examplePy: 'Tā nǚ’ér jīnnián wǔ suì.', exampleEn: 'Her daughter is 5 years old this year.', sentenceChunks: ['她', '女儿', '今年', '五岁', '。'] },
+      { id: 'hsk1-34', lesson: 4, hanzi: '几', pinyin: 'jǐ', english: 'how many (small number)', exampleCn: '你有几个苹果？', examplePy: 'Nǐ yǒu jǐ gè píngguǒ?', exampleEn: 'How many apples do you have?', sentenceChunks: ['你', '有', '几个', '苹果', '？'] },
+      { id: 'hsk1-35', lesson: 4, hanzi: '岁', pinyin: 'suì', english: 'years old', exampleCn: '我今年二十岁。', examplePy: 'Wǒ jīnnián èrshí suì.', exampleEn: 'I am 20 years old this year.', sentenceChunks: ['我', '今年', '二十', '岁', '。'] },
+      { id: 'hsk1-36', lesson: 4, hanzi: '了', pinyin: 'le', english: 'aspect particle (change/completed)', exampleCn: '我买了一本书。', examplePy: 'Wǒ mǎi le yì běn shū.', exampleEn: 'I bought a book.', sentenceChunks: ['我', '买', '了', '一本书', '。'] },
+      { id: 'hsk1-37', lesson: 4, hanzi: '今年', pinyin: 'jīnnián', english: 'this year', exampleCn: '今年冬天很冷。', examplePy: 'Jīnnián dōngtiān hěn lěng.', exampleEn: 'This winter is very cold.', sentenceChunks: ['今年', '冬天', '很', '冷', '。'] },
+      { id: 'hsk1-38', lesson: 4, hanzi: '多', pinyin: 'duō', english: 'many; much; how (old)', exampleCn: '你今年多大？', examplePy: 'Nǐ jīnnián duō dà?', exampleEn: 'How old are you this year?', sentenceChunks: ['你', '今年', '多', '大', '？'] },
+      { id: 'hsk1-39', lesson: 4, hanzi: '大', pinyin: 'dà', english: 'big; large; old', exampleCn: '这个苹果很大。', examplePy: 'Zhège píngguǒ hěn dà.', exampleEn: 'This apple is very big.', sentenceChunks: ['这个', '苹果', '很', '大', '。'] },
+      { id: 'hsk1-40', lesson: 4, hanzi: '儿子', pinyin: 'érzi', english: 'son', exampleCn: '他儿子在医院工作。', examplePy: 'Tā érzi zài yīyuàn gōngzuò.', exampleEn: 'His son works at a hospital.', sentenceChunks: ['他', '儿子', '在', '医院', '工作', '。'] },
+
+      // Lesson 5
+      { id: 'hsk1-41', lesson: 5, hanzi: '会', pinyin: 'huì', english: 'can; to be able to (skill)', exampleCn: '我会说汉语。', examplePy: 'Wǒ huì shuō Hànyǔ.', exampleEn: 'I can speak Chinese.', sentenceChunks: ['我', '会', '说', '汉语', '。'] },
+      { id: 'hsk1-42', lesson: 5, hanzi: '说', pinyin: 'shuō', english: 'to speak; to say', exampleCn: '请再说一遍。', examplePy: 'Qǐng zài shuō yí biàn.', exampleEn: 'Please say it again.', sentenceChunks: ['请', '再', '说', '一遍', '。'] },
+      { id: 'hsk1-43', lesson: 5, hanzi: '妈妈', pinyin: 'māma', english: 'mom; mother', exampleCn: '妈妈做的菜很好吃。', examplePy: 'Māma zuò de cài hěn hǎochī.', exampleEn: 'The food Mom cooks is delicious.', sentenceChunks: ['妈妈', '做的', '菜', '很', '好吃', '。'] },
+      { id: 'hsk1-44', lesson: 5, hanzi: '菜', pinyin: 'cài', english: 'dish; vegetable; cuisine', exampleCn: '这个菜很好吃。', examplePy: 'Zhège cài hěn hǎochī.', exampleEn: 'This dish is delicious.', sentenceChunks: ['这个', '菜', '很', '好吃', '。'] },
+      { id: 'hsk1-45', lesson: 5, hanzi: '很', pinyin: 'hěn', english: 'very', exampleCn: '今天天气很好。', examplePy: 'Jīntiān tiānqì hěn hǎo.', exampleEn: 'The weather is very good today.', sentenceChunks: ['今天', '天气', '很', '好', '。'] },
+      { id: 'hsk1-46', lesson: 5, hanzi: '做', pinyin: 'zuò', english: 'to do; to make; to cook', exampleCn: '你在做什么？', examplePy: 'Nǐ zài zuò shénme?', exampleEn: 'What are you doing?', sentenceChunks: ['你', '在', '做', '什么', '？'] },
+      { id: 'hsk1-47', lesson: 5, hanzi: '写', pinyin: 'xiě', english: 'to write', exampleCn: '我会写这个汉字。', examplePy: 'Wǒ huì xiě zhège Hànzì.', exampleEn: 'I can write this Chinese character.', sentenceChunks: ['我', '会', '写', '这个', '汉字', '。'] },
+      { id: 'hsk1-48', lesson: 5, hanzi: '汉字', pinyin: 'Hànzì', english: 'Chinese character', exampleCn: '汉字很有意思。', examplePy: 'Hànzì hěn yǒu yìsi.', exampleEn: 'Chinese characters are interesting.', sentenceChunks: ['汉字', '很', '有意思', '。'] },
+      { id: 'hsk1-49', lesson: 5, hanzi: '字', pinyin: 'zì', english: 'character; word', exampleCn: '这个字怎么读？', examplePy: 'Zhège zì zěnme dú?', exampleEn: 'How do you read this character?', sentenceChunks: ['这个', '字', '怎么', '读', '？'] },
+      { id: 'hsk1-50', lesson: 5, hanzi: '怎么', pinyin: 'zěnme', english: 'how', exampleCn: '这个词怎么写？', examplePy: 'Zhège cí zěnme xiě?', exampleEn: 'How do you write this word?', sentenceChunks: ['这个', '词', '怎么', '写', '？'] },
+
+      // Lesson 6
+      { id: 'hsk1-51', lesson: 6, hanzi: '请', pinyin: 'qǐng', english: 'please; to invite', exampleCn: '请喝茶。', examplePy: 'Qǐng hē chá.', exampleEn: 'Please have some tea.', sentenceChunks: ['请', '喝', '茶', '。'] },
+      { id: 'hsk1-52', lesson: 6, hanzi: '今天', pinyin: 'jīntiān', english: 'today', exampleCn: '今天是星期一。', examplePy: 'Jīntiān shì xīngqīyī.', exampleEn: 'Today is Monday.', sentenceChunks: ['今天', '是', '星期一', '。'] },
+      { id: 'hsk1-53', lesson: 6, hanzi: '号', pinyin: 'hào', english: 'day of month; number', exampleCn: '今天九月一号。', examplePy: 'Jīntiān jiǔyuè yī hào.', exampleEn: 'Today is September 1st.', sentenceChunks: ['今天', '九月', '一', '号', '。'] },
+      { id: 'hsk1-54', lesson: 6, hanzi: '月', pinyin: 'yuè', english: 'month', exampleCn: '下个月我去北京。', examplePy: 'Xià gè yuè wǒ qù Běijīng.', exampleEn: 'Next month I am going to Beijing.', sentenceChunks: ['下个', '月', '我', '去', '北京', '。'] },
+      { id: 'hsk1-55', lesson: 6, hanzi: '星期', pinyin: 'xīngqī', english: 'week', exampleCn: '明天星期几？', examplePy: 'Míngtiān xīngqī jǐ?', exampleEn: 'What day of the week is tomorrow?', sentenceChunks: ['明天', '星期', '几', '？'] },
+      { id: 'hsk1-56', lesson: 6, hanzi: '昨天', pinyin: 'zuótiān', english: 'yesterday', exampleCn: '昨天我去学校了。', examplePy: 'Zuótiān wǒ qù xuéxiào le.', exampleEn: 'I went to school yesterday.', sentenceChunks: ['昨天', '我', '去', '学校', '了', '。'] },
+      { id: 'hsk1-57', lesson: 6, hanzi: '明天', pinyin: 'míngtiān', english: 'tomorrow', exampleCn: '明天我不工作。', examplePy: 'Míngtiān wǒ bù gōngzuò.', exampleEn: 'I do not work tomorrow.', sentenceChunks: ['明天', '我', '不', '工作', '。'] },
+      { id: 'hsk1-58', lesson: 6, hanzi: '去', pinyin: 'qù', english: 'to go', exampleCn: '我想去商店买东西。', examplePy: 'Wǒ xiǎng qù shāngdiàn mǎi dōngxi.', exampleEn: 'I want to go to the store to buy things.', sentenceChunks: ['我', '想', '去', '商店', '买东西', '。'] },
+      { id: 'hsk1-59', lesson: 6, hanzi: '学校', pinyin: 'xuéxiào', english: 'school', exampleCn: '我们的学校很大。', examplePy: 'Wǒmen de xuéxiào hěn dà.', exampleEn: 'Our school is very big.', sentenceChunks: ['我们的', '学校', '很', '大', '。'] },
+      { id: 'hsk1-60', lesson: 6, hanzi: '看', pinyin: 'kàn', english: 'to look; to watch; to read', exampleCn: '我喜欢看书。', examplePy: 'Wǒ xǐhuan kànshū.', exampleEn: 'I like reading books.', sentenceChunks: ['我', '喜欢', '看', '书', '。'] },
+
+      // Lesson 7
+      { id: 'hsk1-61', lesson: 7, hanzi: '想', pinyin: 'xiǎng', english: 'to want; to think; to miss', exampleCn: '我想喝水。', examplePy: 'Wǒ xiǎng hē shuǐ.', exampleEn: 'I want to drink water.', sentenceChunks: ['我', '想', '喝', '水', '。'] },
+      { id: 'hsk1-62', lesson: 7, hanzi: '喝', pinyin: 'hē', english: 'to drink', exampleCn: '你喝茶吗？', examplePy: 'Nǐ hē chá ma?', exampleEn: 'Do you drink tea?', sentenceChunks: ['你', '喝', '茶', '吗', '？'] },
+      { id: 'hsk1-63', lesson: 7, hanzi: '茶', pinyin: 'chá', english: 'tea', exampleCn: '中国茶很好喝。', examplePy: 'Zhōngguó chá hěn hǎohē.', exampleEn: 'Chinese tea tastes very good.', sentenceChunks: ['中国', '茶', '很', '好喝', '。'] },
+      { id: 'hsk1-64', lesson: 7, hanzi: '吃', pinyin: 'chī', english: 'to eat', exampleCn: '中午你想吃什么？', examplePy: 'Zhōngwǔ nǐ xiǎng chī shénme?', exampleEn: 'What do you want to eat at noon?', sentenceChunks: ['中午', '你', '想', '吃', '什么', '？'] },
+      { id: 'hsk1-65', lesson: 7, hanzi: '米饭', pinyin: 'mǐfàn', english: 'cooked rice', exampleCn: '我吃了一碗米饭。', examplePy: 'Wǒ chī le yì wǎn mǐfàn.', exampleEn: 'I ate a bowl of rice.', sentenceChunks: ['我', '吃了', '一碗', '米饭', '。'] },
+      { id: 'hsk1-66', lesson: 7, hanzi: '下午', pinyin: 'xiàwǔ', english: 'afternoon', exampleCn: '下午我去买杯子。', examplePy: 'Xiàwǔ wǒ qù mǎi bēizi.', exampleEn: 'I am going to buy a cup this afternoon.', sentenceChunks: ['下午', '我', '去', '买', '杯子', '。'] },
+      { id: 'hsk1-67', lesson: 7, hanzi: '商店', pinyin: 'shāngdiàn', english: 'shop; store', exampleCn: '那个商店有很多水果。', examplePy: 'Nàge shāngdiàn yǒu hěn duō shuǐguǒ.', exampleEn: 'That store has lots of fruit.', sentenceChunks: ['那个', '商店', '有', '很多', '水果', '。'] },
+      { id: 'hsk1-68', lesson: 7, hanzi: '买', pinyin: 'mǎi', english: 'to buy', exampleCn: '我想买一件衣服。', examplePy: 'Wǒ xiǎng mǎi yí jiàn yīfu.', exampleEn: 'I want to buy a piece of clothing.', sentenceChunks: ['我', '想', '买', '一件', '衣服', '。'] },
+      { id: 'hsk1-69', lesson: 7, hanzi: '个', pinyin: 'gè', english: 'general measure word', exampleCn: '我买了三个杯子。', examplePy: 'Wǒ mǎi le sān gè bēizi.', exampleEn: 'I bought three cups.', sentenceChunks: ['我', '买了', '三', '个', '杯子', '。'] },
+      { id: 'hsk1-70', lesson: 7, hanzi: '杯子', pinyin: 'bēizi', english: 'cup; glass', exampleCn: '这个杯子很漂亮。', examplePy: 'Zhège bēizi hěn piàoliang.', exampleEn: 'This cup is very pretty.', sentenceChunks: ['这个', '杯子', '很', '漂亮', '。'] },
+
+      // Lesson 8
+      { id: 'hsk1-71', lesson: 8, hanzi: '这', pinyin: 'zhè', english: 'this', exampleCn: '这是我爸爸。', examplePy: 'Zhè shì wǒ bàba.', exampleEn: 'This is my dad.', sentenceChunks: ['这', '是', '我', '爸爸', '。'] },
+      { id: 'hsk1-72', lesson: 8, hanzi: '多少', pinyin: 'duōshao', english: 'how many; how much', exampleCn: '这个苹果多少钱？', examplePy: 'Zhège píngguǒ duōshao qián?', exampleEn: 'How much is this apple?', sentenceChunks: ['这个', '苹果', '多少', '钱', '？'] },
+      { id: 'hsk1-73', lesson: 8, hanzi: '钱', pinyin: 'qián', english: 'money', exampleCn: '我带了十块钱。', examplePy: 'Wǒ dài le shí kuài qián.', exampleEn: 'I brought 10 yuan.', sentenceChunks: ['我', '带了', '十块', '钱', '。'] },
+      { id: 'hsk1-74', lesson: 8, hanzi: '块', pinyin: 'kuài', english: 'yuan (colloquial); piece', exampleCn: '一杯茶五块钱。', examplePy: 'Yì bēi chá wǔ kuài qián.', exampleEn: 'A cup of tea is 5 yuan.', sentenceChunks: ['一杯', '茶', '五', '块', '钱', '。'] },
+      { id: 'hsk1-75', lesson: 8, hanzi: '那', pinyin: 'nà', english: 'that', exampleCn: '那是我的书。', examplePy: 'Nà shì wǒ de shū.', exampleEn: 'That is my book.', sentenceChunks: ['那', '是', '我的', '书', '。'] },
+      { id: 'hsk1-76', lesson: 8, hanzi: '书', pinyin: 'shū', english: 'book', exampleCn: '桌子上有三本书。', examplePy: 'Zhuōzi shàng yǒu sān běn shū.', exampleEn: 'There are three books on the table.', sentenceChunks: ['桌子上', '有', '三本', '书', '。'] },
+      { id: 'hsk1-77', lesson: 8, hanzi: '本', pinyin: 'běn', english: 'measure word for books', exampleCn: '我买了一本汉语书。', examplePy: 'Wǒ mǎi le yì běn Hànyǔ shū.', exampleEn: 'I bought a Chinese book.', sentenceChunks: ['我', '买了', '一', '本', '汉语书', '。'] },
+      { id: 'hsk1-78', lesson: 8, hanzi: '水果', pinyin: 'shuǐguǒ', english: 'fruit', exampleCn: '我每天都吃水果。', examplePy: 'Wǒ měitiān dōu chī shuǐguǒ.', exampleEn: 'I eat fruit every day.', sentenceChunks: ['我', '每天', '都', '吃', '水果', '。'] },
+      { id: 'hsk1-79', lesson: 8, hanzi: '苹果', pinyin: 'píngguǒ', english: 'apple', exampleCn: '我喜欢吃苹果。', examplePy: 'Wǒ xǐhuan chī píngguǒ.', exampleEn: 'I like eating apples.', sentenceChunks: ['我', '喜欢', '吃', '苹果', '。'] },
+      { id: 'hsk1-80', lesson: 8, hanzi: '东西', pinyin: 'dōngxi', english: 'thing; stuff', exampleCn: '我买了很多东西。', examplePy: 'Wǒ mǎi le hěn duō dōngxi.', exampleEn: 'I bought a lot of things.', sentenceChunks: ['我', '买了', '很多', '东西', '。'] },
+
+      // Lesson 9
+      { id: 'hsk1-81', lesson: 9, hanzi: '小', pinyin: 'xiǎo', english: 'small; little', exampleCn: '那只小狗很可爱。', examplePy: 'Nà zhī xiǎo gǒu hěn kě’ài.', exampleEn: 'That little dog is very cute.', sentenceChunks: ['那只', '小', '狗', '很', '可爱', '。'] },
+      { id: 'hsk1-82', lesson: 9, hanzi: '猫', pinyin: 'māo', english: 'cat', exampleCn: '小猫在椅子下面。', examplePy: 'Xiǎo māo zài yǐzi xiàmiàn.', exampleEn: 'The kitten is under the chair.', sentenceChunks: ['小', '猫', '在', '椅子', '下面', '。'] },
+      { id: 'hsk1-83', lesson: 9, hanzi: '在', pinyin: 'zài', english: 'at; in; on; to be located', exampleCn: '我在家里看书。', examplePy: 'Wǒ zài jiālǐ kànshū.', exampleEn: 'I am reading at home.', sentenceChunks: ['我', '在', '家里', '看书', '。'] },
+      { id: 'hsk1-84', lesson: 9, hanzi: '那儿', pinyin: 'nàr', english: 'there', exampleCn: '医院在那儿。', examplePy: 'Yīyuàn zài nàr.', exampleEn: 'The hospital is over there.', sentenceChunks: ['医院', '在', '那儿', '。'] },
+      { id: 'hsk1-85', lesson: 9, hanzi: '狗', pinyin: 'gǒu', english: 'dog', exampleCn: '我家有一只狗。', examplePy: 'Wǒ jiā yǒu yì zhī gǒu.', exampleEn: 'My family has a dog.', sentenceChunks: ['我家', '有', '一只', '狗', '。'] },
+      { id: 'hsk1-86', lesson: 9, hanzi: '椅子', pinyin: 'yǐzi', english: 'chair', exampleCn: '请坐在椅子上。', examplePy: 'Qǐng zuò zài yǐzi shàng.', exampleEn: 'Please sit on the chair.', sentenceChunks: ['请', '坐在', '椅子', '上', '。'] },
+      { id: 'hsk1-87', lesson: 9, hanzi: '下面', pinyin: 'xiàmiàn', english: 'under; below', exampleCn: '书在桌子下面。', examplePy: 'Shū zài zhuōzi xiàmiàn.', exampleEn: 'The book is under the table.', sentenceChunks: ['书', '在', '桌子', '下面', '。'] },
+      { id: 'hsk1-88', lesson: 9, hanzi: '哪儿', pinyin: 'nǎr', english: 'where', exampleCn: '你的杯子在哪儿？', examplePy: 'Nǐ de bēizi zài nǎr?', exampleEn: 'Where is your cup?', sentenceChunks: ['你的', '杯子', '在', '哪儿', '？'] },
+      { id: 'hsk1-89', lesson: 9, hanzi: '工作', pinyin: 'gōngzuò', english: 'to work; job', exampleCn: '爸爸在医院工作。', examplePy: 'Bàba zài yīyuàn gōngzuò.', exampleEn: 'Dad works at a hospital.', sentenceChunks: ['爸爸', '在', '医院', '工作', '。'] },
+      { id: 'hsk1-90', lesson: 9, hanzi: '医院', pinyin: 'yīyuàn', english: 'hospital', exampleCn: '他去医院看医生了。', examplePy: 'Tā qù yīyuàn kàn yīshēng le.', exampleEn: 'He went to the hospital to see a doctor.', sentenceChunks: ['他', '去', '医院', '看', '医生了', '。'] },
+
+      // Lesson 10
+      { id: 'hsk1-91', lesson: 10, hanzi: '桌子', pinyin: 'zhuōzi', english: 'table; desk', exampleCn: '桌子上有一台电脑。', examplePy: 'Zhuōzi shàng yǒu yì tái diànnǎo.', exampleEn: 'There is a computer on the desk.', sentenceChunks: ['桌子', '上', '有', '一台', '电脑', '。'] },
+      { id: 'hsk1-92', lesson: 10, hanzi: '上', pinyin: 'shàng', english: 'on; above; to go up', exampleCn: '书在桌子上。', examplePy: 'Shū zài zhuōzi shàng.', exampleEn: 'The book is on the table.', sentenceChunks: ['书', '在', '桌子', '上', '。'] },
+      { id: 'hsk1-93', lesson: 10, hanzi: '电脑', pinyin: 'diànnǎo', english: 'computer', exampleCn: '我用电脑学习。', examplePy: 'Wǒ yòng diànnǎo xuéxí.', exampleEn: 'I use a computer to study.', sentenceChunks: ['我', '用', '电脑', '学习', '。'] },
+      { id: 'hsk1-94', lesson: 10, hanzi: '和', pinyin: 'hé', english: 'and', exampleCn: '我和他是好朋友。', examplePy: 'Wǒ hé tā shì hǎo péngyou.', exampleEn: 'He and I are good friends.', sentenceChunks: ['我', '和', '他', '是', '好朋友', '。'] },
+      { id: 'hsk1-95', lesson: 10, hanzi: '里', pinyin: 'lǐ', english: 'inside; in', exampleCn: '杯子里有水。', examplePy: 'Bēizi lǐ yǒu shuǐ.', exampleEn: 'There is water in the cup.', sentenceChunks: ['杯子', '里', '有', '水', '。'] },
+      { id: 'hsk1-96', lesson: 10, hanzi: '前面', pinyin: 'qiánmiàn', english: 'in front; ahead', exampleCn: '学校前面是商店。', examplePy: 'Xuéxiào qiánmiàn shì shāngdiàn.', exampleEn: 'In front of the school is a store.', sentenceChunks: ['学校', '前面', '是', '商店', '。'] },
+      { id: 'hsk1-97', lesson: 10, hanzi: '后面', pinyin: 'hòumiàn', english: 'behind; back', exampleCn: '医院后面有饭馆。', examplePy: 'Yīyuàn hòumiàn yǒu fànguǎn.', exampleEn: 'There is a restaurant behind the hospital.', sentenceChunks: ['医院', '后面', '有', '饭馆', '。'] },
+      { id: 'hsk1-98', lesson: 10, hanzi: '这儿', pinyin: 'zhèr', english: 'here', exampleCn: '请坐在这儿。', examplePy: 'Qǐng zuò zài zhèr.', exampleEn: 'Please sit here.', sentenceChunks: ['请', '坐在', '这儿', '。'] },
+      { id: 'hsk1-99', lesson: 10, hanzi: '没有', pinyin: 'méiyǒu', english: 'do not have; there is not', exampleCn: '我没有猫。', examplePy: 'Wǒ méiyǒu māo.', exampleEn: 'I do not have a cat.', sentenceChunks: ['我', '没有', '猫', '。'] },
+      { id: 'hsk1-100', lesson: 10, hanzi: '能', pinyin: 'néng', english: 'can; to be able to (permission/possibility)', exampleCn: '我能坐这儿吗？', examplePy: 'Wǒ néng zuò zhèr ma?', exampleEn: 'Can I sit here?', sentenceChunks: ['我', '能', '坐', '这儿', '吗', '？'] },
+
+      // Lesson 11
+      { id: 'hsk1-101', lesson: 11, hanzi: '现在', pinyin: 'xiànzài', english: 'now', exampleCn: '现在几点？', examplePy: 'Xiànzài jǐ diǎn?', exampleEn: 'What time is it now?', sentenceChunks: ['现在', '几', '点', '？'] },
+      { id: 'hsk1-102', lesson: 11, hanzi: '点', pinyin: 'diǎn', english: 'o’clock', exampleCn: '现在上午九点。', examplePy: 'Xiànzài shàngwǔ jiǔ diǎn.', exampleEn: 'It is 9 a.m. now.', sentenceChunks: ['现在', '上午', '九', '点', '。'] },
+      { id: 'hsk1-103', lesson: 11, hanzi: '分', pinyin: 'fēn', english: 'minute', exampleCn: '现在八点十分。', examplePy: 'Xiànzài bā diǎn shí fēn.', exampleEn: 'It is 8:10 now.', sentenceChunks: ['现在', '八点', '十', '分', '。'] },
+      { id: 'hsk1-104', lesson: 11, hanzi: '中午', pinyin: 'zhōngwǔ', english: 'noon', exampleCn: '中午十二点吃饭。', examplePy: 'Zhōngwǔ shí’èr diǎn chīfàn.', exampleEn: 'We eat at 12 noon.', sentenceChunks: ['中午', '十二点', '吃饭', '。'] },
+      { id: 'hsk1-105', lesson: 11, hanzi: '吃饭', pinyin: 'chīfàn', english: 'to eat a meal', exampleCn: '我们去饭馆吃饭吧。', examplePy: 'Wǒmen qù fànguǎn chīfàn ba.', exampleEn: 'Let us go to the restaurant to eat.', sentenceChunks: ['我们', '去', '饭馆', '吃饭', '吧', '。'] },
+      { id: 'hsk1-106', lesson: 11, hanzi: '时候', pinyin: 'shíhou', english: 'time; moment', exampleCn: '你什么时候回家？', examplePy: 'Nǐ shénme shíhou huíjiā?', exampleEn: 'When are you going home?', sentenceChunks: ['你', '什么', '时候', '回家', '？'] },
+      { id: 'hsk1-107', lesson: 11, hanzi: '回', pinyin: 'huí', english: 'to return; to go back', exampleCn: '我五点回家。', examplePy: 'Wǒ wǔ diǎn huíjiā.', exampleEn: 'I go home at 5 o’clock.', sentenceChunks: ['我', '五点', '回', '家', '。'] },
+      { id: 'hsk1-108', lesson: 11, hanzi: '电影', pinyin: 'diànyǐng', english: 'movie', exampleCn: '我想看电影。', examplePy: 'Wǒ xiǎng kàn diànyǐng.', exampleEn: 'I want to watch a movie.', sentenceChunks: ['我', '想', '看', '电影', '。'] },
+      { id: 'hsk1-109', lesson: 11, hanzi: '住', pinyin: 'zhù', english: 'to live; to stay', exampleCn: '我在北京住三天。', examplePy: 'Wǒ zài Běijīng zhù sān tiān.', exampleEn: 'I will stay in Beijing for 3 days.', sentenceChunks: ['我', '在', '北京', '住', '三天', '。'] },
+      { id: 'hsk1-110', lesson: 11, hanzi: '前', pinyin: 'qián', english: 'before; ago', exampleCn: '星期五前我回来。', examplePy: 'Xīngqīwǔ qián wǒ huílai.', exampleEn: 'I will be back before Friday.', sentenceChunks: ['星期五', '前', '我', '回来', '。'] },
+
+      // Lesson 12
+      { id: 'hsk1-111', lesson: 12, hanzi: '天气', pinyin: 'tiānqì', english: 'weather', exampleCn: '北京的天气怎么样？', examplePy: 'Běijīng de tiānqì zěnmeyàng?', exampleEn: 'How is the weather in Beijing?', sentenceChunks: ['北京的', '天气', '怎么样', '？'] },
+      { id: 'hsk1-112', lesson: 12, hanzi: '怎么样', pinyin: 'zěnmeyàng', english: 'how is it', exampleCn: '这个电影怎么样？', examplePy: 'Zhège diànyǐng zěnmeyàng?', exampleEn: 'How is this movie?', sentenceChunks: ['这个', '电影', '怎么样', '？'] },
+      { id: 'hsk1-113', lesson: 12, hanzi: '太', pinyin: 'tài', english: 'too; excessively', exampleCn: '今天太热了！', examplePy: 'Jīntiān tài rè le!', exampleEn: 'It is too hot today!', sentenceChunks: ['今天', '太', '热', '了', '！'] },
+      { id: 'hsk1-114', lesson: 12, hanzi: '热', pinyin: 'rè', english: 'hot', exampleCn: '夏天很热。', examplePy: 'Xiàtiān hěn rè.', exampleEn: 'Summer is very hot.', sentenceChunks: ['夏天', '很', '热', '。'] },
+      { id: 'hsk1-115', lesson: 12, hanzi: '冷', pinyin: 'lěng', english: 'cold', exampleCn: '今天有点儿冷。', examplePy: 'Jīntiān yǒudiǎnr lěng.', exampleEn: 'It is a bit cold today.', sentenceChunks: ['今天', '有点儿', '冷', '。'] },
+      { id: 'hsk1-116', lesson: 12, hanzi: '下雨', pinyin: 'xiàyǔ', english: 'to rain', exampleCn: '明天会下雨吗？', examplePy: 'Míngtiān huì xiàyǔ ma?', exampleEn: 'Will it rain tomorrow?', sentenceChunks: ['明天', '会', '下雨', '吗', '？'] },
+      { id: 'hsk1-117', lesson: 12, hanzi: '小姐', pinyin: 'xiǎojiě', english: 'Miss; young lady', exampleCn: '王小姐不在家。', examplePy: 'Wáng xiǎojiě bú zài jiā.', exampleEn: 'Miss Wang is not at home.', sentenceChunks: ['王', '小姐', '不在', '家', '。'] },
+      { id: 'hsk1-118', lesson: 12, hanzi: '来', pinyin: 'lái', english: 'to come', exampleCn: '他明天来学校。', examplePy: 'Tā míngtiān lái xuéxiào.', exampleEn: 'He is coming to school tomorrow.', sentenceChunks: ['他', '明天', '来', '学校', '。'] },
+      { id: 'hsk1-119', lesson: 12, hanzi: '身体', pinyin: 'shēntǐ', english: 'body; health', exampleCn: '祝你身体健康。', examplePy: 'Zhù nǐ shēntǐ jiànkāng.', exampleEn: 'Wish you good health.', sentenceChunks: ['祝你', '身体', '健康', '。'] },
+      { id: 'hsk1-120', lesson: 12, hanzi: '爱', pinyin: 'ài', english: 'to love; to like', exampleCn: '我爱我的家人。', examplePy: 'Wǒ ài wǒ de jiārén.', exampleEn: 'I love my family.', sentenceChunks: ['我', '爱', '我的', '家人', '。'] },
+
+      // Lesson 13
+      { id: 'hsk1-121', lesson: 13, hanzi: '喂', pinyin: 'wèi', english: 'hello (on the phone)', exampleCn: '喂，请问你是大卫吗？', examplePy: 'Wèi, qǐngwèn nǐ shì Dàwèi ma?', exampleEn: 'Hello, may I ask if you are David?', sentenceChunks: ['喂，', '请问', '你是', '大卫', '吗', '？'] },
+      { id: 'hsk1-122', lesson: 13, hanzi: '也', pinyin: 'yě', english: 'also; too', exampleCn: '我也喜欢喝茶。', examplePy: 'Wǒ yě xǐhuan hē chá.', exampleEn: 'I also like drinking tea.', sentenceChunks: ['我', '也', '喜欢', '喝茶', '。'] },
+      { id: 'hsk1-123', lesson: 13, hanzi: '学习', pinyin: 'xuéxí', english: 'to study; to learn', exampleCn: '我在学习汉语。', examplePy: 'Wǒ zài xuéxí Hànyǔ.', exampleEn: 'I am studying Chinese.', sentenceChunks: ['我', '在', '学习', '汉语', '。'] },
+      { id: 'hsk1-124', lesson: 13, hanzi: '上午', pinyin: 'shàngwǔ', english: 'morning', exampleCn: '上午我有汉语课。', examplePy: 'Shàngwǔ wǒ yǒu Hànyǔ kè.', exampleEn: 'I have Chinese class in the morning.', sentenceChunks: ['上午', '我', '有', '汉语课', '。'] },
+      { id: 'hsk1-125', lesson: 13, hanzi: '睡觉', pinyin: 'shuìjiào', english: 'to sleep', exampleCn: '小猫在睡觉。', examplePy: 'Xiǎo māo zài shuìjiào.', exampleEn: 'The kitten is sleeping.', sentenceChunks: ['小猫', '在', '睡觉', '。'] },
+      { id: 'hsk1-126', lesson: 13, hanzi: '电视', pinyin: 'diànshì', english: 'television', exampleCn: '爸爸在看电视。', examplePy: 'Bàba zài kàn diànshì.', exampleEn: 'Dad is watching TV.', sentenceChunks: ['爸爸', '在', '看', '电视', '。'] },
+      { id: 'hsk1-127', lesson: 13, hanzi: '喜欢', pinyin: 'xǐhuan', english: 'to like', exampleCn: '我喜欢听音乐。', examplePy: 'Wǒ xǐhuan tīng yīnyuè.', exampleEn: 'I like listening to music.', sentenceChunks: ['我', '喜欢', '听', '音乐', '。'] },
+      { id: 'hsk1-128', lesson: 13, hanzi: '给', pinyin: 'gěi', english: 'to give; for', exampleCn: '请给我一杯水。', examplePy: 'Qǐng gěi wǒ yì bēi shuǐ.', exampleEn: 'Please give me a glass of water.', sentenceChunks: ['请', '给', '我', '一杯', '水', '。'] },
+      { id: 'hsk1-129', lesson: 13, hanzi: '打电话', pinyin: 'dǎ diànhuà', english: 'to make a phone call', exampleCn: '我给妈妈打电话。', examplePy: 'Wǒ gěi māma dǎ diànhuà.', exampleEn: 'I am calling Mom.', sentenceChunks: ['我', '给', '妈妈', '打电话', '。'] },
+      { id: 'hsk1-130', lesson: 13, hanzi: '吧', pinyin: 'ba', english: 'suggestion particle', exampleCn: '我们走吧！', examplePy: 'Wǒmen zǒu ba!', exampleEn: 'Let us go!', sentenceChunks: ['我们', '走', '吧', '！'] },
+
+      // Lesson 14
+      { id: 'hsk1-131', lesson: 14, hanzi: '一点儿', pinyin: 'yìdiǎnr', english: 'a little; a bit', exampleCn: '我买了一点儿苹果。', examplePy: 'Wǒ mǎi le yìdiǎnr píngguǒ.', exampleEn: 'I bought a few apples.', sentenceChunks: ['我', '买了', '一点儿', '苹果', '。'] },
+      { id: 'hsk1-132', lesson: 14, hanzi: '看见', pinyin: 'kànjiàn', english: 'to see', exampleCn: '我看见张老师了。', examplePy: 'Wǒ kànjiàn Zhāng lǎoshī le.', exampleEn: 'I saw Teacher Zhang.', sentenceChunks: ['我', '看见', '张老师', '了', '。'] },
+      { id: 'hsk1-133', lesson: 14, hanzi: '先生', pinyin: 'xiānsheng', english: 'Mr.; sir', exampleCn: '李先生在开车。', examplePy: 'Lǐ xiānsheng zài kāichē.', exampleEn: 'Mr. Li is driving.', sentenceChunks: ['李', '先生', '在', '开车', '。'] },
+      { id: 'hsk1-134', lesson: 14, hanzi: '开', pinyin: 'kāi', english: 'to drive; to open', exampleCn: '他会开车。', examplePy: 'Tā huì kāichē.', exampleEn: 'He can drive a car.', sentenceChunks: ['他', '会', '开', '车', '。'] },
+      { id: 'hsk1-135', lesson: 14, hanzi: '车', pinyin: 'chē', english: 'car; vehicle', exampleCn: '这是我的新车。', examplePy: 'Zhè shì wǒ de xīn chē.', exampleEn: 'This is my new car.', sentenceChunks: ['这', '是', '我的', '新', '车', '。'] },
+      { id: 'hsk1-136', lesson: 14, hanzi: '衣服', pinyin: 'yīfu', english: 'clothes', exampleCn: '这件衣服很漂亮。', examplePy: 'Zhè jiàn yīfu hěn piàoliang.', exampleEn: 'This piece of clothing is very pretty.', sentenceChunks: ['这件', '衣服', '很', '漂亮', '。'] },
+      { id: 'hsk1-137', lesson: 14, hanzi: '漂亮', pinyin: 'piàoliang', english: 'pretty; beautiful', exampleCn: '她写字很漂亮。', examplePy: 'Tā xiězì hěn piàoliang.', exampleEn: 'Her handwriting is very pretty.', sentenceChunks: ['她', '写字', '很', '漂亮', '。'] },
+      { id: 'hsk1-138', lesson: 14, hanzi: '少', pinyin: 'shǎo', english: 'few; little', exampleCn: '今天学校人很少。', examplePy: 'Jīntiān xuéxiào rén hěn shǎo.', exampleEn: 'There are few people at school today.', sentenceChunks: ['今天', '学校', '人', '很', '少', '。'] },
+      { id: 'hsk1-139', lesson: 14, hanzi: '都', pinyin: 'dōu', english: 'both; all', exampleCn: '我们都很高兴。', examplePy: 'Wǒmen dōu hěn gāoxìng.', exampleEn: 'We are all very happy.', sentenceChunks: ['我们', '都', '很', '高兴', '。'] },
+      { id: 'hsk1-140', lesson: 14, hanzi: '高兴', pinyin: 'gāoxìng', english: 'happy; glad', exampleCn: '认识你很高兴。', examplePy: 'Rènshi nǐ hěn gāoxìng.', exampleEn: 'Nice to meet you.', sentenceChunks: ['认识', '你', '很', '高兴', '。'] },
+
+      // Lesson 15
+      { id: 'hsk1-141', lesson: 15, hanzi: '认识', pinyin: 'rènshi', english: 'to know; to meet', exampleCn: '我认识他的姐姐。', examplePy: 'Wǒ rènshi tā de jiějie.', exampleEn: 'I know his older sister.', sentenceChunks: ['我', '认识', '他的', '姐姐', '。'] },
+      { id: 'hsk1-142', lesson: 15, hanzi: '年', pinyin: 'nián', english: 'year', exampleCn: '我在中国住了三年。', examplePy: 'Wǒ zài Zhōngguó zhù le sān nián.', exampleEn: 'I lived in China for 3 years.', sentenceChunks: ['我', '在', '中国', '住了', '三', '年', '。'] },
+      { id: 'hsk1-143', lesson: 15, hanzi: '大学', pinyin: 'dàxué', english: 'university', exampleCn: '她在北京上大学。', examplePy: 'Tā zài Běijīng shàng dàxué.', exampleEn: 'She attends university in Beijing.', sentenceChunks: ['她', '在', '北京', '上', '大学', '。'] },
+      { id: 'hsk1-144', lesson: 15, hanzi: '饭馆', pinyin: 'fànguǎn', english: 'restaurant', exampleCn: '这家饭馆的菜很好吃。', examplePy: 'Zhè jiā fànguǎn de cài hěn hǎochī.', exampleEn: 'The food at this restaurant is delicious.', sentenceChunks: ['这家', '饭馆的', '菜', '很', '好吃', '。'] },
+      { id: 'hsk1-145', lesson: 15, hanzi: '出租车', pinyin: 'chūzūchē', english: 'taxi', exampleCn: '我们坐出租车去吧。', examplePy: 'Wǒmen zuò chūzūchē qù ba.', exampleEn: 'Let us go by taxi.', sentenceChunks: ['我们', '坐', '出租车', '去', '吧', '。'] },
+      { id: 'hsk1-146', lesson: 15, hanzi: '坐', pinyin: 'zuò', english: 'to sit; to travel by', exampleCn: '我坐飞机去上海。', examplePy: 'Wǒ zuò fēijī qù Shànghǎi.', exampleEn: 'I take a plane to Shanghai.', sentenceChunks: ['我', '坐', '飞机', '去', '上海', '。'] },
+      { id: 'hsk1-147', lesson: 15, hanzi: '飞机', pinyin: 'fēijī', english: 'airplane', exampleCn: '飞机十点起飞。', examplePy: 'Fēijī shí diǎn qǐfēi.', exampleEn: 'The plane takes off at 10.', sentenceChunks: ['飞机', '十点', '起飞', '。'] },
+      { id: 'hsk1-148', lesson: 15, hanzi: '听', pinyin: 'tīng', english: 'to listen', exampleCn: '请听我说话。', examplePy: 'Qǐng tīng wǒ shuōhuà.', exampleEn: 'Please listen to me.', sentenceChunks: ['请', '听', '我', '说话', '。'] },
+      { id: 'hsk1-149', lesson: 15, hanzi: '医生', pinyin: 'yīshēng', english: 'doctor', exampleCn: '我爸爸是医生。', examplePy: 'Wǒ bàba shì yīshēng.', exampleEn: 'My dad is a doctor.', sentenceChunks: ['我', '爸爸', '是', '医生', '。'] },
+      { id: 'hsk1-150', lesson: 15, hanzi: '爸爸', pinyin: 'bàba', english: 'dad; father', exampleCn: '爸爸每天都很忙。', examplePy: 'Bàba měitiān dōu hěn máng.', exampleEn: 'Dad is very busy every day.', sentenceChunks: ['爸爸', '每天', '都很', '忙', '。'] }
+    ];
+
+    // =========================================================================
+    // 1B. STRUCTURED HSK 1 DATASETS (Dialogues & Readings)
+    //     Every item includes Chinese (Hanzi) + Pinyin + English
+    // =========================================================================
+    const HSK1_DIALOGUES = [
+      // Lesson 1
+      { id: 'dlg-1a', lesson: 1, qCn: '你好！', qPy: 'Nǐ hǎo!', qEn: 'Hello!', aCn: '你好！很高兴见到你。', aPy: 'Nǐ hǎo! Hěn gāoxìng jiàndào nǐ.', aEn: 'Hello! Nice to meet you.' },
+      { id: 'dlg-1b', lesson: 1, qCn: '对不起！', qPy: 'Duìbuqǐ!', qEn: 'I am sorry!', aCn: '没关系。', aPy: 'Méi guānxi.', aEn: 'That is okay.' },
+      { id: 'dlg-1c', lesson: 1, qCn: '谢谢你！', qPy: 'Xièxie nǐ!', qEn: 'Thank you!', aCn: '不客气！', aPy: 'Bú kèqi!', aEn: 'You are welcome!' },
+      // Lesson 2
+      { id: 'dlg-2a', lesson: 2, qCn: '你叫什么名字？', qPy: 'Nǐ jiào shénme míngzi?', qEn: 'What is your name?', aCn: '我叫大卫。', aPy: 'Wǒ jiào Dàwèi.', aEn: 'My name is David.' },
+      { id: 'dlg-2b', lesson: 2, qCn: '你是老师吗？', qPy: 'Nǐ shì lǎoshī ma?', qEn: 'Are you a teacher?', aCn: '不是，我是学生。', aPy: 'Bú shì, wǒ shì xuésheng.', aEn: 'No, I am a student.' },
+      // Lesson 3
+      { id: 'dlg-3a', lesson: 3, qCn: '你是哪国人？', qPy: 'Nǐ shì nǎ guó rén?', qEn: 'Which country are you from?', aCn: '我是中国人。', aPy: 'Wǒ shì Zhōngguórén.', aEn: 'I am Chinese.' },
+      { id: 'dlg-3b', lesson: 3, qCn: '那个人是谁？', qPy: 'Nàge rén shì shéi?', qEn: 'Who is that person?', aCn: '她是我的汉语老师。', aPy: 'Tā shì wǒ de Hànyǔ lǎoshī.', aEn: 'She is my Chinese teacher.' },
+      // Lesson 4
+      { id: 'dlg-4a', lesson: 4, qCn: '你家有几口人？', qPy: 'Nǐ jiā yǒu jǐ kǒu rén?', qEn: 'How many people are in your family?', aCn: '我家有三个人。', aPy: 'Wǒ jiā yǒu sān gè rén.', aEn: 'There are three people in my family.' },
+      { id: 'dlg-4b', lesson: 4, qCn: '你女儿今年几岁了？', qPy: 'Nǐ nǚ’ér jīnnián jǐ suì le?', qEn: 'How old is your daughter this year?', aCn: '她今年五岁了。', aPy: 'Tā jīnnián wǔ suì le.', aEn: 'She is five years old this year.' },
+      // Lesson 5
+      { id: 'dlg-5a', lesson: 5, qCn: '你会说汉语吗？', qPy: 'Nǐ huì shuō Hànyǔ ma?', qEn: 'Can you speak Chinese?', aCn: '我会说一点儿汉语。', aPy: 'Wǒ huì shuō yìdiǎnr Hànyǔ.', aEn: 'I can speak a little Chinese.' },
+      { id: 'dlg-5b', lesson: 5, qCn: '这个汉字怎么读？', qPy: 'Zhège Hànzì zěnme dú?', qEn: 'How do you read this Chinese character?', aCn: '对不起，我不会读。', aPy: 'Duìbuqǐ, wǒ bú huì dú.', aEn: 'Sorry, I do not know how to read it.' },
+      // Lesson 6
+      { id: 'dlg-6a', lesson: 6, qCn: '今天几月几号？', qPy: 'Jīntiān jǐ yuè jǐ hào?', qEn: 'What is the date today?', aCn: '今天九月一号。', aPy: 'Jīntiān jiǔyuè yī hào.', aEn: 'Today is September 1st.' },
+      { id: 'dlg-6b', lesson: 6, qCn: '明天星期几？', qPy: 'Míngtiān xīngqī jǐ?', qEn: 'What day of the week is tomorrow?', aCn: '明天星期三。', aPy: 'Míngtiān xīngqīsān.', aEn: 'Tomorrow is Wednesday.' },
+      // Lesson 7
+      { id: 'dlg-7a', lesson: 7, qCn: '你想喝什么？', qPy: 'Nǐ xiǎng hē shénme?', qEn: 'What would you like to drink?', aCn: '我想喝茶。', aPy: 'Wǒ xiǎng hē chá.', aEn: 'I would like to drink tea.' },
+      { id: 'dlg-7b', lesson: 7, qCn: '下午你去哪儿？', qPy: 'Xiàwǔ nǐ qù nǎr?', qEn: 'Where are you going this afternoon?', aCn: '下午我去商店买杯子。', aPy: 'Xiàwǔ wǒ qù shāngdiàn mǎi bēizi.', aEn: 'I am going to the store to buy a cup.' },
+      // Lesson 8
+      { id: 'dlg-8a', lesson: 8, qCn: '这个杯子多少钱？', qPy: 'Zhège bēizi duōshao qián?', qEn: 'How much is this cup?', aCn: '二十八块钱。', aPy: 'Èrshíbā kuài qián.', aEn: 'Twenty-eight yuan.' },
+      { id: 'dlg-8b', lesson: 8, qCn: '你要买几个苹果？', qPy: 'Nǐ yào mǎi jǐ gè píngguǒ?', qEn: 'How many apples do you want to buy?', aCn: '我买五个苹果。', aPy: 'Wǒ mǎi wǔ gè píngguǒ.', aEn: 'I will buy five apples.' },
+      // Lesson 9
+      { id: 'dlg-9a', lesson: 9, qCn: '小猫在哪儿？', qPy: 'Xiǎo māo zài nǎr?', qEn: 'Where is the kitten?', aCn: '小猫在椅子下面。', aPy: 'Xiǎo māo zài yǐzi xiàmiàn.', aEn: 'The kitten is under the chair.' },
+      { id: 'dlg-9b', lesson: 9, qCn: '你爸爸在哪儿工作？', qPy: 'Nǐ bàba zài nǎr gōngzuò?', qEn: 'Where does your dad work?', aCn: '他在医院工作。', aPy: 'Tā zài yīyuàn gōngzuò.', aEn: 'He works at a hospital.' },
+      // Lesson 10
+      { id: 'dlg-10a', lesson: 10, qCn: '桌子上有什么？', qPy: 'Zhuōzi shàng yǒu shénme?', qEn: 'What is on the desk?', aCn: '桌子上有一台电脑和一本书。', aPy: 'Zhuōzi shàng yǒu yì tái diànnǎo hé yì běn shū.', aEn: 'There is a computer and a book on the desk.' },
+      { id: 'dlg-10b', lesson: 10, qCn: '我能坐这儿吗？', qPy: 'Wǒ néng zuò zhèr ma?', qEn: 'May I sit here?', aCn: '请坐！这儿没有人。', aPy: 'Qǐng zuò! Zhèr méiyǒu rén.', aEn: 'Please sit! Nobody is sitting here.' },
+      // Lesson 11
+      { id: 'dlg-11a', lesson: 11, qCn: '现在几点？', qPy: 'Xiànzài jǐ diǎn?', qEn: 'What time is it now?', aCn: '现在上午十点十分。', aPy: 'Xiànzài shàngwǔ shí diǎn shí fēn.', aEn: 'It is 10:10 in the morning now.' },
+      { id: 'dlg-11b', lesson: 11, qCn: '你什么时候回家？', qPy: 'Nǐ shénme shíhou huíjiā?', qEn: 'When are you going home?', aCn: '我下午五点回家。', aPy: 'Wǒ xiàwǔ wǔ diǎn huíjiā.', aEn: 'I go home at 5 p.m.' },
+      // Lesson 12
+      { id: 'dlg-12a', lesson: 12, qCn: '今天北京天气怎么样？', qPy: 'Jīntiān Běijīng tiānqì zěnmeyàng?', qEn: 'How is the weather in Beijing today?', aCn: '今天太热了，不会下雨。', aPy: 'Jīntiān tài rè le, bú huì xiàyǔ.', aEn: 'It is too hot today and it will not rain.' },
+      { id: 'dlg-12b', lesson: 12, qCn: '王小姐身体怎么样？', qPy: 'Wáng xiǎojiě shēntǐ zěnmeyàng?', qEn: 'How is Miss Wang’s health?', aCn: '她身体很好，谢谢！', aPy: 'Tā shēntǐ hěn hǎo, xièxie!', aEn: 'She is in good health, thank you!' },
+      // Lesson 13
+      { id: 'dlg-13a', lesson: 13, qCn: '喂，你在做什么呢？', qPy: 'Wèi, nǐ zài zuò shénme ne?', qEn: 'Hello, what are you doing?', aCn: '我在看电视呢。', aPy: 'Wǒ zài kàn diànshì ne.', aEn: 'I am watching TV.' },
+      { id: 'dlg-13b', lesson: 13, qCn: '你喜欢看电影吗？', qPy: 'Nǐ xǐhuan kàn diànyǐng ma?', qEn: 'Do you like watching movies?', aCn: '喜欢，我们下午去看吧！', aPy: 'Xǐhuan, wǒmen xiàwǔ qù kàn ba!', aEn: 'Yes, let us go watch one this afternoon!' },
+      // Lesson 14
+      { id: 'dlg-14a', lesson: 14, qCn: '你买什么东西了？', qPy: 'Nǐ mǎi shénme dōngxi le?', qEn: 'What did you buy?', aCn: '我买了一点儿水果和一件衣服。', aPy: 'Wǒ mǎi le yìdiǎnr shuǐguǒ hé yí jiàn yīfu.', aEn: 'I bought a little fruit and a piece of clothing.' },
+      { id: 'dlg-14b', lesson: 14, qCn: '你看见张先生了吗？', qPy: 'Nǐ kànjiàn Zhāng xiānsheng le ma?', qEn: 'Have you seen Mr. Zhang?', aCn: '看见了，他在学开车呢。', aPy: 'Kànjiàn le, tā zài xué kāichē ne.', aEn: 'Yes, he is learning to drive.' },
+      // Lesson 15
+      { id: 'dlg-15a', lesson: 15, qCn: '你们是怎么去饭馆的？', qPy: 'Nǐmen shì zěnme qù fànguǎn de?', qEn: 'How did you go to the restaurant?', aCn: '我们是坐出租车去的。', aPy: 'Wǒmen shì zuò chūzūchē qù de.', aEn: 'We went there by taxi.' },
+      { id: 'dlg-15b', lesson: 15, qCn: '你们是什么时候认识的？', qPy: 'Nǐmen shì shénme shíhou rènshi de?', qEn: 'When did you meet each other?', aCn: '我们是去年上大学时认识的。', aPy: 'Wǒmen shì qùnián shàng dàxué shí rènshi de.', aEn: 'We met last year when starting university.' }
+    ];
+
+    const HSK1_READINGS = [
+      {
+        id: 'rd-1', lesson: 1,
+        passageCn: '你好！我是李月。对不起，今天我来晚了。谢谢你们等我！',
+        passagePy: 'Nǐ hǎo! Wǒ shì Lǐ Yuè. Duìbuqǐ, jīntiān wǒ lái wǎn le. Xièxie nǐmen děng wǒ!',
+        passageEn: 'Hello! I am Li Yue. Sorry, I am late today. Thank you all for waiting for me!',
+        questionCn: '李月为什么说“对不起”？',
+        questionPy: 'Lǐ Yuè wèishénme shuō “duìbuqǐ”?',
+        questionEn: 'Why did Li Yue say "sorry"?',
+        options: [
+          { cn: '她今天来晚了', py: 'Tā jīntiān lái wǎn le', en: 'She came late today' },
+          { cn: '她不认识老师', py: 'Tā bú rènshi lǎoshī', en: 'She does not know the teacher' },
+          { cn: '她要说再见了', py: 'Tā yào shuō zàijiàn le', en: 'She is saying goodbye' },
+          { cn: '她没喝茶', py: 'Tā méi hē chá', en: 'She did not drink tea' }
+        ],
+        answerIdx: 0
+      },
+      {
+        id: 'rd-2', lesson: 2,
+        passageCn: '我叫大卫，我是学生。李老师是我的汉语老师，她是中国人，她很好。',
+        passagePy: 'Wǒ jiào Dàwèi, wǒ shì xuésheng. Lǐ lǎoshī shì wǒ de Hànyǔ lǎoshī, tā shì Zhōngguórén, tā hěn hǎo.',
+        passageEn: 'My name is David and I am a student. Teacher Li is my Chinese teacher. She is Chinese and very nice.',
+        questionCn: '大卫是什么职业？',
+        questionPy: 'Dàwèi shì shénme zhíyè?',
+        questionEn: 'What is David’s role/occupation?',
+        options: [
+          { cn: '老师', py: 'Lǎoshī', en: 'Teacher' },
+          { cn: '学生', py: 'Xuésheng', en: 'Student' },
+          { cn: '医生', py: 'Yīshēng', en: 'Doctor' },
+          { cn: '爸爸', py: 'Bàba', en: 'Father' }
+        ],
+        answerIdx: 1
+      },
+      {
+        id: 'rd-3', lesson: 3,
+        passageCn: '他叫王明，是我的同学，也是我的好朋友。我们都喜欢学习汉语。',
+        passagePy: 'Tā jiào Wáng Míng, shì wǒ de tóngxué, yě shì wǒ de hǎo péngyou. Wǒmen dōu xǐhuan xuéxí Hànyǔ.',
+        passageEn: 'His name is Wang Ming. He is my classmate and also my good friend. We both like studying Chinese.',
+        questionCn: '王明和“我”都喜欢做什么？',
+        questionPy: 'Wáng Míng hé “wǒ” dōu xǐhuan zuò shénme?',
+        questionEn: 'What do both Wang Ming and "I" like doing?',
+        options: [
+          { cn: '学习汉语', py: 'Xuéxí Hànyǔ', en: 'Studying Chinese' },
+          { cn: '看电影', py: 'Kàn diànyǐng', en: 'Watching movies' },
+          { cn: '买衣服', py: 'Mǎi yīfu', en: 'Buying clothes' },
+          { cn: '去医院', py: 'Qù yīyuàn', en: 'Going to the hospital' }
+        ],
+        answerIdx: 0
+      },
+      {
+        id: 'rd-4', lesson: 4,
+        passageCn: '李老师家有四个人：爸爸、妈妈、儿子和女儿。她女儿今年八岁，儿子今年十二岁。',
+        passagePy: 'Lǐ lǎoshī jiā yǒu sì gè rén: bàba, māma, érzi hé nǚ’ér. Tā nǚ’ér jīnnián bā suì, érzi jīnnián shí’èr suì.',
+        passageEn: 'There are four people in Teacher Li’s family: dad, mom, son, and daughter. Her daughter is 8 and her son is 12 this year.',
+        questionCn: '李老师的女儿今年几岁？',
+        questionPy: 'Lǐ lǎoshī de nǚ’ér jīnnián jǐ suì?',
+        questionEn: 'How old is Teacher Li’s daughter this year?',
+        options: [
+          { cn: '四岁', py: 'Sì suì', en: '4 years old' },
+          { cn: '五岁', py: 'Wǔ suì', en: '5 years old' },
+          { cn: '八岁', py: 'Bā suì', en: '8 years old' },
+          { cn: '十二岁', py: 'Shí’èr suì', en: '12 years old' }
+        ],
+        answerIdx: 2
+      },
+      {
+        id: 'rd-5', lesson: 5,
+        passageCn: '我妈妈会做中国菜，她做的菜很好吃。我会说汉语，也会写很多汉字。',
+        passagePy: 'Wǒ māma huì zuò Zhōngguó cài, tā zuò de cài hěn hǎochī. Wǒ huì shuō Hànyǔ, yě huì xiě hěn duō Hànzì.',
+        passageEn: 'My mom can cook Chinese food, and the dishes she makes are delicious. I can speak Chinese and write many Chinese characters.',
+        questionCn: '谁会做中国菜？',
+        questionPy: 'Shéi huì zuò Zhōngguó cài?',
+        questionEn: 'Who can cook Chinese food?',
+        options: [
+          { cn: '老师', py: 'Lǎoshī', en: 'Teacher' },
+          { cn: '同学', py: 'Tóngxué', en: 'Classmate' },
+          { cn: '妈妈', py: 'Māma', en: 'Mom' },
+          { cn: '爸爸', py: 'Bàba', en: 'Dad' }
+        ],
+        answerIdx: 2
+      },
+      {
+        id: 'rd-6', lesson: 6,
+        passageCn: '昨天是九月一号，星期一，我去学校看书了。明天是星期三，我不去学校。',
+        passagePy: 'Zuótiān shì jiǔyuè yī hào, xīngqīyī, wǒ qù xuéxiào kànshū le. Míngtiān shì xīngqīsān, wǒ bú qù xuéxiào.',
+        passageEn: 'Yesterday was Monday, September 1st, and I went to school to read. Tomorrow is Wednesday, and I am not going to school.',
+        questionCn: '今天是星期几？',
+        questionPy: 'Jīntiān shì xīngqī jǐ?',
+        questionEn: 'What day of the week is today?',
+        options: [
+          { cn: '星期一', py: 'Xīngqīyī', en: 'Monday' },
+          { cn: '星期二', py: 'Xīngqī’èr', en: 'Tuesday' },
+          { cn: '星期三', py: 'Xīngqīsān', en: 'Wednesday' },
+          { cn: '星期五', py: 'Xīngqīwǔ', en: 'Friday' }
+        ],
+        answerIdx: 1
+      },
+      {
+        id: 'rd-7', lesson: 7,
+        passageCn: '中午我想吃米饭和喝中国茶。下午三点，我去商店买两个漂亮的杯子。',
+        passagePy: 'Zhōngwǔ wǒ xiǎng chī mǐfàn hé hē Zhōngguó chá. Xiàwǔ sān diǎn, wǒ qù shāngdiàn mǎi liǎng gè piàoliang de bēizi.',
+        passageEn: 'At noon I want to eat rice and drink Chinese tea. At 3 p.m., I am going to the store to buy two pretty cups.',
+        questionCn: '“我”下午去商店买什么？',
+        questionPy: '“Wǒ” xiàwǔ qù shāngdiàn mǎi shénme?',
+        questionEn: 'What am "I" going to buy at the store this afternoon?',
+        options: [
+          { cn: '米饭', py: 'Mǐfàn', en: 'Cooked rice' },
+          { cn: '杯子', py: 'Bēizi', en: 'Cups' },
+          { cn: '苹果', py: 'Píngguǒ', en: 'Apples' },
+          { cn: '电脑', py: 'Diànnǎo', en: 'Computer' }
+        ],
+        answerIdx: 1
+      },
+      {
+        id: 'rd-8', lesson: 8,
+        passageCn: '今天我在商店买了一本汉语书和五个苹果。汉语书三十块钱，苹果十五块钱。',
+        passagePy: 'Jīntiān wǒ zài shāngdiàn mǎi le yì běn Hànyǔ shū hé wǔ gè píngguǒ. Hànyǔ shū sānshí kuài qián, píngguǒ shíwǔ kuài qián.',
+        passageEn: 'Today I bought a Chinese book and five apples at the store. The Chinese book cost 30 yuan and the apples cost 15 yuan.',
+        questionCn: '汉语书和苹果一共多少钱？',
+        questionPy: 'Hànyǔ shū hé píngguǒ yígòng duōshao qián?',
+        questionEn: 'How much did the book and apples cost in total?',
+        options: [
+          { cn: '十五块钱', py: 'Shíwǔ kuài qián', en: '15 yuan' },
+          { cn: '三十块钱', py: 'Sānshí kuài qián', en: '30 yuan' },
+          { cn: '四十五块钱', py: 'Sìshíwǔ kuài qián', en: '45 yuan' },
+          { cn: '五十块钱', py: 'Wǔshí kuài qián', en: '50 yuan' }
+        ],
+        answerIdx: 2
+      },
+      {
+        id: 'rd-9', lesson: 9,
+        passageCn: '我家有一只小猫和一只小狗。小猫在椅子下面睡觉，小狗在桌子前面。我爸爸在医院工作。',
+        passagePy: 'Wǒ jiā yǒu yì zhī xiǎo māo hé yì zhī xiǎo gǒu. Xiǎo māo zài yǐzi xiàmiàn shuìjiào, xiǎo gǒu zài zhuōzi qiánmiàn. Wǒ bàba zài yīyuàn gōngzuò.',
+        passageEn: 'My family has a kitten and a puppy. The kitten is sleeping under the chair, and the puppy is in front of the table. My dad works at a hospital.',
+        questionCn: '小猫在哪儿？',
+        questionPy: 'Xiǎo māo zài nǎr?',
+        questionEn: 'Where is the kitten?',
+        options: [
+          { cn: '在医院里', py: 'Zài yīyuàn lǐ', en: 'In the hospital' },
+          { cn: '在桌子上', py: 'Zài zhuōzi shàng', en: 'On the table' },
+          { cn: '在椅子下面', py: 'Zài yǐzi xiàmiàn', en: 'Under the chair' },
+          { cn: '在商店前面', py: 'Zài shāngdiàn qiánmiàn', en: 'In front of the store' }
+        ],
+        answerIdx: 2
+      },
+      {
+        id: 'rd-10', lesson: 10,
+        passageCn: '我的电脑在桌子上，汉语书也在桌子上。杯子里有很多水，商店在学校后面。',
+        passagePy: 'Wǒ de diànnǎo zài zhuōzi shàng, Hànyǔ shū yě zài zhuōzi shàng. Bēizi lǐ yǒu hěn duō shuǐ, shāngdiàn zài xuéxiào hòumiàn.',
+        passageEn: 'My computer is on the desk, and my Chinese book is also on the desk. There is lots of water in the cup, and the store is behind the school.',
+        questionCn: '商店在哪儿？',
+        questionPy: 'Shāngdiàn zài nǎr?',
+        questionEn: 'Where is the store?',
+        options: [
+          { cn: '在学校前面', py: 'Zài xuéxiào qiánmiàn', en: 'In front of the school' },
+          { cn: '在学校后面', py: 'Zài xuéxiào hòumiàn', en: 'Behind the school' },
+          { cn: '在医院后面', py: 'Zài yīyuàn hòumiàn', en: 'Behind the hospital' },
+          { cn: '在桌子上', py: 'Zài zhuōzi shàng', en: 'On the desk' }
+        ],
+        answerIdx: 1
+      },
+      {
+        id: 'rd-11', lesson: 11,
+        passageCn: '现在上午十一点，十二点我去饭馆吃饭。下午两点我和朋友去看电影，五点回家。',
+        passagePy: 'Xiànzài shàngwǔ shíyī diǎn, shí’èr diǎn wǒ qù fànguǎn chīfàn. Xiàwǔ liǎng diǎn wǒ hé péngyou qù kàn diànyǐng, wǔ diǎn huíjiā.',
+        passageEn: 'It is 11 a.m. now. At 12 I am going to a restaurant to eat. At 2 p.m. my friend and I will watch a movie, and I will go home at 5.',
+        questionCn: '“我”下午两点做什么？',
+        questionPy: '“Wǒ” xiàwǔ liǎng diǎn zuò shénme?',
+        questionEn: 'What am "I" doing at 2 p.m.?',
+        options: [
+          { cn: '去饭馆吃饭', py: 'Qù fànguǎn chīfàn', en: 'Eat at a restaurant' },
+          { cn: '回家睡觉', py: 'Huíjiā shuìjiào', en: 'Go home to sleep' },
+          { cn: '和朋友看电影', py: 'Hé péngyou kàn diànyǐng', en: 'Watch a movie with a friend' },
+          { cn: '去学校学习', py: 'Qù xuéxiào xuéxí', en: 'Go to school to study' }
+        ],
+        answerIdx: 2
+      },
+      {
+        id: 'rd-12', lesson: 12,
+        passageCn: '北京的夏天太热了，我不太喜欢。今天有点儿冷，下午可能会下雨，王小姐在家休息。',
+        passagePy: 'Běijīng de xiàtiān tài rè le, wǒ bú tài xǐhuan. Jīntiān yǒudiǎnr lěng, xiàwǔ kěnéng huì xiàyǔ, Wáng xiǎojiě zài jiā xiūxi.',
+        passageEn: 'Summer in Beijing is too hot, so I do not like it much. Today is a bit cold and it may rain this afternoon; Miss Wang is resting at home.',
+        questionCn: '今天天气怎么样？',
+        questionPy: 'Jīntiān tiānqì zěnmeyàng?',
+        questionEn: 'How is the weather today?',
+        options: [
+          { cn: '太热了', py: 'Tài rè le', en: 'Too hot' },
+          { cn: '有点儿冷，可能下雨', py: 'Yǒudiǎnr lěng, kěnéng xiàyǔ', en: 'A bit cold, may rain' },
+          { cn: '很暖和', py: 'Hěn nuǎnhuo', en: 'Very warm' },
+          { cn: '没有雨', py: 'Méiyǒu yǔ', en: 'No rain' }
+        ],
+        answerIdx: 1
+      },
+      {
+        id: 'rd-13', lesson: 13,
+        passageCn: '上午我在家学习汉语，妈妈在看电视。下午我给朋友打电话，我们晚上一起吃饭。',
+        passagePy: 'Shàngwǔ wǒ zài jiā xuéxí Hànyǔ, māma zài kàn diànshì. Xiàwǔ wǒ gěi péngyou dǎ diànhuà, wǒmen wǎnshang yìqǐ chīfàn.',
+        passageEn: 'In the morning I studied Chinese at home while Mom watched TV. In the afternoon I called my friend, and we will have dinner together tonight.',
+        questionCn: '上午妈妈在做什么？',
+        questionPy: 'Shàngwǔ māma zài zuò shénme?',
+        questionEn: 'What was Mom doing in the morning?',
+        options: [
+          { cn: '学习汉语', py: 'Xuéxí Hànyǔ', en: 'Studying Chinese' },
+          { cn: '打电话', py: 'Dǎ diànhuà', en: 'Making a phone call' },
+          { cn: '看电视', py: 'Kàn diànshì', en: 'Watching TV' },
+          { cn: '睡觉', py: 'Shuìjiào', en: 'Sleeping' }
+        ],
+        answerIdx: 2
+      },
+      {
+        id: 'rd-14', lesson: 14,
+        passageCn: '今天李先生开车去商店。他买了新衣服和一点儿苹果。这件衣服很漂亮，他很高兴。',
+        passagePy: 'Jīntiān Lǐ xiānsheng kāichē qù shāngdiàn. Tā mǎi le xīn yīfu hé yìdiǎnr píngguǒ. Zhè jiàn yīfu hěn piàoliang, tā hěn gāoxìng.',
+        passageEn: 'Today Mr. Li drove to the store. He bought new clothes and a few apples. The clothing is very pretty, and he is very happy.',
+        questionCn: '李先生是怎么去商店的？',
+        questionPy: 'Lǐ xiānsheng shì zěnme qù shāngdiàn de?',
+        questionEn: 'How did Mr. Li go to the store?',
+        options: [
+          { cn: '坐飞机', py: 'Zuò fēijī', en: 'By airplane' },
+          { cn: '开车', py: 'Kāichē', en: 'By driving a car' },
+          { cn: '坐出租车', py: 'Zuò chūzūchē', en: 'By taxi' },
+          { cn: '走路', py: 'Zǒulù', en: 'On foot' }
+        ],
+        answerIdx: 1
+      },
+      {
+        id: 'rd-15', lesson: 15,
+        passageCn: '我在北京上大学，住了三年。我爸爸是医生，明天他坐飞机来北京看我，我很高兴！',
+        passagePy: 'Wǒ zài Běijīng shàng dàxué, zhù le sān nián. Wǒ bàba shì yīshēng, míngtiān tā zuò fēijī lái Běijīng kàn wǒ, wǒ hěn gāoxìng!',
+        passageEn: 'I go to university in Beijing and have lived here for 3 years. My dad is a doctor. Tomorrow he will fly to Beijing to visit me, and I am very happy!',
+        questionCn: '爸爸明天怎么来北京？',
+        questionPy: 'Bàba míngtiān zěnme lái Běijīng?',
+        questionEn: 'How is Dad coming to Beijing tomorrow?',
+        options: [
+          { cn: '坐出租车', py: 'Zuò chūzūchē', en: 'By taxi' },
+          { cn: '开车', py: 'Kāichē', en: 'By car' },
+          { cn: '坐飞机', py: 'Zuò fēijī', en: 'By airplane' },
+          { cn: '骑车', py: 'Qíchē', en: 'By bike' }
+        ],
+        answerIdx: 2
+      }
+    ];
+
+    // Supplemental Pinyin lookup for Sentence Scramble word chunks
+    const EXTRA_CHUNK_PINYIN = {
+      '晚了': 'wǎn le', '帮助': 'bāngzhù', '我的': 'wǒ de', '李老师': 'Lǐ lǎoshī', '大卫': 'Dàwèi',
+      '中国人': 'Zhōngguórén', '这里': 'zhèlǐ', '很多': 'hěn duō', '那个': 'nàge', '北京': 'Běijīng',
+      '一个': 'yí gè', '三个': 'sān gè', '一只': 'yì zhī', '小猫': 'xiǎo māo', '五岁': 'wǔ suì',
+      '几个': 'jǐ gè', '二十': 'èrshí', '一本书': 'yì běn shū', '冬天': 'dōngtiān', '一遍': 'yí biàn',
+      '做的': 'zuò de', '好吃': 'hǎochī', '有意思': 'yǒu yìsi', '读': 'dú', '词': 'cí',
+      '星期一': 'xīngqīyī', '九月': 'jiǔyuè', '一': 'yī', '下个': 'xià gè', '买东西': 'mǎi dōngxi',
+      '我们的': 'wǒmen de', '水': 'shuǐ', '好喝': 'hǎohē', '吃了': 'chī le', '一碗': 'yì wǎn',
+      '一件': 'yí jiàn', '三': 'sān', '十块': 'shí kuài', '带了': 'dài le', '一杯': 'yì bēi',
+      '五': 'wǔ', '桌子上': 'zhuōzi shàng', '三本': 'sān běn', '买了': 'mǎi le', '汉语书': 'Hànyǔ shū',
+      '每天': 'měitiān', '那只': 'nà zhī', '可爱': 'kě’ài', '家里': 'jiālǐ', '看书': 'kànshū',
+      '我家': 'wǒ jiā', '坐在': 'zuò zài', '你的': 'nǐ de', '医生了': 'yīshēng le', '一台': 'yì tái',
+      '用': 'yòng', '好朋友': 'hǎo péngyou', '八点': 'bā diǎn', '十': 'shí', '十二点': 'shí’èr diǎn',
+      '回家': 'huíjiā', '五点': 'wǔ diǎn', '三天': 'sān tiān', '星期五': 'xīngqīwǔ', '回来': 'huílai',
+      '北京的': 'Běijīng de', '夏天': 'xiàtiān', '有点儿': 'yǒudiǎnr', '王': 'Wáng', '不在': 'bú zài',
+      '祝你': 'zhù nǐ', '健康': 'jiànkāng', '家人': 'jiārén', '请问': 'qǐngwèn', '你是': 'nǐ shì',
+      '喝茶': 'hē chá', '汉语课': 'Hànyǔ kè', '音乐': 'yīnyuè', '张老师': 'Zhāng lǎoshī', '李': 'Lǐ',
+      '开车': 'kāichē', '新': 'xīn', '这件': 'zhè jiàn', '写字': 'xiězì', '他的': 'tā de',
+      '姐姐': 'jiějie', '住了': 'zhù le', '这家': 'zhè jiā', '饭馆的': 'fànguǎn de', '上海': 'Shànghǎi',
+      '十点': 'shí diǎn', '起飞': 'qǐfēi', '说话': 'shuōhuà', '都很': 'dōu hěn', '忙': 'máng',
+      '国': 'guó', '再': 'zài', '这个': 'zhège', '九': 'jiǔ', '走': 'zǒu'
+    };
+
+    const VOCAB_PINYIN_MAP = {};
+    HSK1_VOCAB.forEach(w => { VOCAB_PINYIN_MAP[w.hanzi] = w.pinyin; });
+
+    function getChunkPinyin(chunk) {
+      const clean = String(chunk || '').replace(/[，。？！、\s]/g, '');
+      if (!clean) return '';
+      if (EXTRA_CHUNK_PINYIN[clean]) return EXTRA_CHUNK_PINYIN[clean];
+      if (VOCAB_PINYIN_MAP[clean]) return VOCAB_PINYIN_MAP[clean];
+      const chars = clean.split('');
+      const mapped = chars.map(ch => VOCAB_PINYIN_MAP[ch] || EXTRA_CHUNK_PINYIN[ch] || '');
+      return mapped.every(Boolean) ? mapped.join(' ') : '';
+    }
+
+    function blankPinyinSentence(examplePy, wordPinyin) {
+      if (!examplePy) return '';
+      if (!wordPinyin) return examplePy;
+      const escaped = wordPinyin.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'i');
+      if (regex.test(examplePy)) {
+        return examplePy.replace(regex, '____');
+      }
+      const stripTones = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const plainTarget = stripTones(wordPinyin.trim()).replace(/\s+/g, '');
+      const words = examplePy.split(/(\s+)/);
+      for (let i = 0; i < words.length; i++) {
+        const plainWord = stripTones(words[i].replace(/[.,!?;:]/g, ''));
+        if (plainWord === plainTarget) {
+          const punct = words[i].match(/[.,!?;:]+$/) ? words[i].match(/[.,!?;:]+$/)[0] : '';
+          words[i] = '____' + punct;
+          return words.join('');
+        }
+      }
+      return examplePy;
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE (HSK 1 ISOLATED KEYS)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      MASTERED: 'hsk1_studio_mastered',
+      STATS: 'hsk1_studio_stats',
+      STUDENT_PROFILE: 'hsk_studio_student_profile' // Shared across HSK 1-4 so student only types name once
+    };
+
+    const state = {
+      activeTab: 'quiz-hub',
+      selectedLessons: new Set([1, 2, 3]),
+      quizCount: 10,
+      quizMode: 'mixed',
+      showPinyin: true,
+
+      masteredIds: new Set(),
+      stats: { totalAnswered: 0, totalCorrect: 0 },
+      studentProfile: { name: '', className: '' },
+
+      quiz: null,
+      flashcards: { deck: [], index: 0, flipped: false }
+    };
+
+    function loadPersistentData() {
+      try {
+        const savedMastered = localStorage.getItem(STORAGE_KEYS.MASTERED);
+        if (savedMastered) state.masteredIds = new Set(JSON.parse(savedMastered));
+
+        const savedStats = localStorage.getItem(STORAGE_KEYS.STATS);
+        if (savedStats) state.stats = JSON.parse(savedStats);
+
+        const savedProfile = localStorage.getItem(STORAGE_KEYS.STUDENT_PROFILE) || localStorage.getItem('hsk1_studio_student_profile');
+        if (savedProfile) state.studentProfile = JSON.parse(savedProfile);
+      } catch (e) {
+        console.warn('LocalStorage load warning:', e);
+      }
+    }
+
+    function savePersistentData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MASTERED, JSON.stringify(Array.from(state.masteredIds)));
+        localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(state.stats));
+        localStorage.setItem(STORAGE_KEYS.STUDENT_PROFILE, JSON.stringify(state.studentProfile));
+      } catch (e) {
+        console.warn('LocalStorage save warning:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. UTILITIES (TOAST, CONFIRM MODAL, CLIPBOARD, TTS AUDIO, SHUFFLE)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium animate-fade-in ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2600);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-title');
+      const msgEl = document.getElementById('confirm-message');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      const okBtn = document.getElementById('confirm-ok-btn');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      cancelBtn.onclick = close;
+      okBtn.onclick = () => {
+        close();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast('已复制到剪贴板 / Copied to clipboard!', 'success');
+        } else {
+          showToast('复制失败，请手动选择复制 / Copy failed', 'warning');
+        }
+      } catch (e) {
+        console.warn('Copy failed:', e);
+        showToast('复制失败，请手动复制 / Copy failed', 'warning');
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakChinese(text) {
+      if (!text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+        if (zhVoice) utterance.voice = zhVoice;
+
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        console.warn('Speech synthesis unavailable:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      if (state.activeTab === 'quiz-active' && tabName !== 'quiz-active') {
+        stopQuizTimer();
+      }
+      state.activeTab = tabName;
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-brand-600', isActive);
+        btn.classList.toggle('text-brand-700', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+        btn.classList.toggle('hover:text-slate-800', !isActive);
+      });
+
+      if (tabName === 'quiz-hub') {
+        renderLessonChips();
+      } else if (tabName === 'flashcards') {
+        initFlashcardsFromSelected();
+      }
+    }
+
+    // =========================================================================
+    // 5. QUIZ HUB: LESSON SELECTION & SETTINGS
+    // =========================================================================
+    function renderLessonChips() {
+      const container = document.getElementById('lesson-chips-container');
+      if (!container) return;
+      let html = '';
+      for (let i = 1; i <= 15; i++) {
+        const active = state.selectedLessons.has(i);
+        const cls = active
+          ? 'bg-brand-600 text-white border-brand-600 shadow-2xs'
+          : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300 hover:bg-brand-50/40';
+        html += `
+          <button onclick="toggleLesson(${i})" class="py-2 px-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1 ${cls}">
+            <span>第${i}课</span>
+            <span class="text-[11px] opacity-80">L${i}</span>
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function toggleLesson(lessonNum) {
+      if (state.selectedLessons.has(lessonNum)) state.selectedLessons.delete(lessonNum);
+      else state.selectedLessons.add(lessonNum);
+      renderLessonChips();
+    }
+
+    function selectLessonsPreset(preset) {
+      state.selectedLessons.clear();
+      if (preset === 'all') {
+        for (let i = 1; i <= 15; i++) state.selectedLessons.add(i);
+      } else if (preset === '1-5') {
+        for (let i = 1; i <= 5; i++) state.selectedLessons.add(i);
+      } else if (preset === '6-10') {
+        for (let i = 6; i <= 10; i++) state.selectedLessons.add(i);
+      } else if (preset === '11-15') {
+        for (let i = 11; i <= 15; i++) state.selectedLessons.add(i);
+      }
+      renderLessonChips();
+    }
+
+    function getSelectedWords() {
+      return HSK1_VOCAB.filter(w => state.selectedLessons.has(w.lesson));
+    }
+
+    function setQuizCount(count) {
+      state.quizCount = count;
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        const isActive = String(btn.dataset.count) === String(count);
+        btn.className = `count-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+          isActive
+            ? 'bg-brand-600 text-white border-brand-600'
+            : 'bg-white text-slate-700 border-slate-200 hover:border-brand-300'
+        }`;
+      });
+    }
+
+    function selectQuizMode(mode) {
+      state.quizMode = mode;
+      document.querySelectorAll('.mode-card').forEach(card => {
+        const isActive = card.dataset.mode === mode;
+        card.classList.toggle('border-brand-500', isActive);
+        card.classList.toggle('bg-brand-50/40', isActive);
+        card.classList.toggle('ring-2', isActive);
+        card.classList.toggle('ring-brand-500/20', isActive);
+        card.classList.toggle('border-slate-200', !isActive);
+        card.classList.toggle('bg-white', !isActive);
+      });
+    }
+
+    function toggleGlobalPinyin() {
+      state.showPinyin = !state.showPinyin;
+      if (state.quiz && state.showPinyin) state.quiz.pinyinEverOn = true;
+      updatePinyinUI();
+
+      if (state.activeTab === 'quiz-active' && state.quiz) renderCurrentQuestion();
+      else if (state.activeTab === 'flashcards') renderFlashcard();
+    }
+
+    function updatePinyinUI() {
+      const onCls = 'bg-brand-50 text-brand-700 border-brand-300 hover:bg-brand-100';
+      const offCls = 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50';
+      const text = state.showPinyin ? '拼音: 开 / Pinyin On' : '拼音: 关 / Pinyin Off';
+
+      ['hub-pinyin-btn', 'quiz-pinyin-btn', 'fc-pinyin-btn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const sizeCls = id === 'hub-pinyin-btn'
+          ? 'w-full sm:w-auto px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition';
+        btn.className = `${sizeCls} ${state.showPinyin ? onCls : offCls}`;
+        btn.textContent = text;
+      });
+    }
+
+    // =========================================================================
+    // 6. MULTI-MODE QUIZ ENGINE (7 Question Types + Mixed, all Hanzi+Pinyin+En)
+    // =========================================================================
+    const MODE_LABELS = {
+      mixed: '综合测试 / Mixed Quiz',
+      mcq: '1. 选择题 / Multiple Choice',
+      tf: '2. 判断题 / True or False',
+      dialogue: '3. 对话配对 / Dialogue Match',
+      fill_blank: '4. 选词填空 / Fill in Blank',
+      scramble: '5. 连词成句 / Sentence Order',
+      translation: '6. 翻译 / Translation',
+      reading: '7. 阅读理解 / Reading Comp.'
+    };
+
+    function startQuizFromHub() {
+      const pool = getSelectedWords();
+      if (pool.length === 0) {
+        showToast('请至少选择 1 个课次 / Please select at least 1 lesson', 'warning');
+        return;
+      }
+      startQuiz(pool, state.quizMode, state.quizCount, getCurrentScopeLabel());
+    }
+
+    function getCurrentScopeLabel() {
+      const lessons = Array.from(state.selectedLessons).sort((a, b) => a - b);
+      if (lessons.length === 15) {
+        return 'L1–L15 (全部 / All)';
+      } else if (lessons.length > 0) {
+        const ranges = [];
+        let start = lessons[0], prev = lessons[0];
+        for (let i = 1; i <= lessons.length; i++) {
+          if (lessons[i] === prev + 1) prev = lessons[i];
+          else {
+            ranges.push(start === prev ? `L${start}` : `L${start}–L${prev}`);
+            start = lessons[i];
+            prev = lessons[i];
+          }
+        }
+        return ranges.join(', ');
+      }
+      return 'HSK 1';
+    }
+
+    function formatDurationMMSS(totalSeconds) {
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatDurationBilingual(totalSeconds) {
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      return `${String(m).padStart(2, '0')}分${String(s).padStart(2, '0')}秒 / ${m}m ${s}s`;
+    }
+
+    function stopQuizTimer() {
+      if (state.quiz && state.quiz.timerInterval) {
+        clearInterval(state.quiz.timerInterval);
+        state.quiz.timerInterval = null;
+      }
+    }
+
+    function getLessonScopedItems(dataset, wordPool) {
+      const lessonSet = new Set(wordPool.map(w => w.lesson).filter(Boolean));
+      const matched = lessonSet.size > 0
+        ? dataset.filter(item => lessonSet.has(item.lesson))
+        : [];
+      return matched.length > 0 ? matched : dataset;
+    }
+
+    function buildDialogueQuestion(dialoguePool) {
+      const pairCount = Math.min(4, dialoguePool.length);
+      const pairs = shuffleArray(dialoguePool).slice(0, pairCount);
+      return { type: 'dialogue', pairs };
+    }
+
+    function buildReadingQuestion(readingItem) {
+      const indexed = readingItem.options.map((opt, idx) => ({ ...opt, isCorrect: idx === readingItem.answerIdx }));
+      return {
+        type: 'reading',
+        reading: readingItem,
+        options: shuffleArray(indexed),
+        word: {
+          id: readingItem.id,
+          hanzi: readingItem.questionCn,
+          pinyin: readingItem.questionPy,
+          english: readingItem.questionEn,
+          exampleCn: readingItem.passageCn,
+          examplePy: readingItem.passagePy,
+          exampleEn: readingItem.passageEn
+        }
+      };
+    }
+
+    function buildSingleQuestion(word, type, pool, idx = 0) {
+      let distractorSource = pool.filter(w => w.id !== word.id && w.hanzi !== word.hanzi);
+      if (distractorSource.length < 3) {
+        const extra = HSK1_VOCAB.filter(w => w.id !== word.id && w.hanzi !== word.hanzi && !distractorSource.some(d => d.hanzi === w.hanzi));
+        distractorSource = distractorSource.concat(extra);
+      }
+      const distractors = shuffleArray(distractorSource).slice(0, 3);
+      const options = shuffleArray([word, ...distractors]);
+
+      if (type === 'mcq') {
+        const direction = idx % 2 === 0 ? 'cn_to_en' : 'en_to_cn';
+        return { type: 'mcq', direction, word, options };
+      }
+
+      if (type === 'tf') {
+        const isTrue = Math.random() >= 0.5;
+        const fakeWord = distractors[0] || HSK1_VOCAB[0];
+        const useSentence = Boolean(word.exampleCn && word.exampleEn && fakeWord.exampleEn);
+        return {
+          type: 'tf',
+          word,
+          isTrue,
+          useSentence,
+          shownCn: useSentence ? word.exampleCn : word.hanzi,
+          shownPy: useSentence ? (word.examplePy || '') : (word.pinyin || ''),
+          claimedEn: isTrue
+            ? (useSentence ? word.exampleEn : word.english)
+            : (useSentence ? fakeWord.exampleEn : fakeWord.english),
+          actualEn: useSentence ? word.exampleEn : word.english
+        };
+      }
+
+      if (type === 'fill_blank') {
+        const hasExample = word.exampleCn && word.exampleCn.includes(word.hanzi);
+        if (!hasExample) return buildSingleQuestion(word, 'mcq', pool, idx);
+        return { type: 'fill_blank', word, options };
+      }
+
+      if (type === 'scramble') {
+        const hasScramble = (word.sentenceChunks && word.sentenceChunks.length >= 2) || (word.exampleCn && word.exampleCn.length >= 3);
+        if (!hasScramble) return buildSingleQuestion(word, 'mcq', pool, idx);
+        const chunks = word.sentenceChunks && word.sentenceChunks.length >= 2
+          ? [...word.sentenceChunks]
+          : word.exampleCn.replace(/[。？！]/g, '').split('');
+        const shuffledChunks = shuffleArray(chunks.map((text, cIdx) => ({
+          id: cIdx,
+          text,
+          pinyin: getChunkPinyin(text)
+        })));
+        return { type: 'scramble', word, correctChunks: chunks, shuffledChunks };
+      }
+
+      if (type === 'translation') {
+        const direction = idx % 2 === 0 ? 'en_to_cn' : 'cn_to_en';
+        const useSentence = Boolean(word.exampleCn && word.exampleEn);
+        return {
+          type: 'translation',
+          direction,
+          word,
+          sourceCn: useSentence ? word.exampleCn : word.hanzi,
+          sourcePy: useSentence ? (word.examplePy || '') : (word.pinyin || ''),
+          sourceEn: useSentence ? word.exampleEn : word.english
+        };
+      }
+
+      return { type: 'mcq', direction: 'cn_to_en', word, options };
+    }
+
+    function startQuiz(wordPool, mode, countSetting, scopeLabel = 'HSK 1') {
+      if (!wordPool || wordPool.length === 0) {
+        showToast('词库为空 / Vocabulary pool is empty', 'warning');
+        return;
+      }
+
+      stopQuizTimer();
+
+      const shuffledWords = shuffleArray(wordPool);
+      const dialoguePool = shuffleArray(getLessonScopedItems(HSK1_DIALOGUES, wordPool));
+      const readingPool = shuffleArray(getLessonScopedItems(HSK1_READINGS, wordPool));
+
+      let questions = [];
+
+      if (mode === 'dialogue') {
+        const rounds = countSetting === 'all' ? Math.max(1, Math.ceil(dialoguePool.length / 4)) : Math.max(1, Math.ceil(Number(countSetting) / 4));
+        const maxRounds = Math.min(rounds, Math.max(1, Math.ceil(dialoguePool.length / 4)));
+        for (let r = 0; r < maxRounds; r++) {
+          const chunk = dialoguePool.slice(r * 4, r * 4 + 4);
+          if (chunk.length >= 2) questions.push({ type: 'dialogue', pairs: chunk });
+        }
+        if (questions.length === 0) questions.push(buildDialogueQuestion(HSK1_DIALOGUES));
+      } else if (mode === 'reading') {
+        const total = countSetting === 'all' ? readingPool.length : Math.min(Number(countSetting), readingPool.length);
+        for (let i = 0; i < total; i++) {
+          questions.push(buildReadingQuestion(readingPool[i % readingPool.length]));
+        }
+      } else if (mode === 'mixed') {
+        const total = countSetting === 'all' ? Math.min(21, shuffledWords.length) : Math.min(Number(countSetting), Math.max(7, shuffledWords.length));
+        const mixedTypes = ['mcq', 'tf', 'dialogue', 'fill_blank', 'scramble', 'translation', 'reading'];
+        let dCursor = 0, rCursor = 0;
+        for (let i = 0; i < total; i++) {
+          const qType = mixedTypes[i % mixedTypes.length];
+          const w = shuffledWords[i % shuffledWords.length];
+          if (qType === 'dialogue') {
+            const slice = dialoguePool.slice(dCursor, dCursor + 4);
+            dCursor += 4;
+            questions.push(slice.length >= 2 ? { type: 'dialogue', pairs: slice } : buildDialogueQuestion(dialoguePool));
+          } else if (qType === 'reading') {
+            questions.push(buildReadingQuestion(readingPool[rCursor % readingPool.length]));
+            rCursor++;
+          } else {
+            questions.push(buildSingleQuestion(w, qType, wordPool, i));
+          }
+        }
+      } else {
+        const total = countSetting === 'all' ? shuffledWords.length : Math.min(Number(countSetting), shuffledWords.length);
+        const selected = shuffledWords.slice(0, total);
+        questions = selected.map((word, idx) => buildSingleQuestion(word, mode, wordPool, idx));
+      }
+
+      state.quiz = {
+        sourcePool: wordPool,
+        mode,
+        countSetting,
+        scopeLabel,
+        questions,
+        currentIndex: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        answered: false,
+        selectedOptionId: null,
+        selectedTf: null,
+        selectedReadingIdx: null,
+        userWrittenAnswer: '',
+        lastQuestionWasCorrect: null,
+        missedWords: [],
+        writtenResponses: [],
+        typeStats: {},
+        pinyinEverOn: state.showPinyin,
+        startTime: Date.now(),
+        elapsedSeconds: 0,
+        completedAt: null,
+        timerInterval: null,
+        scrambleSelected: [],
+        dialogueState: null
+      };
+
+      const timerEl = document.getElementById('quiz-live-timer');
+      if (timerEl) timerEl.textContent = '00:00';
+      state.quiz.timerInterval = setInterval(() => {
+        if (!state.quiz) return;
+        state.quiz.elapsedSeconds = Math.floor((Date.now() - state.quiz.startTime) / 1000);
+        const el = document.getElementById('quiz-live-timer');
+        if (el) el.textContent = formatDurationMMSS(state.quiz.elapsedSeconds);
+      }, 1000);
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('view-quiz-active').classList.remove('hidden');
+      state.activeTab = 'quiz-active';
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const qState = state.quiz;
+      if (!qState) return;
+
+      const q = qState.questions[qState.currentIndex];
+      const total = qState.questions.length;
+
+      document.getElementById('quiz-mode-badge').textContent = MODE_LABELS[q.type] || MODE_LABELS[qState.mode];
+      document.getElementById('quiz-progress-text').textContent = `${qState.currentIndex + 1} / ${total}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((qState.currentIndex + 1) / total) * 100}%`;
+
+      const answeredSoFar = qState.correctCount + qState.wrongCount;
+      const liveAcc = answeredSoFar > 0 ? Math.round((qState.correctCount / answeredSoFar) * 100) : 100;
+      document.getElementById('quiz-live-acc').textContent = `${liveAcc}%`;
+
+      const card = document.getElementById('quiz-question-card');
+      const feedback = document.getElementById('quiz-feedback-card');
+      if (!qState.answered) feedback.classList.add('hidden');
+
+      switch (q.type) {
+        case 'mcq': renderMcqQuestion(q, card); break;
+        case 'tf': renderTrueFalseQuestion(q, card); break;
+        case 'dialogue': renderDialogueMatchQuestion(q, card); break;
+        case 'fill_blank': renderFillBlankQuestion(q, card); break;
+        case 'scramble': renderScrambleQuestion(q, card); break;
+        case 'translation': renderTranslationQuestion(q, card); break;
+        case 'reading': renderReadingQuestion(q, card); break;
+      }
+    }
+
+    // --- 1. Multiple Choice (选择题) ---
+    function renderMcqQuestion(q, card) {
+      const qState = state.quiz;
+      const isCnToEn = q.direction === 'cn_to_en';
+
+      const promptHtml = isCnToEn
+        ? `
+          <div class="text-center mb-6">
+            <div class="text-xs font-medium text-slate-400 mb-2">选择正确的英文释义 / Xuǎnzé zhèngquè de Yīngwén shìyì / Choose the correct English meaning</div>
+            <div class="inline-flex items-center justify-center gap-3 mb-1.5">
+              <div class="text-4xl sm:text-5xl font-bold text-slate-900">${escapeHtml(q.word.hanzi)}</div>
+              <button onclick="speakChinese('${escapeJs(q.word.hanzi)}')" title="朗读词语 / Listen to word" class="w-10 h-10 rounded-full bg-brand-50 border border-brand-200 text-brand-700 hover:bg-brand-100 text-base flex items-center justify-center shrink-0 transition">
+                🔊
+              </button>
+            </div>
+            ${state.showPinyin && q.word.pinyin ? `<div class="text-lg text-brand-600 font-medium mb-3">${escapeHtml(q.word.pinyin)}</div>` : '<div class="h-3"></div>'}
+            ${q.word.exampleCn ? `
+              <div class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-slate-50 border border-slate-100 text-left">
+                <div>
+                  <div class="text-sm font-semibold text-slate-800">${escapeHtml(q.word.exampleCn)}</div>
+                  ${state.showPinyin && q.word.examplePy ? `<div class="text-xs text-brand-600">${escapeHtml(q.word.examplePy)}</div>` : ''}
+                </div>
+                <button onclick="speakChinese('${escapeJs(q.word.exampleCn)}')" title="朗读例句 / Listen to sentence" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-brand-700 hover:bg-brand-50 hover:border-brand-300 text-xs flex items-center justify-center shrink-0 transition">
+                  🔊
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `
+        : `
+          <div class="text-center mb-6">
+            <div class="text-xs font-medium text-slate-400 mb-2">根据英文选择对应的汉语和拼音 / Gēnjù Yīngwén xuǎnzé duìyìng de Hànyǔ / Choose the matching Chinese word</div>
+            <div class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">${escapeHtml(q.word.english)}</div>
+            ${q.word.exampleEn ? `<div class="text-xs sm:text-sm text-slate-500 bg-slate-50 inline-block px-3.5 py-1.5 rounded-xl border border-slate-100">例句 / Example: ${escapeHtml(q.word.exampleEn)}</div>` : ''}
+          </div>
+        `;
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let btnClass = 'bg-white border-slate-200 hover:border-brand-400 hover:bg-brand-50/30 text-slate-800';
+        if (qState.answered) {
+          if (opt.id === q.word.id) btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+          else if (qState.selectedOptionId === opt.id) btnClass = 'bg-rose-50 border-rose-500 text-rose-900';
+          else btnClass = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+        }
+        return `
+          <button ${qState.answered ? 'disabled' : ''} onclick="submitChoiceAnswer('${opt.id}')" class="w-full p-4 rounded-xl border-2 text-left transition flex items-center gap-3 ${btnClass}">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div class="flex-1">
+              ${isCnToEn
+                ? `<div class="text-sm sm:text-base font-medium">${escapeHtml(opt.english)}</div>${qState.answered ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(opt.hanzi)} ${opt.pinyin ? `(${escapeHtml(opt.pinyin)})` : ''}</div>` : ''}`
+                : `<div class="text-lg font-bold">${escapeHtml(opt.hanzi)}</div>${state.showPinyin && opt.pinyin ? `<div class="text-xs text-brand-600 font-medium">${escapeHtml(opt.pinyin)}</div>` : ''}${qState.answered ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(opt.english)}</div>` : ''}`
+              }
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      card.innerHTML = `${promptHtml}<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${optionsHtml}</div>`;
+    }
+
+    function submitChoiceAnswer(optionId) {
+      const qState = state.quiz;
+      if (!qState || qState.answered) return;
+      const q = qState.questions[qState.currentIndex];
+      const isCorrect = optionId === q.word.id;
+      qState.answered = true;
+      qState.selectedOptionId = optionId;
+      recordQuizResult(q.word, q.type, isCorrect);
+      renderCurrentQuestion();
+      showFeedbackCard(q.word, isCorrect);
+    }
+
+    // --- 2. True or False (判断题) ---
+    function renderTrueFalseQuestion(q, card) {
+      const qState = state.quiz;
+      const getTfClass = (val) => {
+        if (!qState.answered) {
+          return val
+            ? 'bg-white border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-slate-800'
+            : 'bg-white border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 text-slate-800';
+        }
+        if (val === q.isTrue) return 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+        if (qState.selectedTf === val) return 'bg-rose-50 border-rose-500 text-rose-900 font-bold';
+        return 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+      };
+
+      card.innerHTML = `
+        <div class="text-center mb-6">
+          <div class="text-xs font-medium text-slate-400 mb-3">判断对错：下面的英文释义正确吗？ / Pànduàn duìcuò / True or False: Does the English match?</div>
+
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 mb-4 space-y-2">
+            <div class="text-2xl sm:text-3xl font-bold text-slate-900">${escapeHtml(q.shownCn)}</div>
+            ${state.showPinyin && q.shownPy ? `<div class="text-base text-brand-600 font-medium">${escapeHtml(q.shownPy)}</div>` : ''}
+            <div class="pt-1">
+              <button onclick="speakChinese('${escapeJs(q.shownCn)}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-brand-700 hover:bg-brand-50 text-xs font-semibold transition">
+                🔊 朗读 / Listen
+              </button>
+            </div>
+          </div>
+
+          <div class="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+            <span>英文释义 / Yīngwén shìyì / Claimed English</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-brand-50/50 border border-brand-200 text-base sm:text-lg font-semibold text-slate-800">
+            “${escapeHtml(q.claimedEn)}”
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5 max-w-md mx-auto">
+          <button ${qState.answered ? 'disabled' : ''} onclick="submitTrueFalse(true)" class="p-4 rounded-xl border-2 text-center transition ${getTfClass(true)}">
+            <div class="text-xl mb-0.5">✓</div>
+            <div class="text-base font-bold">正确 / True</div>
+            <div class="text-xs opacity-70">Zhèngquè (1)</div>
+          </button>
+          <button ${qState.answered ? 'disabled' : ''} onclick="submitTrueFalse(false)" class="p-4 rounded-xl border-2 text-center transition ${getTfClass(false)}">
+            <div class="text-xl mb-0.5">✕</div>
+            <div class="text-base font-bold">错误 / False</div>
+            <div class="text-xs opacity-70">Cuòwù (2)</div>
+          </button>
+        </div>
+      `;
+    }
+
+    function submitTrueFalse(choice) {
+      const qState = state.quiz;
+      if (!qState || qState.answered) return;
+      const q = qState.questions[qState.currentIndex];
+      const isCorrect = choice === q.isTrue;
+      qState.answered = true;
+      qState.selectedTf = choice;
+      recordQuizResult(q.word, 'tf', isCorrect);
+      renderCurrentQuestion();
+      const extraNote = q.isTrue
+        ? '判断：正确 (True) — 释义一致 / Matches accurately.'
+        : `判断：错误 (False) — 正确英文应为 / Correct English: "${q.actualEn}"`;
+      showFeedbackCard(q.word, isCorrect, extraNote);
+    }
+
+    // --- 3. Dialogue Matching (对话配对 — 无英文注释) ---
+    function renderDialogueMatchQuestion(q, card) {
+      const qState = state.quiz;
+      if (!qState.dialogueState || qState.dialogueState.qIdx !== qState.currentIndex) {
+        qState.dialogueState = {
+          qIdx: qState.currentIndex,
+          leftItems: shuffleArray(q.pairs),
+          rightItems: shuffleArray(q.pairs),
+          selectedLeft: null,
+          selectedRight: null,
+          matchedIds: new Set(),
+          wrongPair: null
+        };
+      }
+      const ds = qState.dialogueState;
+
+      const leftHtml = ds.leftItems.map(item => {
+        const matched = ds.matchedIds.has(item.id);
+        const selected = ds.selectedLeft === item.id;
+        const isWrong = ds.wrongPair && ds.wrongPair.left === item.id;
+        let cls = 'bg-white border-slate-200 hover:border-brand-400 text-slate-900';
+        if (matched) cls = 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-45 cursor-default';
+        else if (isWrong) cls = 'bg-rose-50 border-rose-500 text-rose-700 animate-shake';
+        else if (selected) cls = 'bg-brand-50 border-brand-500 text-brand-800 ring-2 ring-brand-500/20';
+
+        return `
+          <button ${matched ? 'disabled' : ''} onclick="selectDialogueSide('left', '${item.id}')" class="w-full p-3.5 rounded-xl border-2 text-left transition ${cls}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-sm sm:text-base font-bold leading-snug">${escapeHtml(item.qCn)}</div>
+              <span class="text-xs opacity-60 shrink-0">A</span>
+            </div>
+            ${state.showPinyin ? `<div class="text-xs text-brand-600 font-medium mt-0.5">${escapeHtml(item.qPy)}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const rightHtml = ds.rightItems.map(item => {
+        const matched = ds.matchedIds.has(item.id);
+        const selected = ds.selectedRight === item.id;
+        const isWrong = ds.wrongPair && ds.wrongPair.right === item.id;
+        let cls = 'bg-white border-slate-200 hover:border-brand-400 text-slate-900';
+        if (matched) cls = 'bg-emerald-50 border-emerald-300 text-emerald-700 opacity-45 cursor-default';
+        else if (isWrong) cls = 'bg-rose-50 border-rose-500 text-rose-700 animate-shake';
+        else if (selected) cls = 'bg-brand-50 border-brand-500 text-brand-800 ring-2 ring-brand-500/20';
+
+        return `
+          <button ${matched ? 'disabled' : ''} onclick="selectDialogueSide('right', '${item.id}')" class="w-full p-3.5 rounded-xl border-2 text-left transition ${cls}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-sm sm:text-base font-bold leading-snug">${escapeHtml(item.aCn)}</div>
+              <span class="text-xs opacity-60 shrink-0">B</span>
+            </div>
+            ${state.showPinyin ? `<div class="text-xs text-brand-600 font-medium mt-0.5">${escapeHtml(item.aPy)}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="text-center mb-5">
+          <div class="text-xs font-medium text-slate-400">对话配对：点击左侧问句（A）与右侧答句（B）配对 / Duìhuà pèiduì / Match each prompt with its reply</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold text-slate-500 px-1">问句 / Wènjù / Prompt (A)</div>
+            ${leftHtml}
+          </div>
+          <div class="space-y-2.5">
+            <div class="text-xs font-semibold text-slate-500 px-1">答句 / Dájù / Reply (B)</div>
+            ${rightHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectDialogueSide(side, itemId) {
+      const ds = state.quiz.dialogueState;
+      if (!ds || ds.matchedIds.has(itemId) || ds.wrongPair) return;
+
+      if (side === 'left') {
+        ds.selectedLeft = itemId;
+        const item = ds.leftItems.find(x => x.id === itemId);
+        if (item) speakChinese(item.qCn);
+      } else {
+        ds.selectedRight = itemId;
+        const item = ds.rightItems.find(x => x.id === itemId);
+        if (item) speakChinese(item.aCn);
+      }
+
+      if (ds.selectedLeft && ds.selectedRight) {
+        const leftItem = ds.leftItems.find(x => x.id === ds.selectedLeft);
+        const asWord = {
+          id: leftItem.id,
+          hanzi: leftItem.qCn,
+          pinyin: leftItem.qPy,
+          english: `${leftItem.qEn} → ${leftItem.aCn} (${leftItem.aEn})`,
+          exampleCn: `${leftItem.qCn} ${leftItem.aCn}`,
+          examplePy: `${leftItem.qPy} ${leftItem.aPy}`,
+          exampleEn: `${leftItem.qEn} ${leftItem.aEn}`
+        };
+
+        if (ds.selectedLeft === ds.selectedRight) {
+          ds.matchedIds.add(ds.selectedLeft);
+          recordQuizResult(asWord, 'dialogue', true);
+          ds.selectedLeft = null;
+          ds.selectedRight = null;
+          renderCurrentQuestion();
+          if (ds.matchedIds.size === ds.leftItems.length) setTimeout(() => nextQuestion(), 500);
+        } else {
+          recordQuizResult(asWord, 'dialogue', false);
+          ds.wrongPair = { left: ds.selectedLeft, right: ds.selectedRight };
+          renderCurrentQuestion();
+          setTimeout(() => {
+            ds.wrongPair = null;
+            ds.selectedLeft = null;
+            ds.selectedRight = null;
+            renderCurrentQuestion();
+          }, 480);
+        }
+      } else {
+        renderCurrentQuestion();
+      }
+    }
+
+    // --- 4. Fill in the Blank (选词填空) ---
+    function renderFillBlankQuestion(q, card) {
+      const qState = state.quiz;
+      const blankedCn = q.word.exampleCn.replace(q.word.hanzi, ' ____ ');
+      const blankedPy = blankPinyinSentence(q.word.examplePy, q.word.pinyin);
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let btnClass = 'bg-white border-slate-200 hover:border-brand-400 hover:bg-brand-50/30 text-slate-800';
+        if (qState.answered) {
+          if (opt.id === q.word.id) btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+          else if (qState.selectedOptionId === opt.id) btnClass = 'bg-rose-50 border-rose-500 text-rose-900';
+          else btnClass = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+        }
+        return `
+          <button ${qState.answered ? 'disabled' : ''} onclick="submitChoiceAnswer('${opt.id}')" class="w-full p-4 rounded-xl border-2 text-left transition flex items-center gap-3 ${btnClass}">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div class="flex-1">
+              <div class="text-lg font-bold">${escapeHtml(opt.hanzi)}</div>
+              ${state.showPinyin && opt.pinyin ? `<div class="text-xs text-brand-600 font-medium">${escapeHtml(opt.pinyin)}</div>` : ''}
+              ${qState.answered ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(opt.english)}</div>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="text-center mb-6">
+          <div class="text-xs font-medium text-slate-400 mb-2">选词填空 / Xuǎncí tiánkòng / Choose the best word for the blank</div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 mb-3">
+            <div class="text-2xl sm:text-3xl font-bold text-slate-900 leading-relaxed">${escapeHtml(blankedCn)}</div>
+            ${state.showPinyin && blankedPy ? `<div class="text-sm sm:text-base text-brand-600 font-medium">${escapeHtml(blankedPy)}</div>` : ''}
+            ${q.word.exampleEn ? `<div class="text-xs sm:text-sm text-slate-500 pt-1">${escapeHtml(q.word.exampleEn)}</div>` : ''}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${optionsHtml}</div>
+      `;
+    }
+
+    // --- 5. Sentence Scramble (连词成句) ---
+    function renderScrambleQuestion(q, card) {
+      const qState = state.quiz;
+      const selectedIds = new Set(qState.scrambleSelected.map(c => c.id));
+
+      const placedHtml = qState.scrambleSelected.length > 0
+        ? qState.scrambleSelected.map((c, idx) => `
+            <button ${qState.answered ? 'disabled' : ''} onclick="removeScrambleTile(${idx})" class="px-3.5 py-2 rounded-xl bg-brand-50 border border-brand-300 text-brand-900 hover:bg-brand-100 transition text-center">
+              <div class="text-base font-bold leading-tight">${escapeHtml(c.text)}</div>
+              ${state.showPinyin && c.pinyin ? `<div class="text-[11px] text-brand-700 font-medium">${escapeHtml(c.pinyin)}</div>` : ''}
+            </button>
+          `).join('')
+        : `<span class="text-sm text-slate-400">点击下方词块组成句子 / Click tiles below to build the sentence</span>`;
+
+      const bankHtml = q.shuffledChunks.map(c => {
+        const used = selectedIds.has(c.id);
+        return `
+          <button ${used || qState.answered ? 'disabled' : ''} onclick="addScrambleTile(${c.id})" class="px-3.5 py-2 rounded-xl border text-center transition ${
+            used ? 'bg-slate-100 border-slate-200 text-slate-300 cursor-default' : 'bg-white border-slate-300 text-slate-800 hover:border-brand-500 hover:bg-brand-50/40 shadow-2xs'
+          }">
+            <div class="text-base font-bold leading-tight">${escapeHtml(c.text)}</div>
+            ${state.showPinyin && c.pinyin ? `<div class="text-[11px] ${used ? 'text-slate-300' : 'text-brand-600'} font-medium">${escapeHtml(c.pinyin)}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="text-center mb-5">
+          <div class="text-xs font-medium text-slate-400 mb-2">连词成句 / Liáncí chéngjù / Arrange the words in the right order</div>
+          <div class="text-lg sm:text-xl font-bold text-slate-900 mb-2">${escapeHtml(q.word.exampleEn || q.word.english)}</div>
+          <div class="inline-flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1 rounded-full border border-slate-200">
+            <span>核心词 / Target:</span>
+            <span class="font-bold text-slate-900">${escapeHtml(q.word.hanzi)}</span>
+            ${state.showPinyin && q.word.pinyin ? `<span class="text-brand-600 font-medium">(${escapeHtml(q.word.pinyin)})</span>` : ''}
+            <span class="text-slate-400">· ${escapeHtml(q.word.english)}</span>
+          </div>
+        </div>
+
+        <div class="min-h-[76px] p-3.5 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-wrap items-center justify-center gap-2 mb-5">
+          ${placedHtml}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+          ${bankHtml}
+        </div>
+
+        ${!qState.answered ? `
+          <div class="flex items-center justify-center gap-3">
+            <button onclick="clearScramble()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-semibold transition">
+              清空 / Clear
+            </button>
+            <button onclick="checkScrambleAnswer()" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+              检查答案 / Check
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function addScrambleTile(tileId) {
+      const qState = state.quiz;
+      if (!qState || qState.answered) return;
+      const q = qState.questions[qState.currentIndex];
+      const tile = q.shuffledChunks.find(c => c.id === tileId);
+      if (tile && !qState.scrambleSelected.some(c => c.id === tileId)) {
+        qState.scrambleSelected.push(tile);
+        renderCurrentQuestion();
+      }
+    }
+
+    function removeScrambleTile(index) {
+      const qState = state.quiz;
+      if (!qState || qState.answered) return;
+      qState.scrambleSelected.splice(index, 1);
+      renderCurrentQuestion();
+    }
+
+    function clearScramble() {
+      if (!state.quiz || state.quiz.answered) return;
+      state.quiz.scrambleSelected = [];
+      renderCurrentQuestion();
+    }
+
+    function checkScrambleAnswer() {
+      const qState = state.quiz;
+      if (!qState || qState.answered) return;
+      if (qState.scrambleSelected.length === 0) {
+        showToast('请先点击词块组句 / Please select tiles first', 'warning');
+        return;
+      }
+      const q = qState.questions[qState.currentIndex];
+      const userStr = qState.scrambleSelected.map(c => c.text).join('').replace(/[。？！，\s]/g, '');
+      const correctStr = q.correctChunks.join('').replace(/[。？！，\s]/g, '');
+      const isCorrect = userStr === correctStr;
+
+      qState.answered = true;
+      recordQuizResult(q.word, 'scramble', isCorrect);
+      renderCurrentQuestion();
+      speakChinese(q.word.exampleCn);
+      showFeedbackCard(q.word, isCorrect, `正确句子 / Correct: ${q.word.exampleCn} (${q.word.examplePy || ''})`);
+    }
+
+    // --- 6. Translation (翻译) ---
+    function renderTranslationQuestion(q, card) {
+      const qState = state.quiz;
+      const isEnToCn = q.direction === 'en_to_cn';
+
+      card.innerHTML = `
+        <div class="text-center mb-5">
+          <div class="text-xs font-medium text-slate-400 mb-2">
+            ${isEnToCn
+              ? '翻译（英译汉） / Fānyì (Yīng yì Hàn) / Translate into Chinese'
+              : '翻译（汉译英） / Fānyì (Hàn yì Yīng) / Translate into English'}
+          </div>
+
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 mb-4 space-y-2">
+            ${isEnToCn
+              ? `
+                <div class="text-xl sm:text-2xl font-bold text-slate-900">${escapeHtml(q.sourceEn)}</div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs text-slate-600">
+                  <span>提示词 / Hint:</span>
+                  <span class="font-bold text-slate-900">${escapeHtml(q.word.hanzi)}</span>
+                  ${state.showPinyin && q.word.pinyin ? `<span class="text-brand-600 font-medium">(${escapeHtml(q.word.pinyin)})</span>` : ''}
+                </div>
+              `
+              : `
+                <div class="text-2xl sm:text-3xl font-bold text-slate-900">${escapeHtml(q.sourceCn)}</div>
+                ${state.showPinyin && q.sourcePy ? `<div class="text-base text-brand-600 font-medium">${escapeHtml(q.sourcePy)}</div>` : ''}
+                <div class="pt-1">
+                  <button onclick="speakChinese('${escapeJs(q.sourceCn)}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-brand-700 hover:bg-brand-50 text-xs font-semibold transition">
+                    🔊 朗读 / Listen
+                  </button>
+                </div>
+              `
+            }
+          </div>
+        </div>
+
+        <div class="max-w-xl mx-auto space-y-3">
+          <label class="block text-xs font-semibold text-slate-600">
+            ${isEnToCn ? '请输入你的中文翻译（汉字或拼音）/ Type Chinese (Hanzi or Pinyin):' : '请输入你的英文翻译 / Type English translation:'}
+          </label>
+          <input id="translation-input" type="text" ${qState.answered ? 'disabled' : ''} value="${escapeHtml(qState.userWrittenAnswer)}"
+            placeholder="${isEnToCn ? '例如：我是学生。' : 'e.g. I am a student.'}"
+            onkeydown="if(event.key==='Enter' && !state.quiz.answered){ checkTranslationAnswer(); }"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 disabled:bg-slate-50" />
+
+          ${!qState.answered ? `
+            <div class="flex justify-center pt-1">
+              <button onclick="checkTranslationAnswer()" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+                检查翻译 / Check Translation
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (!qState.answered) {
+        setTimeout(() => {
+          const inp = document.getElementById('translation-input');
+          if (inp) inp.focus();
+        }, 50);
+      }
+    }
+
+    function normalizeForCompare(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[.,!?;:'"“”‘’。？！，、\s]/g, '');
+    }
+
+    function checkTranslationAnswer() {
+      const qState = state.quiz;
+      if (!qState || qState.answered) return;
+      const inp = document.getElementById('translation-input');
+      const userVal = (inp ? inp.value : '').trim();
+      if (!userVal) {
+        showToast('请先输入翻译内容 / Please enter your translation first', 'warning');
+        return;
+      }
+
+      const q = qState.questions[qState.currentIndex];
+      qState.userWrittenAnswer = userVal;
+
+      let isCorrect = false;
+      const normUser = normalizeForCompare(userVal);
+      if (q.direction === 'en_to_cn') {
+        const normCn = normalizeForCompare(q.sourceCn);
+        const normPy = normalizeForCompare(q.sourcePy);
+        const normWord = normalizeForCompare(q.word.hanzi);
+        isCorrect = normUser === normCn || normUser === normPy || (normUser.includes(normWord) && normUser.length >= Math.max(2, normCn.length - 2));
+      } else {
+        const normEn = normalizeForCompare(q.sourceEn);
+        const refWords = q.sourceEn.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2);
+        const userLower = userVal.toLowerCase();
+        const matchHits = refWords.filter(w => userLower.includes(w)).length;
+        isCorrect = normUser === normEn || (refWords.length > 0 && matchHits / refWords.length >= 0.65);
+      }
+
+      qState.answered = true;
+      qState.lastQuestionWasCorrect = isCorrect;
+      qState.writtenResponses.push({
+        type: '翻译 / Translation',
+        prompt: `${q.sourceCn} (${q.sourcePy}) — ${q.sourceEn}`,
+        answer: userVal,
+        correct: isCorrect
+      });
+
+      recordQuizResult(q.word, 'translation', isCorrect);
+      renderCurrentQuestion();
+      showFeedbackCard(
+        q.word,
+        isCorrect,
+        `参考答案 / Reference: ${q.sourceCn} · ${q.sourcePy} · ${q.sourceEn}`,
+        !isCorrect
+      );
+    }
+
+    function acceptAlternateTranslation() {
+      const qState = state.quiz;
+      if (!qState || !qState.answered || qState.lastQuestionWasCorrect) return;
+      const q = qState.questions[qState.currentIndex];
+      qState.wrongCount = Math.max(0, qState.wrongCount - 1);
+      qState.correctCount++;
+      state.stats.totalCorrect++;
+      if (qState.typeStats['translation']) qState.typeStats['translation'].correct++;
+      qState.missedWords = qState.missedWords.filter(w => w.id !== q.word.id);
+      if (qState.writtenResponses.length > 0) {
+        qState.writtenResponses[qState.writtenResponses.length - 1].correct = true;
+      }
+      qState.lastQuestionWasCorrect = true;
+      savePersistentData();
+      showToast('已标记为正确 / Marked as Correct!', 'success');
+      showFeedbackCard(q.word, true, `已采纳你的翻译 / Accepted: "${qState.userWrittenAnswer}"`);
+    }
+
+    // --- 7. Reading Comprehension (阅读理解) ---
+    function renderReadingQuestion(q, card) {
+      const qState = state.quiz;
+      const r = q.reading;
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let btnClass = 'bg-white border-slate-200 hover:border-brand-400 hover:bg-brand-50/30 text-slate-800';
+        if (qState.answered) {
+          if (opt.isCorrect) btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+          else if (qState.selectedReadingIdx === idx) btnClass = 'bg-rose-50 border-rose-500 text-rose-900';
+          else btnClass = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+        }
+        return `
+          <button ${qState.answered ? 'disabled' : ''} onclick="submitReadingAnswer(${idx})" class="w-full p-3.5 rounded-xl border-2 text-left transition flex items-start gap-3 ${btnClass}">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="flex-1">
+              <div class="text-base font-bold">${escapeHtml(opt.cn)}</div>
+              ${state.showPinyin ? `<div class="text-xs text-brand-600 font-medium">${escapeHtml(opt.py)}</div>` : ''}
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(opt.en)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="mb-5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-semibold text-slate-400">阅读理解 / Yuèdú lǐjiě / Read the passage and answer</span>
+            <button onclick="speakChinese('${escapeJs(r.passageCn)}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold transition">
+              🔊 朗读短文 / Listen
+            </button>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-brand-50/40 border border-brand-200/80 space-y-2 mb-5">
+            <div class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">${escapeHtml(r.passageCn)}</div>
+            ${state.showPinyin ? `<div class="text-sm text-brand-700 font-medium leading-relaxed">${escapeHtml(r.passagePy)}</div>` : ''}
+            <div class="text-xs sm:text-sm text-slate-600 pt-2 border-t border-brand-100 leading-relaxed">${escapeHtml(r.passageEn)}</div>
+          </div>
+
+          <div class="mb-3.5 px-1">
+            <div class="text-base sm:text-lg font-bold text-slate-900">问题 / Q: ${escapeHtml(r.questionCn)}</div>
+            ${state.showPinyin ? `<div class="text-xs sm:text-sm text-brand-600 font-medium mt-0.5">${escapeHtml(r.questionPy)}</div>` : ''}
+            <div class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHtml(r.questionEn)}</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${optionsHtml}</div>
+        </div>
+      `;
+    }
+
+    function submitReadingAnswer(optIdx) {
+      const qState = state.quiz;
+      if (!qState || qState.answered) return;
+      const q = qState.questions[qState.currentIndex];
+      const chosen = q.options[optIdx];
+      const correctOpt = q.options.find(o => o.isCorrect);
+      const isCorrect = Boolean(chosen && chosen.isCorrect);
+
+      qState.answered = true;
+      qState.selectedReadingIdx = optIdx;
+      recordQuizResult(q.word, 'reading', isCorrect);
+      renderCurrentQuestion();
+      showFeedbackCard(q.word, isCorrect, `正确答案 / Correct Answer: ${correctOpt.cn} (${correctOpt.py}) — ${correctOpt.en}`);
+    }
+
+    // --- Record Result & Feedback ---
+    function recordQuizResult(word, type, isCorrect) {
+      const qState = state.quiz;
+      state.stats.totalAnswered++;
+      if (!qState.typeStats[type]) qState.typeStats[type] = { correct: 0, total: 0 };
+      qState.typeStats[type].total++;
+
+      if (isCorrect) {
+        qState.correctCount++;
+        state.stats.totalCorrect++;
+        qState.typeStats[type].correct++;
+      } else {
+        qState.wrongCount++;
+        if (!qState.missedWords.some(w => w.id === word.id)) {
+          qState.missedWords.push(word);
+        }
+      }
+      savePersistentData();
+    }
+
+    function showFeedbackCard(word, isCorrect, extraNote = null, allowTranslationOverride = false) {
+      const fb = document.getElementById('quiz-feedback-card');
+      fb.classList.remove('hidden');
+      fb.className = `mt-4 rounded-2xl border p-5 animate-fade-in ${
+        isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'
+      }`;
+
+      fb.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center flex-wrap gap-2">
+              <span class="text-sm font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                ${isCorrect ? '✓ 回答正确 / Zhèngquè / Correct!' : '✕ 回答错误 / Cuòwù / Incorrect'}
+              </span>
+              <button onclick="speakChinese('${escapeJs(word.exampleCn || word.hanzi)}')" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700 hover:text-brand-600 transition">🔊 朗读</button>
+              ${allowTranslationOverride ? `
+                <button onclick="acceptAlternateTranslation()" class="px-2.5 py-0.5 rounded-lg bg-white border border-emerald-300 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 transition">
+                  ✓ 我的翻译也对 / Accept Mine
+                </button>
+              ` : ''}
+            </div>
+            ${extraNote ? `<div class="text-xs sm:text-sm font-medium text-slate-800">${escapeHtml(extraNote)}</div>` : ''}
+            <div class="text-base font-bold text-slate-900">
+              ${escapeHtml(word.hanzi)}
+              ${word.pinyin ? `<span class="text-sm font-medium text-brand-700 ml-1.5">${escapeHtml(word.pinyin)}</span>` : ''}
+              <span class="text-sm font-normal text-slate-600 ml-2">— ${escapeHtml(word.english)}</span>
+            </div>
+            ${word.exampleCn && word.exampleCn !== word.hanzi ? `
+              <div class="text-xs text-slate-600 pt-1 space-y-0.5">
+                <div class="font-medium text-slate-800">${escapeHtml(word.exampleCn)}</div>
+                ${word.examplePy ? `<div class="text-brand-700">${escapeHtml(word.examplePy)}</div>` : ''}
+                ${word.exampleEn ? `<div class="text-slate-500">${escapeHtml(word.exampleEn)}</div>` : ''}
+              </div>
+            ` : ''}
+          </div>
+          <button onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shrink-0 transition">
+            ${state.quiz.currentIndex + 1 < state.quiz.questions.length ? '下一题 / Next →' : '查看结果 / Results →'}
+          </button>
+        </div>
+      `;
+    }
+
+    function nextQuestion() {
+      const qState = state.quiz;
+      if (!qState) return;
+      if (qState.currentIndex + 1 < qState.questions.length) {
+        qState.currentIndex++;
+        qState.answered = false;
+        qState.selectedOptionId = null;
+        qState.selectedTf = null;
+        qState.selectedReadingIdx = null;
+        qState.userWrittenAnswer = '';
+        qState.lastQuestionWasCorrect = null;
+        qState.scrambleSelected = [];
+        renderCurrentQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function exitQuiz() {
+      stopQuizTimer();
+      state.quiz = null;
+      switchTab('quiz-hub');
+    }
+
+    function showQuizResults() {
+      stopQuizTimer();
+      const qState = state.quiz;
+      qState.elapsedSeconds = Math.max(1, Math.floor((Date.now() - qState.startTime) / 1000));
+      qState.completedAt = formatTimestamp(new Date());
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('view-quiz-results').classList.remove('hidden');
+      state.activeTab = 'quiz-results';
+
+      const total = qState.correctCount + qState.wrongCount;
+      const pct = total > 0 ? Math.round((qState.correctCount / total) * 100) : 100;
+
+      document.getElementById('result-subtitle').textContent = `模式 / Mode: ${MODE_LABELS[qState.mode]} · 用时 / Time: ${formatDurationMMSS(qState.elapsedSeconds)}`;
+      document.getElementById('result-score-pct').textContent = `${pct}%`;
+      document.getElementById('result-correct-cnt').textContent = qState.correctCount;
+      document.getElementById('result-wrong-cnt').textContent = qState.wrongCount;
+
+      const breakdownEl = document.getElementById('result-type-breakdown');
+      breakdownEl.innerHTML = Object.entries(qState.typeStats).map(([type, st]) => `
+        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+          ${(MODE_LABELS[type] || type).split(' / ')[0]}: ${st.correct}/${st.total}
+        </span>
+      `).join('');
+
+      const retryBtn = document.getElementById('btn-retry-missed');
+      const missedSec = document.getElementById('result-missed-section');
+      const missedList = document.getElementById('result-missed-list');
+
+      if (qState.missedWords.length > 0) {
+        retryBtn.classList.remove('hidden');
+        missedSec.classList.remove('hidden');
+        missedList.innerHTML = qState.missedWords.map(w => `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-base font-bold text-slate-900">${escapeHtml(w.hanzi)}</span>
+                <span class="text-xs text-brand-600 font-medium">${escapeHtml(w.pinyin || '')}</span>
+              </div>
+              <div class="text-xs text-slate-500">${escapeHtml(w.english)}</div>
+            </div>
+            <button onclick="speakChinese('${escapeJs(w.hanzi)}')" class="p-2 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-medium transition">🔊</button>
+          </div>
+        `).join('');
+      } else {
+        retryBtn.classList.add('hidden');
+        missedSec.classList.add('hidden');
+      }
+
+      const writtenSec = document.getElementById('result-written-section');
+      const writtenList = document.getElementById('result-written-list');
+      if (qState.writtenResponses && qState.writtenResponses.length > 0) {
+        writtenSec.classList.remove('hidden');
+        writtenList.innerHTML = qState.writtenResponses.map((r, i) => `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-brand-700">${i + 1}. ${escapeHtml(r.type)}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${r.correct ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                ${r.correct ? '✓ 已掌握 / Good' : '↺ 待复习 / Review'}
+              </span>
+            </div>
+            <div class="text-xs text-slate-500">${escapeHtml(r.prompt)}</div>
+            <div class="text-sm font-semibold text-slate-900">学生作答 / Answer: ${escapeHtml(r.answer)}</div>
+          </div>
+        `).join('');
+      } else {
+        writtenSec.classList.add('hidden');
+      }
+
+      const nameInput = document.getElementById('report-student-name');
+      const classInput = document.getElementById('report-student-class');
+      nameInput.value = state.studentProfile.name || '';
+      classInput.value = state.studentProfile.className || '';
+      nameInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+
+      const pyBadge = document.getElementById('report-pinyin-badge');
+      if (qState.pinyinEverOn) {
+        pyBadge.className = 'self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200';
+        pyBadge.textContent = '拼音：已开启 (ON)';
+      } else {
+        pyBadge.className = 'self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200';
+        pyBadge.textContent = '拼音：全程关闭 (OFF)';
+      }
+
+      updateScoreReportPreview();
+    }
+
+    function retryMissedFromResult() {
+      if (state.quiz && state.quiz.missedWords.length > 0) {
+        startQuiz(state.quiz.missedWords, 'mcq', 'all', '错题重练 / Missed Words');
+      }
+    }
+
+    function restartSameQuiz() {
+      if (state.quiz) {
+        startQuiz(state.quiz.sourcePool, state.quiz.mode, state.quiz.countSetting, state.quiz.scopeLabel);
+      }
+    }
+
+    // =========================================================================
+    // 6B. SCORE REPORT CARD GENERATOR (HSK 1 PNG CANVAS & TEXT SUMMARY)
+    // =========================================================================
+    function formatTimestamp(date) {
+      const y = date.getFullYear();
+      const mo = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      const h = String(date.getHours()).padStart(2, '0');
+      const mi = String(date.getMinutes()).padStart(2, '0');
+      return `${y}-${mo}-${d} ${h}:${mi}`;
+    }
+
+    function computeVerificationCode(name, timestamp, correct, total, pinyinEverOn) {
+      const raw = `${name.trim()}|${timestamp}|${correct}/${total}|${pinyinEverOn ? 'ON' : 'OFF'}|HSK1STUDIO`;
+      let hash = 5381;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) + hash) + raw.charCodeAt(i);
+        hash = hash & 0x7fffffff;
+      }
+      const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[hash % chars.length];
+        hash = Math.floor(hash / chars.length);
+      }
+      return `#${code}`;
+    }
+
+    function onStudentProfileInput() {
+      const nameInput = document.getElementById('report-student-name');
+      const classInput = document.getElementById('report-student-class');
+      state.studentProfile.name = nameInput.value.trim();
+      state.studentProfile.className = classInput.value.trim();
+      nameInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+      savePersistentData();
+      updateScoreReportPreview();
+    }
+
+    function validateStudentName() {
+      const nameInput = document.getElementById('report-student-name');
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        nameInput.focus();
+        showToast('请先输入学生姓名 / Please enter Student Name first', 'warning');
+        return null;
+      }
+      return name;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const lines = [];
+      let current = '';
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const test = current + ch;
+        if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function buildScoreReportCanvas() {
+      const qState = state.quiz;
+      if (!qState) return null;
+
+      const studentName = (document.getElementById('report-student-name').value || '').trim() || '未填写 / Unnamed';
+      const className = (document.getElementById('report-student-class').value || '').trim() || '—';
+      const total = qState.correctCount + qState.wrongCount;
+      const pct = total > 0 ? Math.round((qState.correctCount / total) * 100) : 100;
+      const timestamp = qState.completedAt || formatTimestamp(new Date());
+      const verifyCode = computeVerificationCode(studentName, timestamp, qState.correctCount, total, qState.pinyinEverOn);
+
+      const width = 900;
+      const scale = 2;
+      const fontStack = 'Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+
+      const missed = qState.missedWords || [];
+      const tempCanvas = document.createElement('canvas');
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCtx.font = `500 22px ${fontStack}`;
+
+      const mistakeRows = missed.map(w => {
+        const lineText = `${w.hanzi}  ${w.pinyin ? `(${w.pinyin}) ` : ''}— ${w.english}`;
+        return wrapCanvasLines(tempCtx, lineText, width - 150);
+      });
+      const totalMistakeLines = mistakeRows.reduce((acc, lines) => acc + lines.length, 0);
+      const mistakesBoxHeight = missed.length === 0 ? 110 : Math.max(130, 82 + totalMistakeLines * 34 + missed.length * 10);
+
+      const height = Math.max(1060, 740 + mistakesBoxHeight + 120);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // 1. Background
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(0, 0, width, height);
+
+      // Anti-tampering diagonal watermark
+      ctx.save();
+      ctx.translate(width / 2, height / 2);
+      ctx.rotate(-Math.PI / 6);
+      ctx.font = `600 20px ${fontStack}`;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.035)';
+      const wmText = `${studentName}  ·  ${timestamp}  ·  ${verifyCode}`;
+      for (let y = -height; y < height; y += 130) {
+        for (let x = -width; x < width; x += 420) {
+          ctx.fillText(wmText, x, y);
+        }
+      }
+      ctx.restore();
+
+      // Main Card Container
+      drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 28);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.stroke();
+
+      // 2. Top Header Banner (HSK 1 Teal Palette)
+      ctx.save();
+      drawRoundedRect(ctx, 32, 32, width - 64, 136, 28);
+      ctx.clip();
+      const grad = ctx.createLinearGradient(32, 32, width - 32, 168);
+      grad.addColorStop(0, '#0D9488');
+      grad.addColorStop(1, '#0F766E');
+      ctx.fillStyle = grad;
+      ctx.fillRect(32, 32, width - 64, 136);
+      ctx.restore();
+
+      // Level Badge
+      drawRoundedRect(ctx, 64, 62, 72, 72, 18);
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `700 38px ${fontStack}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('1', 100, 111);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `700 32px ${fontStack}`;
+      ctx.fillText('HSK 1 复习成绩单', 156, 94);
+      ctx.fillStyle = 'rgba(240, 253, 250, 0.92)';
+      ctx.font = `500 20px ${fontStack}`;
+      ctx.fillText('HSK 1 Study Report · Official Practice Summary', 156, 128);
+
+      // 3. Student Info & Timestamp Row
+      let y = 200;
+      drawRoundedRect(ctx, 60, y, width - 120, 124, 20);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = `600 16px ${fontStack}`;
+      ctx.fillText('学生姓名 / STUDENT', 86, y + 36);
+      ctx.fillText('班级 / CLASS', 380, y + 36);
+      ctx.fillText('提交时间 / SUBMITTED', 600, y + 36);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = `700 26px ${fontStack}`;
+      ctx.fillText(studentName.slice(0, 14), 86, y + 76);
+      ctx.font = `600 22px ${fontStack}`;
+      ctx.fillText(className.slice(0, 14), 380, y + 76);
+      ctx.fillStyle = '#334155';
+      ctx.font = `600 20px ${fontStack}`;
+      ctx.fillText(timestamp, 600, y + 76);
+
+      // 4. Score & Pinyin Status Row
+      y += 148;
+      const scoreBg = pct >= 80 ? '#ECFDF5' : (pct >= 60 ? '#FFFBEB' : '#FFF1F2');
+      const scoreBorder = pct >= 80 ? '#A7F3D0' : (pct >= 60 ? '#FDE68A' : '#FECDD3');
+      const scoreColor = pct >= 80 ? '#047857' : (pct >= 60 ? '#B45309' : '#BE123C');
+
+      drawRoundedRect(ctx, 60, y, 250, 150, 22);
+      ctx.fillStyle = scoreBg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = scoreBorder;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = scoreColor;
+      ctx.font = `700 62px ${fontStack}`;
+      ctx.fillText(`${pct}%`, 185, y + 84);
+      ctx.font = `600 18px ${fontStack}`;
+      ctx.fillText(`正确率 · ${qState.correctCount} / ${total} 题`, 185, y + 122);
+
+      // Right Metadata Grid
+      ctx.textAlign = 'left';
+      drawRoundedRect(ctx, 330, y, width - 390, 150, 22);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = `600 15px ${fontStack}`;
+      ctx.fillText('课次范围 / SCOPE', 356, y + 34);
+      ctx.fillText('题型模式 / MODE', 356, y + 92);
+      ctx.fillText('用时 / TIME SPENT', 620, y + 34);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = `600 20px ${fontStack}`;
+      const scopeShort = qState.scopeLabel.length > 18 ? qState.scopeLabel.slice(0, 17) + '…' : qState.scopeLabel;
+      ctx.fillText(scopeShort, 356, y + 62);
+      ctx.fillText(MODE_LABELS[qState.mode] || qState.mode, 356, y + 120);
+      ctx.fillText(formatDurationBilingual(qState.elapsedSeconds), 620, y + 62);
+
+      const pyBg = qState.pinyinEverOn ? '#FFFBEB' : '#ECFDF5';
+      const pyBorder = qState.pinyinEverOn ? '#FCD34D' : '#6EE7B7';
+      const pyTextCol = qState.pinyinEverOn ? '#B45309' : '#047857';
+      const pyLabel = qState.pinyinEverOn ? '拼音：已开启 (ON)' : '拼音：全程关闭 (OFF)';
+      drawRoundedRect(ctx, 616, y + 86, 200, 40, 12);
+      ctx.fillStyle = pyBg;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = pyBorder;
+      ctx.stroke();
+      ctx.fillStyle = pyTextCol;
+      ctx.font = `700 17px ${fontStack}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(pyLabel, 716, y + 112);
+
+      // 5. Mistakes Section
+      ctx.textAlign = 'left';
+      y += 176;
+      drawRoundedRect(ctx, 60, y, width - 120, mistakesBoxHeight, 22);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = `700 21px ${fontStack}`;
+      ctx.fillText(`本次错词清单 / Missed Words (${missed.length})`, 86, y + 42);
+
+      if (missed.length === 0) {
+        ctx.fillStyle = '#059669';
+        ctx.font = `600 22px ${fontStack}`;
+        ctx.fillText('✨ 全对！无错词 / Perfect Score! No Mistakes.', 86, y + 84);
+      } else {
+        let my = y + 82;
+        ctx.font = `500 22px ${fontStack}`;
+        mistakeRows.forEach(lines => {
+          lines.forEach((line, idx) => {
+            ctx.fillStyle = idx === 0 ? '#1E293B' : '#475569';
+            ctx.fillText(idx === 0 ? `• ${line}` : `  ${line}`, 86, my);
+            my += 34;
+          });
+          my += 10;
+        });
+      }
+
+      // 6. Footer with Verification Code
+      const footerY = height - 64;
+      ctx.beginPath();
+      ctx.moveTo(60, footerY - 36);
+      ctx.lineTo(width - 60, footerY - 36);
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = `500 16px ${fontStack}`;
+      ctx.textAlign = 'left';
+      ctx.fillText('Generated by HSK 1 Study Studio · 仅供课堂作业提交使用', 60, footerY);
+
+      ctx.fillStyle = '#0F766E';
+      ctx.font = `700 18px ${fontStack}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`校验码 Verify: ${verifyCode}`, width - 60, footerY);
+
+      return { canvas, studentName, timestamp, verifyCode };
+    }
+
+    function updateScoreReportPreview() {
+      const res = buildScoreReportCanvas();
+      if (!res) return;
+      document.getElementById('report-preview-img').src = res.canvas.toDataURL('image/png');
+    }
+
+    function downloadScoreReportPng() {
+      const name = validateStudentName();
+      if (!name) return;
+      const res = buildScoreReportCanvas();
+      if (!res) return;
+
+      const dataUrl = res.canvas.toDataURL('image/png');
+      document.getElementById('report-preview-img').src = dataUrl;
+
+      const safeName = name.replace(/[^\w\u4e00-\u9fa5-]/g, '_');
+      const fileTs = res.timestamp.replace(/[-:\s]/g, '').replace(/^(\d{8})(\d{4})$/, '$1_$2');
+      const link = document.createElement('a');
+      link.download = `HSK1_Report_${safeName}_${fileTs}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('成绩单 PNG 已生成并开始下载 / Report PNG downloaded!', 'success');
+    }
+
+    function copyScoreReportText() {
+      const name = validateStudentName();
+      if (!name) return;
+      const qState = state.quiz;
+      if (!qState) return;
+
+      const className = (document.getElementById('report-student-class').value || '').trim() || '—';
+      const total = qState.correctCount + qState.wrongCount;
+      const pct = total > 0 ? Math.round((qState.correctCount / total) * 100) : 100;
+      const timestamp = qState.completedAt || formatTimestamp(new Date());
+      const verifyCode = computeVerificationCode(name, timestamp, qState.correctCount, total, qState.pinyinEverOn);
+      const pinyinStr = qState.pinyinEverOn ? '已开启 (ON)' : '全程关闭 (OFF)';
+      const mistakesStr = qState.missedWords.length === 0
+        ? '无错词 / None'
+        : qState.missedWords.map(w => `${w.hanzi}${w.pinyin ? `(${w.pinyin})` : ''}`).join('、');
+
+      const summaryLines = [
+        '【HSK 1 复习成绩单 / HSK 1 Study Report】',
+        `学生 / Name: ${name}  |  班级 / Class: ${className}`,
+        `提交时间 / Time: ${timestamp}`,
+        `课次范围 / Scope: ${qState.scopeLabel}`,
+        `题型模式 / Mode: ${MODE_LABELS[qState.mode] || qState.mode}`,
+        `成绩 / Score: ${qState.correctCount}/${total} (${pct}%)`,
+        `用时 / Duration: ${formatDurationBilingual(qState.elapsedSeconds)}`,
+        `拼音状态 / Pinyin: ${pinyinStr}`,
+        `错词清单 / Mistakes: ${mistakesStr}`
+      ];
+
+      if (qState.writtenResponses && qState.writtenResponses.length > 0) {
+        summaryLines.push('翻译作答 / Translation Answers:');
+        qState.writtenResponses.forEach((r, idx) => {
+          summaryLines.push(`  ${idx + 1}) [${r.type}] ${r.answer}`);
+        });
+      }
+
+      summaryLines.push(`校验码 / Verify: ${verifyCode}`);
+      copyTextToClipboard(summaryLines.join('\n'));
+    }
+
+    // =========================================================================
+    // 7. AUDIO FLASHCARDS (语音闪卡)
+    // =========================================================================
+    function initFlashcardsFromSelected() {
+      state.flashcards.deck = getSelectedWords();
+      state.flashcards.index = 0;
+      state.flashcards.flipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const fc = state.flashcards;
+      const emptyEl = document.getElementById('fc-empty-state');
+      const activeEl = document.getElementById('fc-active-area');
+
+      if (!fc.deck || fc.deck.length === 0) {
+        emptyEl.classList.remove('hidden');
+        activeEl.classList.add('hidden');
+        document.getElementById('fc-deck-info').textContent = '当前词库：0 词';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      activeEl.classList.remove('hidden');
+
+      const word = fc.deck[fc.index];
+      document.getElementById('fc-deck-info').textContent = `当前词库：${fc.deck.length} 词 / ${fc.deck.length} words`;
+      document.getElementById('fc-lesson-tag').textContent = word.lesson ? `第${word.lesson}课 / Lesson ${word.lesson}` : 'HSK 1';
+      document.getElementById('fc-counter').textContent = `${fc.index + 1} / ${fc.deck.length}`;
+
+      document.getElementById('fc-front-hanzi').textContent = word.hanzi;
+      const frontPy = document.getElementById('fc-front-pinyin');
+      frontPy.textContent = word.pinyin || '';
+      frontPy.style.visibility = state.showPinyin ? 'visible' : 'hidden';
+
+      document.getElementById('fc-back-hanzi').textContent = word.hanzi;
+      document.getElementById('fc-back-pinyin').textContent = word.pinyin || '';
+      document.getElementById('fc-back-english').textContent = word.english;
+
+      const exBox = document.getElementById('fc-back-example-box');
+      if (word.exampleCn) {
+        exBox.classList.remove('hidden');
+        document.getElementById('fc-back-ex-cn').textContent = word.exampleCn;
+        document.getElementById('fc-back-ex-py').textContent = word.examplePy || '';
+        document.getElementById('fc-back-ex-en').textContent = word.exampleEn || '';
+      } else {
+        exBox.classList.add('hidden');
+      }
+
+      const inner = document.getElementById('fc-card-inner');
+      inner.classList.toggle('rotate-y-180', fc.flipped);
+    }
+
+    function flipFlashcard() {
+      state.flashcards.flipped = !state.flashcards.flipped;
+      document.getElementById('fc-card-inner').classList.toggle('rotate-y-180', state.flashcards.flipped);
+    }
+
+    function speakCurrentFlashcard() {
+      const word = state.flashcards.deck[state.flashcards.index];
+      if (word) speakChinese(word.hanzi);
+    }
+
+    function speakCurrentFlashcardExample() {
+      const word = state.flashcards.deck[state.flashcards.index];
+      if (word && word.exampleCn) speakChinese(word.exampleCn);
+    }
+
+    function nextFlashcard() {
+      const fc = state.flashcards;
+      if (fc.deck.length === 0) return;
+      fc.index = (fc.index + 1) % fc.deck.length;
+      fc.flipped = false;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      const fc = state.flashcards;
+      if (fc.deck.length === 0) return;
+      fc.index = (fc.index - 1 + fc.deck.length) % fc.deck.length;
+      fc.flipped = false;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      state.flashcards.deck = shuffleArray(state.flashcards.deck);
+      state.flashcards.index = 0;
+      state.flashcards.flipped = false;
+      renderFlashcard();
+      showToast('已打乱顺序 / Deck shuffled', 'info');
+    }
+
+    function markFlashcardMastered() {
+      const word = state.flashcards.deck[state.flashcards.index];
+      if (!word) return;
+      state.masteredIds.add(word.id);
+      savePersistentData();
+      showToast(`已掌握 "${word.hanzi}" / Marked as Mastered`, 'success');
+      nextFlashcard();
+    }
+
+    // =========================================================================
+    // 8. KEYBOARD SHORTCUTS & ESCAPE HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(str) {
+      if (!str) return '';
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (state.activeTab === 'quiz-active' && state.quiz) {
+        const q = state.quiz.questions[state.quiz.currentIndex];
+        if (!q) return;
+
+        if (q.type === 'tf' && ['1', '2'].includes(e.key) && !state.quiz.answered) {
+          submitTrueFalse(e.key === '1');
+        }
+        if (['1', '2', '3', '4'].includes(e.key) && !state.quiz.answered && q.options) {
+          const idx = Number(e.key) - 1;
+          if (q.type === 'reading' && q.options[idx]) {
+            submitReadingAnswer(idx);
+          } else if (q.options[idx] && q.options[idx].id) {
+            submitChoiceAnswer(q.options[idx].id);
+          }
+        }
+        if (e.key === 'Enter' && state.quiz.answered) {
+          e.preventDefault();
+          nextQuestion();
+        }
+        if (e.key.toLowerCase() === 'r' && q.word) {
+          speakChinese(q.word.exampleCn || q.word.hanzi);
+        }
+      } else if (state.activeTab === 'flashcards') {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (e.key === 'ArrowRight') {
+          nextFlashcard();
+        } else if (e.key === 'ArrowLeft') {
+          prevFlashcard();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 9. BACK TO HOME HANDLER (COMPATIBLE WITH GITHUB & NETLIFY)
+    // =========================================================================
+    const HOME_PAGE_URL = 'https://teachingtools-6lb5.netlify.app/';
+
+    function handleBackHome(event) {
+      stopQuizTimer();
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramHome = (params.get('home') || '').trim();
+        if (paramHome) {
+          if (event) event.preventDefault();
+          window.location.href = paramHome;
+        }
+      } catch (e) {
+        console.warn('Home URL check skipped:', e);
+      }
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION & OPTIONAL URL PARAMETER PRE-FILL
+    // =========================================================================
+    function applyUrlParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('lessons')) {
+          const raw = params.get('lessons').trim().toLowerCase();
+          state.selectedLessons.clear();
+          if (raw === 'all') {
+            for (let i = 1; i <= 15; i++) state.selectedLessons.add(i);
+          } else {
+            raw.split(',').forEach(numStr => {
+              const n = parseInt(numStr, 10);
+              if (n >= 1 && n <= 15) state.selectedLessons.add(n);
+            });
+          }
+        }
+        if (params.has('pinyin')) {
+          const p = params.get('pinyin').trim().toLowerCase();
+          state.showPinyin = !(p === 'off' || p === '0' || p === 'false');
+        }
+        if (params.has('mode')) {
+          const m = params.get('mode').trim().toLowerCase();
+          const modeAliases = {
+            multiple_choice: 'mcq',
+            choice: 'mcq',
+            true_false: 'tf',
+            dialogue_match: 'dialogue',
+            fill: 'fill_blank',
+            order: 'scramble',
+            translate: 'translation',
+            read: 'reading'
+          };
+          const resolved = modeAliases[m] || m;
+          if (MODE_LABELS[resolved]) state.quizMode = resolved;
+        }
+        if (params.has('count')) {
+          const c = params.get('count').trim().toLowerCase();
+          if (c === 'all' || ['10', '15', '20'].includes(c)) {
+            state.quizCount = c === 'all' ? 'all' : Number(c);
+          }
+        }
+      } catch (e) {
+        console.warn('URL params parse skipped:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistentData();
+      applyUrlParams();
+      renderLessonChips();
+      setQuizCount(state.quizCount);
+      selectQuizMode(state.quizMode);
+      updatePinyinUI();
+      switchTab('quiz-hub');
+    });
+  </script>
+</body>
+</html>
