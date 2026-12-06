@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSK 3 复习助手 · HSK 3 Review</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-light: #eef2ff;
+      --primary-border: #c7d2fe;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 860px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      text-decoration: none; color: var(--primary);
+      background: var(--primary-light); border: 1px solid var(--primary-border);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      transition: .15s;
+    }
+    .home-link:hover { background: var(--primary); color: #fff; }
+    .brand-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge {
+      background: var(--primary); color: #fff; font-size: 12px;
+      padding: 2px 9px; border-radius: 999px; font-weight: 700;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .pill-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .container { max-width: 860px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 22px; margin-bottom: 16px;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .section-title span { color: var(--muted); font-weight: 500; font-size: 13px; margin-left: 6px; }
+
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .input-row { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field input {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none; transition: .15s;
+    }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+    .quick-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .lesson-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .lesson-chip {
+      border: 1px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 8px 10px; text-align: left; cursor: pointer; transition: .15s;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .lesson-chip:hover { border-color: var(--primary); }
+    .lesson-chip.selected {
+      background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark);
+    }
+    .lesson-chip .lnum { font-size: 12px; font-weight: 700; color: var(--primary); }
+    .lesson-chip .ltitle {
+      font-size: 13px; font-weight: 600; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; color: var(--text);
+    }
+
+    .mode-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .mode-btn {
+      border: 1px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 11px 12px; text-align: left; cursor: pointer; transition: .15s;
+      font-size: 14px; font-weight: 600; color: var(--text);
+      display: flex; flex-direction: column;
+    }
+    .mode-btn small { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .mode-btn:hover { border-color: var(--primary); }
+    .mode-btn.selected {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .mode-btn.selected small { color: #e0e7ff; }
+
+    .count-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .count-btn {
+      border: 1px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 8px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: .15s;
+    }
+    .count-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .count-btn.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .start-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px;
+    }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none;
+      padding: 12px 26px; border-radius: 12px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: .15s; flex: 1; min-width: 180px;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+      padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: .15s;
+    }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Quiz UI */
+    .hidden { display: none !important; }
+    .quiz-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--muted); font-weight: 600;
+    }
+    .progress-track {
+      height: 7px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 20px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width .25s; }
+    .q-tag {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      color: var(--primary); background: var(--primary-light);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .prompt-wrap {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .prompt-main { font-size: 24px; font-weight: 700; color: var(--text); }
+    .prompt-main.sm { font-size: 19px; }
+    .pinyin {
+      font-size: 14px; color: var(--primary); font-weight: 500;
+      display: block; margin-top: 2px;
+    }
+    .hide-pinyin .pinyin { display: none !important; }
+    .audio-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--primary-border); background: var(--primary-light);
+      color: var(--primary); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+      transition: .15s;
+    }
+    .audio-btn:hover { background: var(--primary); color: #fff; }
+    .audio-btn.sm { width: 30px; height: 30px; font-size: 13px; }
+
+    .passage-box {
+      background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .passage-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .passage-text { font-size: 17px; line-height: 1.75; }
+
+    .options-list { display: grid; gap: 10px; }
+    .opt-row {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .opt-btn {
+      flex: 1; text-align: left; padding: 13px 15px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      background: #fff; cursor: pointer; transition: .15s;
+      font-size: 16px; color: var(--text);
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+    .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: #14532d; }
+    .opt-btn.wrong { border-color: var(--err); background: var(--err-bg); color: #7f1d1d; }
+    .opt-btn:disabled { cursor: default; }
+
+    /* Scramble */
+    .scramble-answer {
+      min-height: 58px; padding: 10px; border: 2px dashed var(--primary-border);
+      border-radius: 12px; background: #fafbff;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px;
+    }
+    .scramble-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .word-tile {
+      padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: #fff; cursor: pointer; text-align: center; transition: .15s;
+    }
+    .word-tile:hover { border-color: var(--primary); background: var(--primary-light); }
+    .word-tile .wt-cn { font-size: 16px; font-weight: 600; display: block; }
+    .word-tile .pinyin { font-size: 11.5px; margin-top: 0; }
+    .word-tile.used { opacity: 0.3; pointer-events: none; }
+
+    .feedback-box {
+      margin-top: 16px; padding: 13px 15px; border-radius: 12px; font-size: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .feedback-box.ok { background: var(--ok-bg); border: 1px solid #bbf7d0; color: #166534; }
+    .feedback-box.err { background: var(--err-bg); border: 1px solid #fecaca; color: #991b1b; }
+    .quiz-footer {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 10px;
+    }
+
+    /* Report */
+    .report-hero {
+      text-align: center; padding: 18px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-light), #fff);
+      border: 1px solid var(--primary-border); margin-bottom: 16px;
+    }
+    .score-big { font-size: 42px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .report-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .info-cell {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .info-cell .k { font-size: 12px; color: var(--muted); }
+    .info-cell .v { font-size: 14px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+    .wrong-item {
+      border: 1px solid #fecaca; background: #fffafb; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 13.5px;
+    }
+    .wrong-item .wq { font-weight: 700; margin-bottom: 4px; }
+    .wrong-item .wa { color: var(--err); }
+    .wrong-item .wc { color: var(--ok); font-weight: 600; }
+
+    /* Flashcards */
+    .fc-card {
+      min-height: 250px; border: 1.5px solid var(--primary-border);
+      border-radius: 16px; padding: 28px 20px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; background: linear-gradient(180deg, #fff, #fafbff);
+      user-select: none; margin-bottom: 16px;
+    }
+    .fc-word { font-size: 40px; font-weight: 800; margin-bottom: 6px; }
+    .fc-en { font-size: 20px; font-weight: 700; color: var(--primary-dark); margin: 8px 0; }
+    .fc-ex {
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      background: var(--primary-light); font-size: 15px; max-width: 560px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: .2s; z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a class="home-link" href="https://teachingtools-6lb5.netlify.app/">← 回首页 Home</a>
+        <div class="brand-title">
+          <span class="badge">HSK 3</span>
+          <span>复习助手</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="fcNavBtn" class="pill-btn" onclick="openFlashcards()">🃏 词卡 Flashcards</button>
+        <button id="pinyinToggleBtn" class="pill-btn active" onclick="togglePinyin()">拼音: 开 ON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Setup View -->
+    <section id="setupView">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">学生信息 <span>Student Info</span></div>
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label for="studentName">姓名 Name</label>
+            <input id="studentName" type="text" placeholder="请输入姓名 / Enter your name" />
+          </div>
+          <div class="field">
+            <label for="studentClass">班级 Class</label>
+            <input id="studentClass" type="text" placeholder="例如 G9 / Class A" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">选择复习范围 <span>Select Lessons (HSK 3 · 第1–20课)</span></div>
+          <div class="quick-bar">
+            <button class="mini-btn" onclick="selectRange(1,20)">全选 All</button>
+            <button class="mini-btn" onclick="selectRange(1,5)">L1–5</button>
+            <button class="mini-btn" onclick="selectRange(6,10)">L6–10</button>
+            <button class="mini-btn" onclick="selectRange(11,15)">L11–15</button>
+            <button class="mini-btn" onclick="selectRange(16,20)">L16–20</button>
+            <button class="mini-btn" onclick="clearLessons()">清空 Clear</button>
+          </div>
+        </div>
+        <div id="lessonGrid" class="lesson-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">选择题型 <span>Question Type</span></div>
+        </div>
+        <div id="modeGrid" class="mode-grid"></div>
+
+        <div class="section-head" style="margin-top:18px;">
+          <div class="section-title">题量 <span>Question Count</span></div>
+        </div>
+        <div id="countRow" class="count-row">
+          <button class="count-btn selected" data-count="10" onclick="setCount('10')">10 题</button>
+          <button class="count-btn" data-count="15" onclick="setCount('15')">15 题</button>
+          <button class="count-btn" data-count="20" onclick="setCount('20')">20 题</button>
+          <button class="count-btn" data-count="all" onclick="setCount('all')">全部 All</button>
+        </div>
+
+        <div class="start-row">
+          <button class="btn-primary" onclick="startQuiz()">开始练习 Start Quiz</button>
+          <button class="btn-secondary" onclick="copyShareLink()">🔗 复制布置链接</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz View -->
+    <section id="quizView" class="hidden">
+      <div class="card">
+        <div class="quiz-meta">
+          <span id="qCounter">第 1 / 10 题</span>
+          <span id="qTimer">⏱ 00:00</span>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="qBody"></div>
+        <div id="feedbackBox" class="feedback-box hidden"></div>
+        <div class="quiz-footer">
+          <button class="btn-secondary" onclick="quitQuiz()">退出 Exit</button>
+          <button id="nextBtn" class="btn-primary hidden" style="flex:0 1 auto; min-width:140px;" onclick="nextQuestion()">下一题 Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Report View -->
+    <section id="reportView" class="hidden">
+      <div class="card">
+        <div class="report-hero">
+          <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:4px;">HSK 3 练习成绩单 · SCORE REPORT</div>
+          <div id="repScoreBig" class="score-big">0 / 0</div>
+          <div id="repAccText" style="font-size:15px;font-weight:600;color:var(--muted);margin-top:4px;">正确率 0%</div>
+        </div>
+        <div id="repGrid" class="report-grid"></div>
+        <div class="start-row" style="margin-top:0;margin-bottom:18px;">
+          <button class="btn-primary" onclick="downloadPNG()">📥 下载 PNG 成绩单</button>
+          <button class="btn-secondary" onclick="copyTextReport()">📋 复制文字成绩单</button>
+          <button class="btn-secondary" onclick="backToSetup()">返回设置 Back</button>
+        </div>
+        <div class="section-head">
+          <div class="section-title">错题清单 <span>Wrong Answers</span></div>
+        </div>
+        <div id="wrongList"></div>
+      </div>
+    </section>
+
+    <!-- Flashcards View -->
+    <section id="fcView" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <div class="section-title">语音闪卡 <span>Voice Flashcards</span></div>
+          <span id="fcProgress" style="font-size:13px;font-weight:700;color:var(--primary);">1 / 1</span>
+        </div>
+        <div id="fcCard" class="fc-card" onclick="flipCard()"></div>
+        <div class="quiz-footer">
+          <button class="btn-secondary" onclick="backToSetup()">← 返回 Return</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary" onclick="prevCard()">上一张 Prev</button>
+            <button class="btn-secondary" onclick="shuffleCards()">🔀 打乱</button>
+            <button class="btn-primary" style="flex:0 1 auto;min-width:110px;" onclick="nextCard()">下一张 Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+// HSK Standard Course 3 (Lessons 1–20)
+// Word: [hanzi, pinyin, en, exCn, exPy, exEn]
+// Dialogue: [qCn, qPy, aCn, aPy]
+// Fill: [sentCn, sentPy, answer, [opt1, opt2, opt3, opt4]]
+// Scramble: [[parts...], [pyParts...]]
+// Reading: [textCn, textPy, [[qCn, qPy, ans, [opt1, opt2, opt3, opt4]], ...]]
+const LESSONS = [
+  {
+    id: 1, title: "周末你有什么打算",
+    words: [
+      ["周末","zhōumò","weekend","周末你有什么打算？","Zhōumò nǐ yǒu shénme dǎsuàn?","What is your plan for the weekend?"],
+      ["打算","dǎsuàn","to plan; plan","我打算在家复习汉语。","Wǒ dǎsuàn zài jiā fùxí Hànyǔ.","I plan to review Chinese at home."],
+      ["跟","gēn","with","我跟朋友一起去看电影。","Wǒ gēn péngyou yìqǐ qù kàn diànyǐng.","I am going to watch a movie with friends."],
+      ["一直","yìzhí","always; continuously","他一直在教室里学习。","Tā yìzhí zài jiàoshì lǐ xuéxí.","He has been studying in the classroom all along."],
+      ["游戏","yóuxì","game","别一直玩电脑游戏。","Bié yìzhí wán diànnǎo yóuxì.","Don't play computer games all the time."],
+      ["作业","zuòyè","homework","我写完作业就去睡觉。","Wǒ xiě wán zuòyè jiù qù shuìjiào.","I'll go to sleep right after finishing homework."]
+    ],
+    dialogues: [
+      ["周末你有什么打算？","Zhōumò nǐ yǒu shénme dǎsuàn?","我早就想好了，请你吃饭看电影。","Wǒ zǎo jiù xiǎng hǎo le, qǐng nǐ chīfàn kàn diànyǐng."],
+      ["你作业写完了吗？","Nǐ zuòyè xiě wán le ma?","还没写完呢，晚上还要复习。","Hái méi xiě wán ne, wǎnshang hái yào fùxí."]
+    ],
+    fills: [
+      ["你周末有什么____？","Nǐ zhōumò yǒu shénme ____?","打算",["打算","作业","一直","刚才"]],
+      ["他____在玩游戏，还没写作业。","Tā ____ zài wán yóuxì, hái méi xiě zuòyè.","一直",["一直","跟","终于","容易"]]
+    ],
+    scrambles: [
+      [["周末","你","有","什么","打算","？"],["Zhōumò","nǐ","yǒu","shénme","dǎsuàn",""]],
+      [["我","打算","跟","朋友","去","看电影","。"],["Wǒ","dǎsuàn","gēn","péngyou","qù","kàn diànyǐng",""]]
+    ],
+    reading: [
+      "小丽周末打算先写完汉语作业，然后跟小刚一起去吃饭、看电影。可是小刚最近一直在玩游戏，还没复习下周的考试。",
+      "Xiǎolì zhōumò dǎsuàn xiān xiě wán Hànyǔ zuòyè, ránhòu gēn Xiǎogāng yìqǐ qù chīfàn, kàn diànyǐng. Kěshì Xiǎogāng zuìjìn yìzhí zài wán yóuxì, hái méi fùxí xià zhōu de kǎoshì.",
+      [
+        ["小丽周末打算先做什么？","Xiǎolì zhōumò dǎsuàn xiān zuò shénme?","写完汉语作业",["写完汉语作业","玩电脑游戏","去爬山","去图书馆"]],
+        ["小刚最近一直在做什么？","Xiǎogāng zuìjìn yìzhí zài zuò shénme?","玩游戏",["玩游戏","复习考试","写作业","看电影"]]
+      ]
+    ]
+  },
+  {
+    id: 2, title: "他什么时候回来",
+    words: [
+      ["腿","tuǐ","leg","爬山以后，我的腿很疼。","Páshān yǐhòu, wǒ de tuǐ hěn téng.","My legs hurt a lot after hiking."],
+      ["疼","téng","to hurt; painful","你今天还头疼吗？","Nǐ jīntiān hái tóuténg ma?","Do you still have a headache today?"],
+      ["脚","jiǎo","foot","走了两个小时，我的脚很累。","Zǒu le liǎng ge xiǎoshí, wǒ de jiǎo hěn lèi.","After walking for two hours, my feet are tired."],
+      ["树","shù","tree","公园里有很多大树。","Gōngyuán lǐ yǒu hěn duō dà shù.","There are many big trees in the park."],
+      ["容易","róngyì","easy","上山容易，下山难。","Shàngshān róngyì, xiàshān nán.","Going up the mountain is easy, coming down is hard."],
+      ["难","nán","difficult","这道汉语题不太难。","Zhè dào Hànyǔ tí bú tài nán.","This Chinese question is not too hard."]
+    ],
+    dialogues: [
+      ["周经理什么时候回来？","Zhōu jīnglǐ shénme shíhou huílái?","他下个星期一回来。","Tā xià ge xīngqīyī huílái."],
+      ["你怎么了？走得这么慢？","Nǐ zěnme le? Zǒu de zhème màn?","昨天去爬山了，今天腿很疼。","Zuótiān qù páshān le, jīntiān tuǐ hěn téng."]
+    ],
+    fills: [
+      ["上山____，下山难。","Shàngshān ____, xiàshān nán.","容易",["容易","疼","打算","清楚"]],
+      ["他跑完步以后，____有点儿疼。","Tā pǎo wán bù yǐhòu, ____ yǒudiǎnr téng.","腿",["腿","树","作业","层"]]
+    ],
+    scrambles: [
+      [["周经理","下个星期","就","回来","了","。"],["Zhōu jīnglǐ","xià ge xīngqī","jiù","huílái","le",""]],
+      [["公园里","有","很多","高高的","大树","。"],["Gōngyuán lǐ","yǒu","hěn duō","gāogāo de","dà shù",""]]
+    ],
+    reading: [
+      "昨天周明跟朋友去爬山了。山上的树很绿，风景很漂亮。可是下山的时候路不好走，今天早上他的腿和脚都非常疼，只好在家休息。",
+      "Zuótiān Zhōu Míng gēn péngyou qù páshān le. Shānshàng de shù hěn lǜ, fēngjǐng hěn piàoliang. Kěshì xiàshān de shíhou lù bù hǎo zǒu, jīntiān zǎoshang tā de tuǐ hé jiǎo dōu fēicháng téng, zhǐhǎo zài jiā xiūxi.",
+      [
+        ["周明昨天去做什么了？","Zhōu Míng zuótiān qù zuò shénme le?","去爬山了",["去爬山了","去打球了","去买东西了","去游泳了"]],
+        ["他今天为什么在家休息？","Tā jīntiān wèishénme zài jiā xiūxi?","腿和脚很疼",["腿和脚很疼","外面下雨了","要写作业","发烧感冒了"]]
+      ]
+    ]
+  },
+  {
+    id: 3, title: "桌子上放着很多饮料",
+    words: [
+      ["还是","háishi","or (in questions)","你喝茶还是喝咖啡？","Nǐ hē chá háishi hē kāfēi?","Would you like tea or coffee?"],
+      ["爬山","páshān","to climb a mountain","秋天去爬山最舒服。","Qiūtiān qù páshān zuì shūfu.","Going hiking in autumn is the most comfortable."],
+      ["小心","xiǎoxīn","careful; to take care","下雨了，路上要小心。","Xiàyǔ le, lùshang yào xiǎoxīn.","It's raining, be careful on the road."],
+      ["条","tiáo","measure word for pants/rivers","这条裤子很适合你。","Zhè tiáo kùzi hěn shìhé nǐ.","This pair of pants suits you very well."],
+      ["裤子","kùzi","pants; trousers","我想买一条黑色的裤子。","Wǒ xiǎng mǎi yì tiáo hēisè de kùzi.","I want to buy a pair of black pants."],
+      ["记得","jìde","to remember","你记得带雨伞吗？","Nǐ jìde dài yǔsǎn ma?","Did you remember to bring an umbrella?"]
+    ],
+    dialogues: [
+      ["明天我们去爬山还是看电影？","Míngtiān wǒmen qù páshān háishi kàn diànyǐng?","天气这么好，去爬山吧！","Tiānqì zhème hǎo, qù páshān ba!"],
+      ["你觉得这条蓝色的裤子怎么样？","Nǐ juéde zhè tiáo lánsè de kùzi zěnmeyàng?","很好看，而且穿着很舒服。","Hěn hǎokàn, érqiě chuānzhe hěn shūfu."]
+    ],
+    fills: [
+      ["你喝绿茶____喝红茶？","Nǐ hē lǜchá ____ hē hóngchá?","还是",["还是","一直","虽然","因为"]],
+      ["桌子上放____很多水果和饮料。","Zhuōzi shàng fàng ____ hěn duō shuǐguǒ hé yǐnliào.","着",["着","过","得","把"]]
+    ],
+    scrambles: [
+      [["桌子上","放着","很多","好喝的","饮料","。"],["Zhuōzi shàng","fàngzhe","hěn duō","hǎohē de","yǐnliào",""]],
+      [["你","记得","买","一条","新裤子","吗","？"],["Nǐ","jìde","mǎi","yì tiáo","xīn kùzi","ma",""]]
+    ],
+    reading: [
+      "明天是晴天，小刚和小丽决定去爬山。妈妈在桌子上放着很多水和水果，还提醒他们穿上舒服的裤子和运动鞋，下山时一定要小心。",
+      "Míngtiān shì qíngtiān, Xiǎogāng hé Xiǎolì juédìng qù páshān. Māma zài zhuōzi shàng fàngzhe hěn duō shuǐ hé shuǐguǒ, hái tíxǐng tāmen chuān shàng shūfu de kùzi hé yùndòngxié, xiàshān shí yídìng yào xiǎoxīn.",
+      [
+        ["桌子上放着什么？","Zhuōzi shàng fàngzhe shénme?","水和水果",["水和水果","书和词典","裤子和鞋","照片和礼物"]],
+        ["妈妈提醒他们注意什么？","Māma tíxǐng tāmen zhùyì shénme?","穿舒服的衣服并小心",["穿舒服的衣服并小心","早点回家写作业","不要喝太多饮料","记得带雨伞"]]
+      ]
+    ]
+  },
+  {
+    id: 4, title: "她总是笑着跟客人说话",
+    words: [
+      ["比赛","bǐsài","match; competition","明天的足球比赛很精彩。","Míngtiān de zúqiú bǐsài hěn jīngcǎi.","Tomorrow's soccer match will be exciting."],
+      ["照片","zhàopiàn","photo; picture","这张照片拍得真好看。","Zhè zhāng zhàopiàn pāi de zhēn hǎokàn.","This photo was taken really nicely."],
+      ["年级","niánjí","grade (in school)","妹妹现在上三年级。","Mèimei xiànzài shàng sān niánjí.","My younger sister is in third grade now."],
+      ["又","yòu","both... and...; again","这件衣服又便宜又好看。","Zhè jiàn yīfu yòu piányi yòu hǎokàn.","This piece of clothing is both cheap and nice."],
+      ["聪明","cōngming","clever; smart","这个孩子又聪明又努力。","Zhège háizi yòu cōngming yòu nǔlì.","This child is both smart and hardworking."],
+      ["热情","rèqíng","warm; enthusiastic","这里的服务员非常热情。","Zhèlǐ de fúwùyuán fēicháng rèqíng.","The staff here are very warm and welcoming."]
+    ],
+    dialogues: [
+      ["照片里笑着的女孩是谁？","Zhàopiàn lǐ xiàozhe de nǚhái shì shéi?","是我妹妹，她今年上五年级了。","Shì wǒ mèimei, tā jīnnián shàng wǔ niánjí le."],
+      ["那家饭馆的服务怎么样？","Nà jiā fànguǎn de fúwù zěnmeyàng?","非常好，服务员总是笑着跟客人说话。","Fēicháng hǎo, fúwùyuán zǒngshì xiàozhe gēn kèrén shuōhuà."]
+    ],
+    fills: [
+      ["这家店的菜____好吃____便宜。","Zhè jiā diàn de cài ____ hǎochī ____ piányi.","又",["又","也","更","最"]],
+      ["她总是笑____跟客人打招呼。","Tā zǒngshì xiào ____ gēn kèrén dǎ zhāohu.","着",["着","了","过","地"]]
+    ],
+    scrambles: [
+      [["她","总是","笑着","跟","客人","说话","。"],["Tā","zǒngshì","xiàozhe","gēn","kèrén","shuōhuà",""]],
+      [["这个","学生","又","聪明","又","热情","。"],["Zhège","xuéshēng","yòu","cōngming","yòu","rèqíng",""]]
+    ],
+    reading: [
+      "小王是超市的新员工，她又聪明又热情，总是笑着跟客人说话。大家都很喜欢她，经理说她工作非常认真，决定给她拍照放到墙上。",
+      "Xiǎowáng shì chāoshì de xīn yuángōng, tā yòu cōngming yòu rèqíng, zǒngshì xiàozhe gēn kèrén shuōhuà. Dàjiā dōu hěn xǐhuan tā, jīnglǐ shuō tā gōngzuò fēicháng rènzhēn, juédìng gěi tā pāizhào fàng dào qiáng shàng.",
+      [
+        ["小王在哪里工作？","Xiǎowáng zài nǎlǐ gōngzuò?","超市",["超市","医院","学校","银行"]],
+        ["大家为什么都喜欢小王？","Dàjiā wèishénme dōu xǐhuan Xiǎowáng?","她聪明热情，总是笑着说话",["她聪明热情，总是笑着说话","她比赛得了第一名","她经常请大家吃饭","她是经理的妹妹"]]
+      ]
+    ]
+  },
+  {
+    id: 5, title: "我最近越来越胖了",
+    words: [
+      ["发烧","fāshāo","to have a fever","他发烧了，今天不能来上课。","Tā fāshāo le, jīntiān bù néng lái shàngkè.","He has a fever and cannot come to class today."],
+      ["为","wèi","for","妈妈每天为我做早饭。","Māma měitiān wèi wǒ zuò zǎofàn.","Mom makes breakfast for me every day."],
+      ["照顾","zhàogù","to take care of","谢谢你这段时间照顾我。","Xièxie nǐ zhè duàn shíjiān zhàogù wǒ.","Thank you for taking care of me during this time."],
+      ["用","yòng","to use; to need","你不用担心，我好多了。","Nǐ búyòng dānxīn, wǒ hǎo duō le.","You don't need to worry, I feel much better."],
+      ["感冒","gǎnmào","to catch a cold","天气冷了，小心别感冒。","Tiānqì lěng le, xiǎoxīn bié gǎnmào.","It's getting cold, be careful not to catch a cold."],
+      ["季节","jìjié","season","我最喜欢的季节是春天。","Wǒ zuì xǐhuan de jìjié shì chūntiān.","My favorite season is spring."]
+    ],
+    dialogues: [
+      ["听说你感冒了，现在好点儿了吗？","Tīngshuō nǐ gǎnmào le, xiànzài hǎo diǎnr le ma?","好多了，也不发烧了，谢谢关心。","Hǎo duō le, yě bù fāshāo le, xièxie guānxīn."],
+      ["你最近怎么越来越胖了？","Nǐ zuìjìn zěnme yuèláiyuè pàng le?","天气太冷，我每天都在家吃甜点，不运动。","Tiānqì tài lěng, wǒ měitiān dōu zài jiā chī tiándiǎn, bú yùndòng."]
+    ],
+    fills: [
+      ["最近天气____冷了，多穿点衣服。","Zuìjìn tiānqì ____ lěng le, duō chuān diǎn yīfu.","越来越",["越来越","一直","突然","原来"]],
+      ["奶奶生病了，我要在家____她。","Nǎinai shēngbìng le, wǒ yào zài jiā ____ tā.","照顾",["照顾","比赛","打算","记得"]]
+    ],
+    scrambles: [
+      [["我","最近","越来越","喜欢","运动","了","。"],["Wǒ","zuìjìn","yuèláiyuè","xǐhuan","yùndòng","le",""]],
+      [["春天","是","我","最喜欢的","季节","。"],["Chūntiān","shì","wǒ","zuì xǐhuan de","jìjié",""]]
+    ],
+    reading: [
+      "换季节的时候，天气越来越冷，小丽不小心感冒发烧了。她请了两天假，妈妈在家里细心地照顾她。医生说多喝热水、好好休息，很快就会好。",
+      "Huàn jìjié de shíhou, tiānqì yuèláiyuè lěng, Xiǎolì bù xiǎoxīn gǎnmào fāshāo le. Tā qǐng le liǎng tiān jià, māma zài jiālǐ xìxīn de zhàogù tā. Yīshēng shuō duō hē rèshuǐ, hǎohāo xiūxi, hěn kuài jiù huì hǎo.",
+      [
+        ["小丽怎么了？","Xiǎolì zěnme le?","感冒发烧了",["感冒发烧了","腿疼了","越来越胖了","找不到眼镜了"]],
+        ["谁在家里照顾小丽？","Shéi zài jiālǐ zhàogù Xiǎolì?","妈妈",["妈妈","朋友","医生","同事"]]
+      ]
+    ]
+  },
+  {
+    id: 6, title: "怎么突然找不到了",
+    words: [
+      ["眼镜","yǎnjìng","glasses; spectacles","你看见我的眼镜了吗？","Nǐ kànjiàn wǒ de yǎnjìng le ma?","Have you seen my glasses?"],
+      ["突然","tūrán","suddenly","天突然下起大雨来了。","Tiān tūrán xià qǐ dàyǔ lái le.","It suddenly started pouring rain."],
+      ["离开","líkāi","to leave","我下个月就要离开北京了。","Wǒ xià ge yuè jiù yào líkāi Běijīng le.","I am going to leave Beijing next month."],
+      ["清楚","qīngchu","clear; distinct","黑板上的字我看不清楚。","Hēibǎn shàng de zì wǒ kàn bù qīngchu.","I can't see the words on the blackboard clearly."],
+      ["刚才","gāngcái","just now","刚才谁给你打电话了？","Gāngcái shéi gěi nǐ dǎ diànhuà le?","Who called you just now?"],
+      ["帮忙","bāngmáng","to help","谢谢你过来帮忙。","Xièxie nǐ guòlái bāngmáng.","Thank you for coming over to help."]
+    ],
+    dialogues: [
+      ["我的眼镜怎么突然找不到了？","Wǒ de yǎnjìng zěnme tūrán zhǎo bú dào le?","你刚才不是放在书桌上了吗？","Nǐ gāngcái búshì fàng zài shūzhuō shàng le ma?"],
+      ["这么晚了，外面怎么这么安静？","Zhème wǎn le, wàimiàn zěnme zhème ānjìng?","大家都回家了，刚才就离开了。","Dàjiā dōu huíjiā le, gāngcái jiù líkāi le."]
+    ],
+    fills: [
+      ["不戴眼镜，我什么都看____。","Bú dài yǎnjìng, wǒ shénme dōu kàn ____.","不清楚",["不清楚","不帮忙","不突然","不离开"]],
+      ["____还在桌子上，怎么现在不见了？","____ hái zài zhuōzi shàng, zěnme xiànzài bújiàn le?","刚才",["刚才","以前","后来","周末"]]
+    ],
+    scrambles: [
+      [["我的","眼镜","怎么","突然","找不到","了","？"],["Wǒ de","yǎnjìng","zěnme","tūrán","zhǎo bú dào","le",""]],
+      [["请你","帮我","找一下","刚才","放的","钥匙","。"],["Qǐng nǐ","bāng wǒ","zhǎo yíxià","gāngcái","fàng de","yàoshi",""]]
+    ],
+    reading: [
+      "爸爸每天早上看报纸都要戴眼镜，不然看不清楚。今天他到处找眼镜，怎么突然找不到了？妈妈过来帮忙，笑着说：“你刚才一直戴在头上呢！”",
+      "Bàba měitiān zǎoshang kàn bàozhǐ dōu yào dài yǎnjìng, bùrán kàn bù qīngchu. Jīntiān tā dàochù zhǎo yǎnjìng, zěnme tūrán zhǎo bú dào le? Māma guòlái bāngmáng, xiàozhe shuō: \"Nǐ gāngcái yìzhí dài zài tóu shàng ne!\"",
+      [
+        ["爸爸在找什么东西？","Bàba zài zhǎo shénme dōngxi?","眼镜",["眼镜","报纸","手机","钥匙"]],
+        ["眼镜最后在哪里找到的？","Yǎnjìng zuìhòu zài nǎlǐ zhǎodào de?","戴在爸爸头上",["戴在爸爸头上","放在桌子上","在妈妈包里","在沙发下面"]]
+      ]
+    ]
+  },
+  {
+    id: 7, title: "我跟她都认识五年了",
+    words: [
+      ["同事","tóngshì","colleague","她是我以前公司的同事。","Tā shì wǒ yǐqián gōngsī de tóngshì.","She is a colleague from my previous company."],
+      ["以前","yǐqián","before; previously","来中国以前，我没学过汉语。","Lái Zhōngguó yǐqián, wǒ méi xuéguo Hànyǔ.","Before coming to China, I hadn't studied Chinese."],
+      ["银行","yínháng","bank","学校对面有一家银行。","Xuéxiào duìmiàn yǒu yì jiā yínháng.","There is a bank across from the school."],
+      ["久","jiǔ","long (time)","我们好久没见面了。","Wǒmen hǎojiǔ méi jiànmiàn le.","We haven't seen each other for a long time."],
+      ["感兴趣","gǎn xìngqù","to be interested in","我对中国历史很感兴趣。","Wǒ duì Zhōngguó lìshǐ hěn gǎn xìngqù.","I am very interested in Chinese history."],
+      ["结婚","jiéhūn","to get married","他们打算明年春天结婚。","Tāmen dǎsuàn míngnián chūntiān jiéhūn.","They plan to get married next spring."]
+    ],
+    dialogues: [
+      ["你跟小丽认识多久了？","Nǐ gēn Xiǎolì rènshi duōjiǔ le?","我们都认识五年了，以前是同事。","Wǒmen dōu rènshi wǔ nián le, yǐqián shì tóngshì."],
+      ["你对这份银行的工作感兴趣吗？","Nǐ duì zhè fèn yínháng de gōngzuò gǎn xìngqù ma?","非常感兴趣，而且离我家很近。","Fēicháng gǎn xìngqù, érqiě lí wǒ jiā hěn jìn."]
+    ],
+    fills: [
+      ["我____书法和京剧都很感兴趣。","Wǒ ____ shūfǎ hé jīngjù dōu hěn gǎn xìngqù.","对",["对","跟","比","把"]],
+      ["他来这家____工作已经三年了。","Tā lái zhè jiā ____ gōngzuò yǐjīng sān nián le.","银行",["银行","年级","作业","季节"]]
+    ],
+    scrambles: [
+      [["我","跟","她","都","认识","五年","了","。"],["Wǒ","gēn","tā","dōu","rènshi","wǔ nián","le",""]],
+      [["弟弟","对","踢足球","非常","感兴趣","。"],["Dìdi","duì","tī zúqiú","fēicháng","gǎn xìngqù",""]]
+    ],
+    reading: [
+      "小王和小张以前在同一家银行工作，是很要好的同事。他们已经认识五年了，两个人都对旅游很感兴趣。上个月，他们终于结婚了，大家都很高兴。",
+      "Xiǎowáng hé Xiǎozhāng yǐqián zài tóng yì jiā yínháng gōngzuò, shì hěn yàohǎo de tóngshì. Tāmen yǐjīng rènshi wǔ nián le, liǎng ge rén dōu duì lǚyóu hěn gǎn xìngqù. Shàng ge yuè, tāmen zhōngyú jiéhūn le, dàjiā dōu hěn gāoxìng.",
+      [
+        ["他们以前是什么关系？","Tāmen yǐqián shì shénme guānxi?","银行的同事",["银行的同事","大学同学","邻居","老师和学生"]],
+        ["他们共同的兴趣是什么？","Tāmen gòngtóng de xìngqù shì shénme?","旅游",["旅游","打球","看电影","做饭"]]
+      ]
+    ]
+  },
+  {
+    id: 8, title: "你去哪儿我就去哪儿",
+    words: [
+      ["满意","mǎnyì","satisfied","经理对这个计划很满意。","Jīnglǐ duì zhège jìhuà hěn mǎnyì.","The manager is very satisfied with this plan."],
+      ["电梯","diàntī","elevator","电梯坏了，我们走楼梯吧。","Diàntī huài le, wǒmen zǒu lóutī ba.","The elevator is broken, let's take the stairs."],
+      ["层","céng","floor; story","我的办公室在八层。","Wǒ de bàngōngshì zài bā céng.","My office is on the eighth floor."],
+      ["害怕","hàipà","to be afraid","小狗很可爱，别害怕。","Xiǎogǒu hěn kě'ài, bié hàipà.","The puppy is cute, don't be afraid."],
+      ["熊猫","xióngmāo","panda","我一直想去四川看大熊猫。","Wǒ yìzhí xiǎng qù Sìchuān kàn dà xióngmāo.","I've always wanted to go to Sichuan to see pandas."],
+      ["见面","jiànmiàn","to meet","我们明天下午三点见面吧。","Wǒmen míngtiān xiàwǔ sān diǎn jiànmiàn ba.","Let's meet tomorrow at 3 PM."]
+    ],
+    dialogues: [
+      ["周末我们去哪儿玩儿？","Zhōumò wǒmen qù nǎr wánr?","你去哪儿，我就去哪儿。","Nǐ qù nǎr, wǒ jiù qù nǎr."],
+      ["你对这套新房子满意吗？","Nǐ duì zhè tào xīn fángzi mǎnyì ma?","很满意，在十层，而且有电梯。","Hěn mǎnyì, zài shí céng, érqiě yǒu diàntī."]
+    ],
+    fills: [
+      ["谁想去，____就去吧。","Shéi xiǎng qù, ____ jiù qù ba.","谁",["谁","哪儿","什么","怎么"]],
+      ["我们家住在十二____，每天坐电梯上下楼。","Wǒmen jiā zhù zài shí'èr ____, měitiān zuò diàntī shàngxià lóu.","层",["层","条","张","位"]]
+    ],
+    scrambles: [
+      [["你","去","哪儿","，","我","就","去","哪儿","。"],["Nǐ","qù","nǎr","","wǒ","jiù","qù","nǎr",""]],
+      [["我","对","这次","考试成绩","非常","满意","。"],["Wǒ","duì","zhè cì","kǎoshì chéngjì","fēicháng","mǎnyì",""]]
+    ],
+    reading: [
+      "大卫最近找了一套新房子，在十五层，坐电梯很方便。房间又大又亮，他对这里非常满意。周末他请朋友来家里见面吃饭，大家还聊起了去动物园看熊猫的计划。",
+      "Dàwèi zuìjìn zhǎo le yí tào xīn fángzi, zài shíwǔ céng, zuò diàntī hěn fāngbiàn. Fángjiān yòu dà yòu liàng, tā duì zhèlǐ fēicháng mǎnyì. Zhōumò tā qǐng péngyou lái jiālǐ jiànmiàn chīfàn, dàjiā hái liáo qǐ le qù dòngwùyuán kàn xióngmāo de jìhuà.",
+      [
+        ["大卫的新房子在几层？","Dàwèi de xīn fángzi zài jǐ céng?","十五层",["十五层","五层","十层","十二层"]],
+        ["大卫对新房子感觉怎么样？","Dàwèi duì xīn fángzi gǎnjué zěnmeyàng?","非常满意",["非常满意","有点害怕","觉得太小","觉得不方便"]]
+      ]
+    ]
+  },
+  {
+    id: 9, title: "她的汉语说得跟中国人一样好",
+    words: [
+      ["中文","Zhōngwén","Chinese language","她会看中文报纸。","Tā huì kàn Zhōngwén bàozhǐ.","She can read Chinese newspapers."],
+      ["班","bān","class; shift","我们班有二十个学生。","Wǒmen bān yǒu èrshí ge xuéshēng.","There are twenty students in our class."],
+      ["一样","yíyàng","the same","你和哥哥长得一样高。","Nǐ hé gēge zhǎng de yíyàng gāo.","You are as tall as your older brother."],
+      ["最后","zuìhòu","finally; last","最后，大家一起拍了照片。","Zuìhòu, dàjiā yìqǐ pāi le zhàopiàn.","Finally, everyone took a photo together."],
+      ["放心","fàngxīn","to feel relieved; rest assured","你放心，我会按时完成的。","Nǐ fàngxīn, wǒ huì ànshí wánchéng de.","Rest assured, I will finish it on time."],
+      ["一定","yídìng","definitely; surely","只要努力，你一定会成功。","Zhǐyào nǔlì, nǐ yídìng huì chénggōng.","As long as you work hard, you will definitely succeed."]
+    ],
+    dialogues: [
+      ["玛丽的汉语说得怎么样？","Mǎlì de Hànyǔ shuō de zěnmeyàng?","她的汉语说得跟中国人一样好！","Tā de Hànyǔ shuō de gēn Zhōngguórén yíyàng hǎo!"],
+      ["明天的汉语演讲比赛我有点儿紧张。","Míngtiān de Hànyǔ yǎnjiǎng bǐsài wǒ yǒudiǎnr jǐnzhāng.","放心吧，你准备得这么认真，一定没问题。","Fàngxīn ba, nǐ zhǔnbèi de zhème rènzhēn, yídìng méi wèntí."]
+    ],
+    fills: [
+      ["她的中文说得____中国人一样好。","Tā de Zhōngwén shuō de ____ Zhōngguórén yíyàng hǎo.","跟",["跟","比","把","被"]],
+      ["你____吧，这件事交给我就行。","Nǐ ____ ba, zhè jiàn shì jiāogěi wǒ jiù xíng.","放心",["放心","害怕","生气","难过"]]
+    ],
+    scrambles: [
+      [["她","的","汉语","说得","跟","中国人","一样好","。"],["Tā","de","Hànyǔ","shuō de","gēn","Zhōngguórén","yíyàng hǎo",""]],
+      [["你","放心","，","明天","我","一定","早点儿来","。"],["Nǐ","fàngxīn","","míngtiān","wǒ","yídìng","zǎodiǎnr lái",""]]
+    ],
+    reading: [
+      "安娜是我们中文班学习最努力的学生。她每天早上都听录音、读课文，现在她的中文说得跟中国人一样好。老师说，下个月的比赛她一定能拿第一名。",
+      "Ānnà shì wǒmen Zhōngwén bān xuéxí zuì nǔlì de xuéshēng. Tā měitiān zǎoshang dōu tīng lùyīn, dú kèwén, xiànzài tā de Zhōngwén shuō de gēn Zhōngguórén yíyàng hǎo. Lǎoshī shuō, xià ge yuè de bǐsài tā yídìng néng ná dì-yī míng.",
+      [
+        ["安娜每天早上做什么？","Ānnà měitiān zǎoshang zuò shénme?","听录音、读课文",["听录音、读课文","去公园跑步","玩电脑游戏","看英文电影"]],
+        ["老师对安娜有什么看法？","Lǎoshī duì Ānnà yǒu shénme kànfǎ?","她比赛一定能拿第一名",["她比赛一定能拿第一名","她需要多休息","她写字太慢了","她汉语还不够好"]]
+      ]
+    ]
+  },
+  {
+    id: 10, title: "数学比历史难多了",
+    words: [
+      ["数学","shùxué","mathematics","我觉得数学比历史难多了。","Wǒ juéde shùxué bǐ lìshǐ nán duō le.","I think math is much harder than history."],
+      ["历史","lìshǐ","history","哥哥对中国历史特别了解。","Gēge duì Zhōngguó lìshǐ tèbié liǎojiě.","My older brother knows a lot about Chinese history."],
+      ["体育","tǐyù","PE; sports","我们每周有两节体育课。","Wǒmen měizhōu yǒu liǎng jié tǐyùkè.","We have two PE classes every week."],
+      ["方便","fāngbiàn","convenient","坐地铁上班比开车方便。","Zuò dìtiě shàngbān bǐ kāichē fāngbiàn.","Taking the subway to work is more convenient than driving."],
+      ["自行车","zìxíngchē","bicycle","我每天骑自行车去学校。","Wǒ měitiān qí zìxíngchē qù xuéxiào.","I ride a bicycle to school every day."],
+      ["骑","qí","to ride (bike/horse)","你会骑自行车吗？","Nǐ huì qí zìxíngchē ma?","Can you ride a bicycle?"]
+    ],
+    dialogues: [
+      ["你觉得数学难还是历史难？","Nǐ juéde shùxué nán háishi lìshǐ nán?","我觉得数学比历史难多了。","Wǒ juéde shùxué bǐ lìshǐ nán duō le."],
+      ["你每天怎么去学校？","Nǐ měitiān zěnme qù xuéxiào?","我骑自行车，既方便又能锻炼身体。","Wǒ qí zìxíngchē, jì fāngbiàn yòu néng duànliàn shēntǐ."]
+    ],
+    fills: [
+      ["今天的天气____昨天暖和多了。","Jīntiān de tiānqì ____ zuótiān nuǎnhuo duō le.","比",["比","跟","把","被"]],
+      ["他每天早上____自行车去上班。","Tā měitiān zǎoshang ____ zìxíngchē qù shàngbān.","骑",["骑","坐","开","拿"]]
+    ],
+    scrambles: [
+      [["我","觉得","数学","比","历史","难多了","。"],["Wǒ","juéde","shùxué","bǐ","lìshǐ","nán duō le",""]],
+      [["骑","自行车","比","坐公共汽车","方便","。"],["Qí","zìxíngchē","bǐ","zuò gōnggòng qìchē","fāngbiàn",""]]
+    ],
+    reading: [
+      "在学校里，小明最喜欢体育课和历史课，他觉得数学比历史难多了。他家离学校不远，所以他每天骑自行车上学，比坐公共汽车方便得多，也不怕堵车。",
+      "Zài xuéxiào lǐ, Xiǎomíng zuì xǐhuan tǐyùkè hé lìshǐkè, tā juéde shùxué bǐ lìshǐ nán duō le. Tā jiā lí xuéxiào bù yuǎn, suǒyǐ tā měitiān qí zìxíngchē shàngxué, bǐ zuò gōnggòng qìchē fāngbiàn de duō, yě bú pà dǔchē.",
+      [
+        ["小明觉得哪门课最难？","Xiǎomíng juéde nǎ mén kè zuì nán?","数学",["数学","历史","体育","中文"]],
+        ["小明为什么骑自行车上学？","Xiǎomíng wèishénme qí zìxíngchē shàngxué?","方便又不怕堵车",["方便又不怕堵车","公共汽车坏了","老师要求的","爸爸没有车"]]
+      ]
+    ]
+  },
+  {
+    id: 11, title: "别忘了把空调关了",
+    words: [
+      ["图书馆","túshūguǎn","library","我下午要去图书馆借书。","Wǒ xiàwǔ yào qù túshūguǎn jièshū.","I am going to the library to borrow books this afternoon."],
+      ["借","jiè","to borrow; to lend","我可以借你的词典用一下吗？","Wǒ kěyǐ jiè nǐ de cídiǎn yòng yíxià ma?","May I borrow your dictionary for a moment?"],
+      ["词典","cídiǎn","dictionary","这本汉英词典非常有用。","Zhè běn Hàn-Yīng cídiǎn fēicháng yǒuyòng.","This Chinese-English dictionary is very useful."],
+      ["还","huán","to return (something)","明天我把书还给图书馆。","Míngtiān wǒ bǎ shū huán gěi túshūguǎn.","I will return the book to the library tomorrow."],
+      ["灯","dēng","light; lamp","离开教室时请把灯关了。","Líkāi jiàoshì shí qǐng bǎ dēng guān le.","Please turn off the lights when leaving the classroom."],
+      ["会议","huìyì","meeting","下午两点有一个重要会议。","Xiàwǔ liǎng diǎn yǒu yí ge zhòngyào huìyì.","There is an important meeting at 2 PM."]
+    ],
+    dialogues: [
+      ["你要出去了吗？","Nǐ yào chūqù le ma?","对，别忘了把空调和灯都关了。","Duì, bié wàng le bǎ kōngtiáo hé dēng dōu guān le."],
+      ["我的词典呢？我找不到了。","Wǒ de cídiǎn ne? Wǒ zhǎo bú dào le.","昨天借给小刚了，他说今天还给你。","Zuótiān jiègěi Xiǎogāng le, tā shuō jīntiān huán gěi nǐ."]
+    ],
+    fills: [
+      ["出门前，别忘了____空调关了。","Chūmén qián, bié wàng le ____ kōngtiáo guān le.","把",["把","被","比","跟"]],
+      ["这本书我已经看完了，明天去图书馆____。","Zhè běn shū wǒ yǐjīng kàn wán le, míngtiān qù túshūguǎn ____.","还",["还","借","关","骑"]]
+    ],
+    scrambles: [
+      [["离开","教室","前","请","把","灯","关了","。"],["Líkāi","jiàoshì","qián","qǐng","bǎ","dēng","guān le",""]],
+      [["我","昨天","在","图书馆","借了","一本","词典","。"],["Wǒ","zuótiān","zài","túshūguǎn","jiè le","yì běn","cídiǎn",""]]
+    ],
+    reading: [
+      "下午三点会议结束了，大家都准备回家。周经理提醒最后离开的同事：“请把会议室的灯和空调关了，还有别忘了把借来的资料还给办公室。”",
+      "Xiàwǔ sān diǎn huìyì jiéshù le, dàjiā dōu zhǔnbèi huíjiā. Zhōu jīnglǐ tíxǐng zuìhòu líkāi de tóngshì: \"Qǐng bǎ huìyìshì de dēng hé kōngtiáo guān le, háiyǒu bié wàng le bǎ jièlái de zīliào huán gěi bàngōngshì.\"",
+      [
+        ["会议是什么时候结束的？","Huìyì shì shénme shíhou jiéshù de?","下午三点",["下午三点","上午十点","中午十二点","晚上八点"]],
+        ["周经理提醒同事做什么？","Zhōu jīnglǐ tíxǐng tóngshì zuò shénme?","关灯、关空调并还资料",["关灯、关空调并还资料","买饮料和水果","去图书馆借词典","明天早点开会"]]
+      ]
+    ]
+  },
+  {
+    id: 12, title: "把重要的东西放在我这儿吧",
+    words: [
+      ["太阳","tàiyáng","sun","今天的太阳真大，很暖和。","Jīntiān de tàiyáng zhēn dà, hěn nuǎnhuo.","The sun is really bright today, very warm."],
+      ["西","xī","west","太阳从东边出来，从西边落下。","Tàiyáng cóng dōngbiān chūlái, cóng xībiān luòxià.","The sun rises in the east and sets in the west."],
+      ["生气","shēngqì","angry; to get angry","对不起，我错了，你别生气。","Duìbuqǐ, wǒ cuò le, nǐ bié shēngqì.","I'm sorry, I was wrong, don't be angry."],
+      ["行李箱","xínglixiāng","suitcase","请把行李箱放在门旁边。","Qǐng bǎ xínglixiāng fàng zài mén pángbiān.","Please put the suitcase next to the door."],
+      ["自己","zìjǐ","oneself; self","这件事我可以自己解决。","Zhè jiàn shì wǒ kěyǐ zìjǐ jiějué.","I can solve this matter by myself."],
+      ["包","bāo","bag; to wrap","我把护照放在包里了。","Wǒ bǎ hùzhào fàng zài bāo lǐ le.","I put my passport in my bag."]
+    ],
+    dialogues: [
+      ["这些重要的东西放在哪儿比较安全？","Zhèxiē zhòngyào de dōngxi fàng zài nǎr bǐjiào ānquán?","把重要的东西放在我这儿吧。","Bǎ zhòngyào de dōngxi fàng zài wǒ zhèr ba."],
+      ["你的行李箱怎么这么重？","Nǐ de xínglixiāng zěnme zhème zhòng?","里面装了衣服、书，还有给家人的礼物。","Lǐmiàn zhuāng le yīfu, shū, háiyǒu gěi jiārén de lǐwù."]
+    ],
+    fills: [
+      ["请____你的行李箱放在车后面。","Qǐng ____ nǐ de xínglixiāng fàng zài chē hòumiàn.","把",["把","对","跟","比"]],
+      ["他不是故意的，你就别____了。","Tā búshì gùyì de, nǐ jiù bié ____ le.","生气",["生气","放心","满意","结婚"]]
+    ],
+    scrambles: [
+      [["把","重要的","东西","放在","我","这儿","吧","。"],["Bǎ","zhòngyào de","dōngxi","fàng zài","wǒ","zhèr","ba",""]],
+      [["我","把","词典","放进","自己的","包里","了","。"],["Wǒ","bǎ","cídiǎn","fàng jìn","zìjǐ de","bāo lǐ","le",""]]
+    ],
+    reading: [
+      "明天小刚要坐飞机去旅行。妈妈帮他收拾行李箱，还提醒他：“护照和信用卡都很重要，千万别放在行李箱里，要放在自己随身带的包里。”",
+      "Míngtiān Xiǎogāng yào zuò fēijī qù lǚxíng. Māma bāng tā shōushi xínglixiāng, hái tíxǐng tā: \"Hùzhào hé xìnyòngkǎ dōu hěn zhòngyào, qiānwàn bié fàng zài xínglixiāng lǐ, yào fàng zài zìjǐ suíshēn dài de bāo lǐ.\"",
+      [
+        ["小刚明天怎么去旅行？","Xiǎogāng míngtiān zěnme qù lǚxíng?","坐飞机",["坐飞机","坐火车","骑自行车","开车"]],
+        ["妈妈让他把护照放在哪儿？","Māma ràng tā bǎ hùzhào fàng zài nǎr?","随身带的包里",["随身带的包里","行李箱里","妈妈那里","书桌抽屉里"]]
+      ]
+    ]
+  },
+  {
+    id: 13, title: "我是走回来的",
+    words: [
+      ["终于","zhōngyú","finally; at last","等了一个小时，车终于来了。","Děng le yí ge xiǎoshí, chē zhōngyú lái le.","After waiting an hour, the bus finally arrived."],
+      ["爷爷","yéye","paternal grandfather","爷爷每天早上在公园打太极。","Yéye měitiān zǎoshang zài gōngyuán dǎ tàijí.","Grandpa practices Tai Chi in the park every morning."],
+      ["礼物","lǐwù","gift; present","这是我给奶奶买的生日礼物。","Zhè shì wǒ gěi nǎinai mǎi de shēngrì lǐwù.","This is the birthday gift I bought for Grandma."],
+      ["奶奶","nǎinai","paternal grandmother","奶奶做的面条特别好吃。","Nǎinai zuò de miàntiáo tèbié hǎochī.","The noodles Grandma makes are especially delicious."],
+      ["遇到","yùdào","to run into; to encounter","我在街上遇到了一位老同学。","Wǒ zài jiēshang yùdào le yí wèi lǎo tóngxué.","I ran into an old classmate on the street."],
+      ["一边","yìbiān","at the same time (一边…一边…)","她喜欢一边听音乐一边看书。","Tā xǐhuan yìbiān tīng yīnyuè yìbiān kànshū.","She likes to listen to music while reading."]
+    ],
+    dialogues: [
+      ["你怎么这么晚才到家？坐车回来的吗？","Nǐ zěnme zhème wǎn cái dào jiā? Zuòchē huílái de ma?","不是，天气太好了，我是走回来的。","Búshì, tiānqì tài hǎo le, wǒ shì zǒu huílái de."],
+      ["你给爷爷奶奶买了什么礼物？","Nǐ gěi yéye nǎinai mǎi le shénme lǐwù?","我给他们买了一盒好茶。","Wǒ gěi tāmen mǎi le yì hé hǎo chá."]
+    ],
+    fills: [
+      ["我们____喝茶____聊天，非常开心。","Wǒmen ____ hēchá ____ liáotiān, fēicháng kāixīn.","一边",["一边","又","一直","突然"]],
+      ["找了半天，我____找到那家礼物店了。","Zhǎo le bàntiān, wǒ ____ zhǎodào nà jiā lǐwùdiàn le.","终于",["终于","刚才","以前","原来"]]
+    ],
+    scrambles: [
+      [["今天","天气","很好","，","我","是","走回来的","。"],["Jīntiān","tiānqì","hěn hǎo","","wǒ","shì","zǒu huílái de",""]],
+      [["他","喜欢","一边","走路","一边","听音乐","。"],["Tā","xǐhuan","yìbiān","zǒulù","yìbiān","tīng yīnyuè",""]]
+    ],
+    reading: [
+      "今天小丽去给爷爷奶奶买礼物。回家的路上，她遇到了一位老朋友，两个人一边走路一边聊天，聊得非常开心，所以她没有坐车，而是走回来的。",
+      "Jīntiān Xiǎolì qù gěi yéye nǎinai mǎi lǐwù. Huíjiā de lùshang, tā yùdào le yí wèi lǎo péngyou, liǎng ge rén yìbiān zǒulù yìbiān liáotiān, liáo de fēicháng kāixīn, suǒyǐ tā méiyǒu zuòchē, ér shì zǒu huílái de.",
+      [
+        ["小丽今天去买了什么？","Xiǎolì jīntiān qù mǎi le shénme?","给爷爷奶奶的礼物",["给爷爷奶奶的礼物","一条新裤子","一本词典","一个行李箱"]],
+        ["小丽是怎么回家的？","Xiǎolì shì zěnme huíjiā de?","走回来的",["走回来的","骑车回来的","坐地铁回来的","坐出租车回来的"]]
+      ]
+    ]
+  },
+  {
+    id: 14, title: "你把水果拿过来",
+    words: [
+      ["打扫","dǎsǎo","to clean; to sweep","周末我把房间打扫得很干净。","Zhōumò wǒ bǎ fángjiān dǎsǎo de hěn gānjìng.","I cleaned the room very thoroughly on the weekend."],
+      ["干净","gānjìng","clean","这间教室非常干净明亮。","Zhè jiān jiàoshì fēicháng gānjìng míngliàng.","This classroom is very clean and bright."],
+      ["然后","ránhòu","then; afterwards","我先洗澡，然后再看电视。","Wǒ xiān xǐzǎo, ránhòu zài kàn diànshì.","I will take a shower first, and then watch TV."],
+      ["冰箱","bīngxiāng","refrigerator","冰箱里有很多新鲜水果。","Bīngxiāng lǐ yǒu hěn duō xīnxiān shuǐguǒ.","There is a lot of fresh fruit in the fridge."],
+      ["洗澡","xǐzǎo","to take a bath/shower","运动完以后洗个热水澡很舒服。","Yùndòng wán yǐhòu xǐ ge rèshuǐzǎo hěn shūfu.","Taking a hot shower after exercising feels great."],
+      ["节目","jiémù","TV/radio program","你最喜欢看什么电视节目？","Nǐ zuì xǐhuan kàn shénme diànshì jiémù?","What TV program do you like watching most?"]
+    ],
+    dialogues: [
+      ["客人快来了，房间打扫干净了吗？","Kèrén kuài lái le, fángjiān dǎsǎo gānjìng le ma?","打扫干净了，我现在去把水果拿过来。","Dǎsǎo gānjìng le, wǒ xiànzài qù bǎ shuǐguǒ ná guòlái."],
+      ["你晚上一般先做什么，再做什么？","Nǐ wǎnshang yìbān xiān zuò shénme, zài zuò shénme?","我先吃晚饭，然后洗澡，最后看一会儿节目。","Wǒ xiān chī wǎnfàn, ránhòu xǐzǎo, zuìhòu kàn yíhuìr jiémù."]
+    ],
+    fills: [
+      ["请把冰箱里的西瓜拿____。","Qǐng bǎ bīngxiāng lǐ de xīguā ná ____.","过来",["过来","清楚","干净","完成"]],
+      ["我们先去吃饭，____再去看电影。","Wǒmen xiān qù chīfàn, ____ zài qù kàn diànyǐng.","然后",["然后","刚才","以前","终于"]]
+    ],
+    scrambles: [
+      [["请","你","把","冰箱里的","水果","拿过来","。"],["Qǐng","nǐ","bǎ","bīngxiāng lǐ de","shuǐguǒ","ná guòlái",""]],
+      [["我","先","打扫","房间","，","然后","去","洗澡","。"],["Wǒ","xiān","dǎsǎo","fángjiān","","ránhòu","qù","xǐzǎo",""]]
+    ],
+    reading: [
+      "星期天早上，爸爸和妈妈一起把客厅打扫得很干净。中午吃完饭以后，妈妈让小明把冰箱里的水果洗干净拿过来，一家人一边吃水果一边看有趣的电视节目。",
+      "Xīngqītiān zǎoshang, bàba hé māma yìqǐ bǎ kètīng dǎsǎo de hěn gānjìng. Zhōngwǔ chī wán fàn yǐhòu, māma ràng Xiǎomíng bǎ bīngxiāng lǐ de shuǐguǒ xǐ gānjìng ná guòlái, yìjiārén yìbiān chī shuǐguǒ yìbiān kàn yǒuqù de diànshì jiémù.",
+      [
+        ["爸爸妈妈早上做了什么？","Bàba māma zǎoshang zuò le shénme?","把客厅打扫干净",["把客厅打扫干净","去公园爬山","去超市买冰箱","去看比赛"]],
+        ["水果原来放在哪里？","Shuǐguǒ yuánlái fàng zài nǎlǐ?","冰箱里",["冰箱里","桌子上","包里","厨房门外"]]
+      ]
+    ]
+  },
+  {
+    id: 15, title: "其他都没什么问题",
+    words: [
+      ["留学","liúxué","to study abroad","他打算明年去中国留学。","Tā dǎsuàn míngnián qù Zhōngguó liúxué.","He plans to study abroad in China next year."],
+      ["水平","shuǐpíng","level; standard","她的汉语水平提高得很快。","Tā de Hànyǔ shuǐpíng tígāo de hěn kuài.","Her Chinese proficiency has improved very fast."],
+      ["提高","tígāo","to improve; to raise","多听多说可以提高口语水平。","Duō tīng duō shuō kěyǐ tígāo kǒuyǔ shuǐpíng.","Listening and speaking more can improve spoken skills."],
+      ["练习","liànxí","to practice; exercise","请把这一课的练习做完。","Qǐng bǎ zhè yí kè de liànxí zuò wán.","Please finish the exercises for this lesson."],
+      ["完成","wánchéng","to complete; to finish","我已经完成了今天的任务。","Wǒ yǐjīng wánchéng le jīntiān de rènwu.","I have already completed today's task."],
+      ["句子","jùzi","sentence","请你用这个词造一个句子。","Qǐng nǐ yòng zhège cí zào yí ge jùzi.","Please make a sentence using this word."]
+    ],
+    dialogues: [
+      ["你在北京留学适应了吗？","Nǐ zài Běijīng liúxué shìyìng le ma?","除了冬天有点儿冷以外，其他都没什么问题。","Chúle dōngtiān yǒudiǎnr lěng yǐwài, qítā dōu méi shénme wèntí."],
+      ["怎么才能快速提高汉语水平？","Zěnme cáinéng kuàisù tígāo Hànyǔ shuǐpíng?","每天坚持练习听力和读句子，一定有帮助。","Měitiān jiānchí liànxí tīnglì hé dú jùzi, yídìng yǒu bāngzhù."]
+    ],
+    fills: [
+      ["____汉字有点儿难以外，其他都没什么问题。","____ Hànzì yǒudiǎnr nán yǐwài, qítā dōu méi shénme wèntí.","除了",["除了","因为","虽然","如果"]],
+      ["只要天天练习，你的中文____一定会提高。","Zhǐyào tiāntiān liànxí, nǐ de Zhōngwén ____ yídìng huì tígāo.","水平",["水平","季节","会议","办法"]]
+    ],
+    scrambles: [
+      [["除了","写汉字","以外","，","其他","都","没问题","。"],["Chúle","xiě Hànzì","yǐwài","","qítā","dōu","méi wèntí",""]],
+      [["多做","练习","可以","提高","汉语","水平","。"],["Duō zuò","liànxí","kěyǐ","tígāo","Hànyǔ","shuǐpíng",""]]
+    ],
+    reading: [
+      "大卫来上海留学半年了。除了刚开始听不懂上海话以外，其他都没什么问题。他每天认真完成老师布置的练习，还经常用新词写句子，现在他的汉语水平提高得非常快。",
+      "Dàwèi lái Shànghǎi liúxué bàn nián le. Chúle gāng kāishǐ tīng bù dǒng Shànghǎihuà yǐwài, qítā dōu méi shénme wèntí. Tā měitiān rènzhēn wánchéng lǎoshī bùzhì de liànxí, hái jīngcháng yòng xīncí xiě jùzi, xiànzài tā de Hànyǔ shuǐpíng tígāo de fēicháng kuài.",
+      [
+        ["大卫在上海留学多久了？","Dàwèi zài Shànghǎi liúxué duōjiǔ le?","半年",["半年","一年","两年","三个月"]],
+        ["他刚开始遇到什么小问题？","Tā gāng kāishǐ yùdào shénme xiǎo wèntí?","听不懂上海话",["听不懂上海话","找不到图书馆","不会骑自行车","不习惯吃中餐"]]
+      ]
+    ]
+  },
+  {
+    id: 16, title: "我现在累得下了班就想睡觉",
+    words: [
+      ["城市","chéngshì","city","上海是一座非常现代化的城市。","Shànghǎi shì yí zuò fēicháng xiàndàihuà de chéngshì.","Shanghai is a very modern city."],
+      ["如果","rúguǒ","if","如果明天下雨，我们就不去公园。","Rúguǒ míngtiān xiàyǔ, wǒmen jiù bú qù gōngyuán.","If it rains tomorrow, we won't go to the park."],
+      ["认为","rènwéi","to think; to believe","我认为健康比金钱更重要。","Wǒ rènwéi jiànkāng bǐ jīnqián gèng zhòngyào.","I believe health is more important than money."],
+      ["皮鞋","píxié","leather shoes","这双黑色皮鞋穿起来很舒服。","Zhè shuāng hēisè píxié chuān qǐlái hěn shūfu.","This pair of black leather shoes is comfortable to wear."],
+      ["帽子","màozi","hat; cap","外面风大，戴上帽子吧。","Wàimiàn fēng dà, dài shàng màozi ba.","It's windy outside, put on a hat."],
+      ["长","zhǎng","to grow","小树一年就长高了很多。","Xiǎoshù yì nián jiù zhǎnggāo le hěn duō.","The little tree grew much taller in just one year."]
+    ],
+    dialogues: [
+      ["你最近工作是不是特别忙？","Nǐ zuìjìn gōngzuò shìbushì tèbié máng?","是啊，我现在累得下了班就想睡觉。","Shì a, wǒ xiànzài lèi de xià le bān jiù xiǎng shuìjiào."],
+      ["如果下周放假，你打算去哪个城市玩？","Rúguǒ xià zhōu fàngjià, nǐ dǎsuàn qù nǎge chéngshì wán?","我想去成都，我认为那里的美食最好吃。","Wǒ xiǎng qù Chéngdū, wǒ rènwéi nàlǐ de měishí zuì hǎochī."]
+    ],
+    fills: [
+      ["____明天天气好，我们就去海边。","____ míngtiān tiānqì hǎo, wǒmen jiù qù hǎibiān.","如果",["如果","虽然","因为","除了"]],
+      ["他高兴____跳了起来。","Tā gāoxìng ____ tiào le qǐlái.","得",["得","地","的","着"]]
+    ],
+    scrambles: [
+      [["我","现在","累得","下了班","就","想","睡觉","。"],["Wǒ","xiànzài","lèi de","xià le bān","jiù","xiǎng","shuìjiào",""]],
+      [["如果","明天下雨","，","我们","就","在家","看电影","。"],["Rúguǒ","míngtiān xiàyǔ","","wǒmen","jiù","zài jiā","kàn diànyǐng",""]]
+    ],
+    reading: [
+      "小张在一家大公司上班，最近项目很多，他每天累得下了班就想睡觉。同事认为他需要休息一下，对他说：“如果你周末不加班，就去附近的城市逛逛吧，买双新皮鞋或者一顶帽子放松放松。”",
+      "Xiǎozhāng zài yì jiā dà gōngsī shàngbān, zuìjìn xiàngmù hěn duō, tā měitiān lèi de xià le bān jiù xiǎng shuìjiào. Tóngshì rènwéi tā xūyào xiūxi yíxià, duì tā shuō: \"Rúguǒ nǐ zhōumò bù jiābān, jiù qù fùjìn de chéngshì guàngguang ba, mǎi shuāng xīn píxié huòzhě yì dǐng màozi fàngsōng fàngsōng.\"",
+      [
+        ["小张最近为什么很累？","Xiǎozhāng zuìjìn wèishénme hěn lèi?","公司项目很多",["公司项目很多","每天去爬山","家里要打扫","在准备留学"]],
+        ["同事建议他周末做什么？","Tóngshì jiànyì tā zhōumò zuò shénme?","去附近城市逛逛放松",["去附近城市逛逛放松","在公司继续加班","在家复习数学","去医院看病"]]
+      ]
+    ]
+  },
+  {
+    id: 17, title: "谁都有办法看好你的“病”",
+    words: [
+      ["请假","qǐngjià","to ask for leave","我今天不舒服，想请一天假。","Wǒ jīntiān bù shūfu, xiǎng qǐng yì tiān jià.","I don't feel well today and want to ask for a day off."],
+      ["一共","yígòng","altogether; in total","这些水果一共三十块钱。","Zhèxiē shuǐguǒ yígòng sānshí kuài qián.","These fruits cost thirty yuan in total."],
+      ["邻居","línjū","neighbor","我们的新邻居非常友好。","Wǒmen de xīn línjū fēicháng yǒuhǎo.","Our new neighbors are very friendly."],
+      ["后来","hòulái","later; afterwards","他刚开始觉得难，后来就学会了。","Tā gāng kāishǐ juéde nán, hòulái jiù xuéhuì le.","He found it hard at first, but learned it later."],
+      ["爱好","àihào","hobby","我的爱好是画画和旅游。","Wǒ de àihào shì huàhuà hé lǚyóu.","My hobbies are painting and traveling."],
+      ["办法","bànfǎ","way; method; solution","别着急，我们一定能想出办法。","Bié zháojí, wǒmen yídìng néng xiǎngchū bànfǎ.","Don't worry, we will surely figure out a solution."]
+    ],
+    dialogues: [
+      ["你今天怎么没来上班？","Nǐ jīntiān zěnme méi lái shàngbān?","我有点儿发烧，向经理请了一天假。","Wǒ yǒudiǎnr fāshāo, xiàng jīnglǐ qǐng le yì tiān jià."],
+      ["请问这些东西一共多少钱？","Qǐngwèn zhèxiē dōngxi yígòng duōshao qián?","一共八十五块，可以刷卡。","Yígòng bāshíwǔ kuài, kěyǐ shuākǎ."]
+    ],
+    fills: [
+      ["别担心，谁都有____解决这个问题。","Bié dānxīn, shéi dōu yǒu ____ jiějué zhège wèntí.","办法",["办法","邻居","爱好","水平"]],
+      ["我们班____有十八个学生。","Wǒmen bān ____ yǒu shíbā ge xuéshēng.","一共",["一共","后来","刚才","突然"]]
+    ],
+    scrambles: [
+      [["谁","都","有","办法","看好","你的","病","。"],["Shéi","dōu","yǒu","bànfǎ","kànhǎo","nǐ de","bìng",""]],
+      [["我的","新邻居","和","我","有","同样的","爱好","。"],["Wǒ de","xīn línjū","hé","wǒ","yǒu","tóngyàng de","àihào",""]]
+    ],
+    reading: [
+      "老王每天下班以后总觉得累，什么都不想做，他以为自己生病了。后来，热心的邻居告诉他：“你不是生病，只是缺少运动和爱好。每天散步半小时，谁都有办法看好你的‘病’。”",
+      "Lǎo Wáng měitiān xiàbān yǐhòu zǒng juéde lèi, shénme dōu bù xiǎng zuò, tā yǐwéi zìjǐ shēngbìng le. Hòulái, rèxīn de línjū gàosu tā: \"Nǐ búshì shēngbìng, zhǐshì quēshǎo yùndòng hé àihào. Měitiān sànbù bàn xiǎoshí, shéi dōu yǒu bànfǎ kànhǎo nǐ de 'bìng'.\"",
+      [
+        ["老王为什么以为自己生病了？","Lǎo Wáng wèishénme yǐwéi zìjǐ shēngbìng le?","下班后总觉得累，什么都不想做",["下班后总觉得累，什么都不想做","发烧感冒了","腿和脚很疼","一直头疼"]],
+        ["邻居给老王什么建议？","Línjū gěi Lǎo Wáng shénme jiànyì?","每天散步并培养爱好",["每天散步并培养爱好","去医院请假休息","多吃水果和饮料","换一家新公司"]]
+      ]
+    ]
+  },
+  {
+    id: 18, title: "我相信他们会同意的",
+    words: [
+      ["向","xiàng","towards; from","往前走，然后向左拐。","Wǎng qián zǒu, ránhòu xiàng zuǒ guǎi.","Walk forward, then turn left."],
+      ["万","wàn","ten thousand","这座城市有一百多万人。","Zhè zuò chéngshì yǒu yìbǎi duō wàn rén.","This city has over one million people."],
+      ["只","zhī","measure word for animals","我家养了一只可爱的小猫。","Wǒ jiā yǎng le yì zhī kě'ài de xiǎomāo.","My family keeps a cute kitten."],
+      ["嘴","zuǐ","mouth","这只小鸟的嘴又尖又长。","Zhè zhī xiǎoniǎo de zuǐ yòu jiān yòu cháng.","This little bird's beak is sharp and long."],
+      ["动物","dòngwù","animal","孩子都很喜欢去动物园看动物。","Háizi dōu hěn xǐhuan qù dòngwùyuán kàn dòngwù.","Children all love going to the zoo to see animals."],
+      ["段","duàn","section; period of time","这段时间我一直在准备考试。","Zhè duàn shíjiān wǒ yìzhí zài zhǔnbèi kǎoshì.","During this period I have been preparing for exams."]
+    ],
+    dialogues: [
+      ["你觉得爸妈会同意我们养一只小狗吗？","Nǐ juéde bàmā huì tóngyì wǒmen yǎng yì zhī xiǎogǒu ma?","我相信他们会同意的，因为他们也很喜欢动物。","Wǒ xiāngxìn tāmen huì tóngyì de, yīnwèi tāmen yě hěn xǐhuan dòngwù."],
+      ["请问银行怎么走？","Qǐngwèn yínháng zěnme zǒu?","一直往前走，到路口向右拐就到了。","Yìzhí wǎng qián zǒu, dào lùkǒu xiàng yòu guǎi jiù dào le."]
+    ],
+    fills: [
+      ["公园里有两____白色的小狗。","Gōngyuán lǐ yǒu liǎng ____ báisè de xiǎogǒu.","只",["只","条","层","位"]],
+      ["到前面的红绿灯____左拐。","Dào qiánmiàn de hónglǜdēng ____ zuǒ guǎi.","向",["向","把","被","比"]]
+    ],
+    scrambles: [
+      [["我","相信","他们","一定","会","同意","的","。"],["Wǒ","xiāngxìn","tāmen","yídìng","huì","tóngyì","de",""]],
+      [["这","段","时间","我","很","忙","。"],["Zhè","duàn","shíjiān","wǒ","hěn","máng",""]]
+    ],
+    reading: [
+      "妹妹非常喜欢小动物，这段时间她一直想养一只小猫。她有点儿担心爸爸妈妈不同意，哥哥安慰她说：“你每天好好照顾它，又不影响学习，我相信他们会同意的。”",
+      "Mèimei fēicháng xǐhuan xiǎo dòngwù, zhè duàn shíjiān tā yìzhí xiǎng yǎng yì zhī xiǎomāo. Tā yǒudiǎnr dānxīn bàba māma bù tóngyì, gēge ānwèi tā shuō: \"Nǐ měitiān hǎohāo zhàogù tā, yòu bù yǐngxiǎng xuéxí, wǒ xiāngxìn tāmen huì tóngyì de.\"",
+      [
+        ["妹妹最近想做什么？","Mèimei zuìjìn xiǎng zuò shénme?","养一只小猫",["养一只小猫","去动物园看熊猫","买一辆自行车","去国外留学"]],
+        ["妹妹在担心什么？","Mèimei zài dānxīn shénme?","爸爸妈妈不同意",["爸爸妈妈不同意","小猫生病了","没有钱买猫粮","哥哥不喜欢猫"]]
+      ]
+    ]
+  },
+  {
+    id: 19, title: "你没看出来吗",
+    words: [
+      ["耳朵","ěrduo","ear","兔子的耳朵长长的，很可爱。","Tùzi de ěrduo chángcháng de, hěn kě'ài.","The rabbit's ears are long and cute."],
+      ["脸","liǎn","face","她高兴得脸上露出了笑容。","Tā gāoxìng de liǎn shàng lùchū le xiàoróng.","She was so happy that a smile appeared on her face."],
+      ["短","duǎn","short (length/time)","这条裙子对我来说有点儿短。","Zhè tiáo qúnzi duì wǒ lái shuō yǒudiǎnr duǎn.","This skirt is a bit short for me."],
+      ["马","mǎ","horse","草原上有很多马在奔跑。","Cǎoyuán shàng yǒu hěn duō mǎ zài bēnpǎo.","Many horses are running on the grassland."],
+      ["张","zhāng","measure word for paper/photos","我买了两张电影票。","Wǒ mǎi le liǎng zhāng diànyǐngpiào.","I bought two movie tickets."],
+      ["位","wèi","polite measure word for people","这位是我们的汉语老师。","Zhè wèi shì wǒmen de Hànyǔ lǎoshī.","This is our Chinese teacher."]
+    ],
+    dialogues: [
+      ["这幅画里画的是一匹马，你没看出来吗？","Zhè fú huà lǐ huà de shì yì pǐ mǎ, nǐ méi kàn chūlái ma?","哈哈，不好意思，我刚才真没看出来！","Hāhā, bùhǎoyìsi, wǒ gāngcái zhēn méi kàn chūlái!"],
+      ["那位短头发的女士是谁？","Nà wèi duǎn tóufa de nǚshì shì shéi?","她是我表姐，以前留的是长头发。","Tā shì wǒ biǎojiě, yǐqián liú de shì cháng tóufa."]
+    ],
+    fills: [
+      ["他换了新发型，我差点没认____。","Tā huàn le xīn fàxíng, wǒ chàdiǎn méi rèn ____.","出来",["出来","下去","过来","进去"]],
+      ["请给这____客人倒一杯热茶。","Qǐng gěi zhè ____ kèrén dào yì bēi rèchá.","位",["位","张","条","只"]]
+    ],
+    scrambles: [
+      [["她","剪了","短头发","，","你","没","看出来","吗","？"],["Tā","jiǎn le","duǎn tóufa","","nǐ","méi","kàn chūlái","ma",""]],
+      [["这","张","照片","里的","人","我","认不出来","。"],["Zhè","zhāng","zhàopiàn","lǐ de","rén","wǒ","rèn bu chūlái",""]]
+    ],
+    reading: [
+      "昨天姐姐把长头发剪成了短头发。今天早上见到弟弟时，弟弟看了半天也没看出来有什么变化。姐姐笑着指了指自己的耳朵和脸说：“我的头发变短了，你没看出来吗？”",
+      "Zuótiān jiějie bǎ cháng tóufa jiǎn chéng le duǎn tóufa. Jīntiān zǎ
