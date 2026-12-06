@@ -122,11 +122,11 @@
         <!-- Brand Logo & Back to Home Button -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <button type="button" onclick="handleBackHome()" title="回首页 / Back to Home" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-semibold transition flex items-center gap-1 shrink-0 cursor-pointer">
+            <a id="back-home-link" href="https://teachingtools-6lb5.netlify.app/" onclick="handleBackHome(event)" title="回首页 / Back to Home" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-semibold transition flex items-center gap-1 shrink-0 cursor-pointer">
               <span>←</span>
               <span>回首页</span>
               <span class="hidden sm:inline">/ Home</span>
-            </button>
+            </a>
             <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('quiz-hub')">
               <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shadow-xs">
                 2
@@ -2960,68 +2960,21 @@
     // =========================================================================
     // 9. BACK TO HOME HANDLER (COMPATIBLE WITH GITHUB & NETLIFY)
     // =========================================================================
-    // 可选：如需固定跳转到指定的外部首页网址（如 'https://你的网站.netlify.app/'），填在引号中即可；留空则自动识别
-    const HOME_PAGE_URL = '';
+    // 固定跳转到主站首页（已去除 Netlify 后台临时的 _nf_embed 预览参数）
+    const HOME_PAGE_URL = 'https://teachingtools-6lb5.netlify.app/';
 
-    async function handleBackHome() {
-      // 1. 优先支持 URL 参数 ?home=... 或上方手动配置的 HOME_PAGE_URL
+    function handleBackHome(event) {
+      stopQuizTimer();
       try {
         const params = new URLSearchParams(window.location.search);
         const paramHome = (params.get('home') || '').trim();
-        const customHome = paramHome || HOME_PAGE_URL.trim();
-        if (customHome) {
-          stopQuizTimer();
-          window.location.href = customHome;
-          return;
+        if (paramHome) {
+          if (event) event.preventDefault();
+          window.location.href = paramHome;
         }
       } catch (e) {
         console.warn('Home URL check skipped:', e);
       }
-
-      // 2. 如果当前正在答题、结果页或语音闪卡页，立刻停止计时并返回本页首页（词库与测试）
-      if (state.activeTab !== 'quiz-hub') {
-        stopQuizTimer();
-        state.quiz = null;
-        switchTab('quiz-hub');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast('已返回首页 / Returned to Home', 'info');
-        return;
-      }
-
-      // 3. 如果已在词库首页，自动检测 GitHub / Netlify 上是否存在独立的主站 index.html（避免跳转到 404 或刷新自身）
-      try {
-        const protocol = window.location.protocol;
-        const lowerPath = (window.location.pathname || '').toLowerCase();
-
-        if (protocol === 'http:' || protocol === 'https:') {
-          let candidate = null;
-          if (/\/hsk2\/(index\.html)?$/i.test(lowerPath)) {
-            candidate = '../index.html';
-          } else if (!lowerPath.endsWith('/') && !lowerPath.endsWith('/index.html')) {
-            candidate = './index.html';
-          }
-
-          if (candidate) {
-            const targetUrl = new URL(candidate, window.location.href).href;
-            if (targetUrl !== window.location.href) {
-              const res = await fetch(targetUrl, { method: 'GET', cache: 'no-cache' });
-              if (res.ok) {
-                const html = await res.text();
-                if (!html.includes('<title>HSK 2 复习助手')) {
-                  window.location.href = targetUrl;
-                  return;
-                }
-              }
-            }
-          }
-        }
-      } catch (e) {
-        console.warn('Portal index detection skipped:', e);
-      }
-
-      // 4. 当前页面本身就是站点首页时，平滑回到顶部并给出清晰提示
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('当前已在首页 / Already on Home Page', 'info');
     }
 
     // =========================================================================
