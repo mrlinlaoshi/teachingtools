@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>林老师中文教学工坊 · 手账风教学工具箱</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lightweight QRCode generator for classroom screen sharing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- Hand-lettered & warm editorial Chinese typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=LXGW+WenKai:wght@400;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"LXGW WenKai"', '"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
+            brush: ['"Ma Shan Zheng"', '"LXGW WenKai"', 'cursive'],
+            hand: ['"Caveat"', '"LXGW WenKai"', 'cursive'],
+            clean: ['"Noto Sans SC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ink: {
+              900: '#38302a',
+              700: '#5a4f46',
+              500: '#82766b',
+              400: '#a59a8f',
+            },
+            roseink: {
+              50: '#fdf3f2',
+              100: '#fae4e2',
+              500: '#c87272',
+              600: '#b55e5e',
+            },
+            sageink: {
+              50: '#f1f6f1',
+              100: '#dfece0',
+              600: '#5c7f64',
+              700: '#496850',
+            },
+            ochre: {
+              50: '#fcf6e8',
+              400: '#e2a944',
+              600: '#bd8325',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Warm watercolor paper canvas with subtle organic washes and fine grain */
+    body.scrapbook-canvas {
+      background-color: #f8f5ef;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(242, 214, 210, 0.38) 0%, transparent 40%),
+        radial-gradient(circle at 88% 14%, rgba(216, 224, 240, 0.36) 0%, transparent 42%),
+        radial-gradient(circle at 78% 82%, rgba(246, 229, 198, 0.38) 0%, transparent 45%),
+        radial-gradient(circle at 18% 84%, rgba(215, 232, 219, 0.34) 0%, transparent 42%),
+        repeating-radial-gradient(circle at 0 0, rgba(90, 79, 70, 0.018) 0, rgba(90, 79, 70, 0.018) 1px, transparent 1px, transparent 5px);
+      background-attachment: fixed;
+      color: #38302a;
+      overflow-x: hidden;
+    }
+
+    /* Subtle open-notebook center spine crease on desktop */
+    @media (min-width: 1024px) {
+      .notebook-spine {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 48px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(130, 118, 107, 0.03) 38%,
+          rgba(110, 96, 84, 0.075) 50%,
+          rgba(255, 255, 255, 0.25) 53%,
+          transparent 100%
+        );
+      }
+    }
+
+    /* Polaroid / instant photo card look */
+    .polaroid-card {
+      background: #ffffff;
+      border: 1px solid rgba(130, 118, 107, 0.16);
+      box-shadow:
+        0 10px 26px -10px rgba(72, 58, 46, 0.15),
+        0 3px 8px -2px rgba(72, 58, 46, 0.08);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+    }
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-5px) !important;
+      box-shadow:
+        0 20px 36px -12px rgba(72, 58, 46, 0.2),
+        0 6px 14px -3px rgba(72, 58, 46, 0.1);
+    }
+
+    /* Translucent washi tape strips */
+    .washi-tape {
+      position: absolute;
+      height: 24px;
+      width: 92px;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      backdrop-filter: blur(1px);
+      box-shadow: 0 1px 3px rgba(72, 58, 46, 0.08);
+      pointer-events: none;
+      clip-path: polygon(
+        2% 0%, 98% 2%, 100% 25%, 97% 50%, 100% 78%, 97% 100%,
+        3% 98%, 0% 75%, 3% 48%, 0% 22%
+      );
+    }
+    .tape-beige {
+      background: rgba(232, 217, 190, 0.72);
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.28) 0px,
+        rgba(255, 255, 255, 0.28) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+    .tape-rose {
+      background: rgba(235, 194, 190, 0.72);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.5) 1.2px, transparent 1.2px);
+      background-size: 9px 9px;
+    }
+    .tape-sage {
+      background: rgba(194, 217, 198, 0.72);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.3) 0px,
+        rgba(255, 255, 255, 0.3) 5px,
+        transparent 5px,
+        transparent 10px
+      );
+    }
+    .tape-sky {
+      background: rgba(196, 214, 232, 0.72);
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.28) 0px,
+        rgba(255, 255, 255, 0.28) 4px,
+        transparent 4px,
+        transparent 9px
+      );
+    }
+
+    /* Die-cut white sticker effect (like the bottom-right cutout in reference image) */
+    .sticker-badge {
+      filter: drop-shadow(0 3px 5px rgba(72, 58, 46, 0.14));
+      border: 3px solid #ffffff;
+    }
+
+    /* Torn memo paper edge */
+    .torn-note {
+      background: #fdfbf6;
+      box-shadow: 0 8px 20px -8px rgba(72, 58, 46, 0.14);
+      clip-path: polygon(
+        0% 2%, 4% 0%, 10% 2%, 17% 0%, 24% 2%, 32% 0%, 40% 2%, 48% 0%, 56% 2%, 64% 0%, 72% 2%, 80% 0%, 88% 2%, 95% 0%, 100% 2%,
+        100% 98%, 94% 100%, 86% 98%, 78% 100%, 70% 98%, 61% 100%, 53% 98%, 45% 100%, 36% 98%, 28% 100%, 19% 98%, 11% 100%, 4% 98%, 0% 100%
+      );
+    }
+
+    /* Gentle floating & entrance animations */
+    @keyframes fadeFloat {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-float {
+      animation: fadeFloat 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* QR Code container centering */
+    #qr-container img,
+    #qr-container canvas {
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="scrapbook-canvas min-h-screen flex flex-col antialiased selection:bg-roseink-100 selection:text-ink-900">
+  <!-- Subtle Open-Album Center Fold on Large Screens -->
+  <div class="notebook-spine" aria-hidden="true"></div>
+
+  <!-- ==================== TOP SCRAPBOOK HEADER ==================== -->
+  <header class="sticky top-0 z-30 border-b border-stone-300/45 bg-[#faf7f1]/85 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <!-- Handwritten Brand Identity -->
+      <a href="./" class="group flex items-center gap-3 focus:outline-none">
+        <div class="sticker-badge flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e7b9a8] to-[#c87272] text-white transition group-hover:-rotate-6">
+          <!-- Cute Hand-drawn Book Doodle -->
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            <path d="M9 7h6M9 11h4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="nav-brand-title" class="font-brush text-2xl sm:text-[26px] tracking-wide text-ink-900 leading-none">林老师中文教学工坊</span>
+          </div>
+          <p id="nav-brand-sub" class="hidden sm:block font-hand text-sm text-ink-500 -mt-0.5 tracking-wide">Mr. Lin's Chinese Scrapbook Studio</p>
+        </div>
+      </a>
+
+      <!-- Right Action: Classroom Share Sticker Button -->
+      <div class="flex items-center gap-2.5">
+        <button
+          id="open-share-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-full border border-stone-300/80 bg-white/95 px-4 py-2 text-xs font-medium text-ink-700 shadow-xs hover:border-roseink-500/60 hover:text-roseink-600 hover:-translate-y-0.5 transition"
+        >
+          <svg class="h-4 w-4 text-roseink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3" />
+          </svg>
+          <span>课堂扫码分享</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SCRAPBOOK SPREAD ==================== -->
+  <main class="relative z-10 flex-1 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+
+    <!-- HERO SPREAD: Left Polaroid Memory Frame + Center Journal Editorial + Right Handwritten Notes -->
+    <section class="animate-fade-float relative mb-12 sm:mb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+
+        <!-- Left Column: Taped Polaroid Illustration Card with Doodles & Pressed Flower (Inspired by Reference Left) -->
+        <div class="lg:col-span-4 flex justify-center lg:justify-start">
+          <div class="relative w-full max-w-[300px]">
+            <!-- Corner diagonal translucent beige masking tape -->
+            <div class="pointer-events-none absolute -top-3 -left-5 z-20 h-7 w-24 -rotate-35 tape-beige opacity-90 shadow-xs" style="transform: rotate(-32deg);"></div>
+
+            <!-- Polaroid Frame -->
+            <div class="polaroid-card relative rounded-sm p-3.5 pb-6 -rotate-2">
+              <!-- Hand-drawn Crown & Sparkle Halo Doodles floating on top -->
+              <svg class="pointer-events-none absolute -top-5 right-6 z-20 h-10 w-12 text-ochre-400 drop-shadow-xs" viewBox="0 0 60 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 34L15 14L27 25L35 10L44 25L52 15L49 34Z" />
+                <path d="M12 39H48" stroke-dasharray="3 4" />
+              </svg>
+
+              <!-- Warm Watercolor Classroom Desk Illustration (Inline SVG) -->
+              <div class="relative overflow-hidden rounded-[2px] bg-gradient-to-b from-[#f4ede2] via-[#f9f4eb] to-[#e9efe8] aspect-[4/3.6] flex flex-col items-center justify-center p-4">
+                <!-- Soft sunbeams / foliage watercolor blobs -->
+                <div class="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[#e6edd9]/80 blur-md"></div>
+                <div class="absolute -bottom-6 -left-6 h-24 w-24 rounded-full bg-[#f5ddd7]/75 blur-md"></div>
+
+                <!-- Minimalist hand-drawn desk & Chinese calligraphy book scene -->
+                <svg class="relative z-10 h-40 w-48" viewBox="0 0 220 180" fill="none">
+                  <!-- Soft warm sun halo -->
+                  <circle cx="164" cy="42" r="22" fill="#f7e3b5" opacity="0.7" />
+                  <!-- Open Chinese Notebook -->
+                  <path d="M36 122 Q74 112 110 124 Q146 112 184 122 L176 58 Q142 50 110 62 Q78 50 44 58 Z" fill="#fffdf9" stroke="#6c5f54" stroke-width="2.2" stroke-linejoin="round" />
+                  <path d="M110 62 V124" stroke="#b5a79a" stroke-width="1.6" stroke-dasharray="3 3" />
+                  <!-- Left page subtle hanzi strokes -->
+                  <path d="M58 76 H88 M64 89 H92 M60 102 H84" stroke="#c87272" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+                  <!-- Right page cute doodle stars & grid -->
+                  <rect x="128" y="72" width="32" height="32" rx="3" stroke="#7d9a84" stroke-width="1.8" stroke-dasharray="3 2" />
+                  <path d="M144 72 V104 M128 88 H160" stroke="#7d9a84" stroke-width="1.1" opacity="0.55" />
+                  <!-- Brush pen resting diagonally -->
+                  <path d="M138 134 L188 90" stroke="#7c5c46" stroke-width="5.5" stroke-linecap="round" />
+                  <path d="M132 139 L140 132" stroke="#38302a" stroke-width="4" stroke-linecap="round" />
+                  <!-- Cute tiny teacup -->
+                  <path d="M44 134 H72 V146 C72 152 65 156 58 156 C51 156 44 152 44 146 Z" fill="#dfece0" stroke="#5c7f64" stroke-width="2" />
+                  <path d="M72 138 C78 138 78 147 72 147" stroke="#5c7f64" stroke-width="2" stroke-linecap="round" />
+                  <!-- Steam curls -->
+                  <path d="M53 128 Q50 122 54 117 M62 127 Q59 121 63 116" stroke="#a59a8f" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <!-- Daily Chinese quote that updates automatically by date -->
+                <span id="daily-note-zh" class="relative z-10 mt-1 font-brush text-xl text-ink-900 tracking-widest text-center">学而时习之</span>
+                <span id="daily-note-py" class="relative z-10 mt-0.5 text-[11px] text-ink-500 tracking-wide text-center">xué ér shí xí zhī</span>
+              </div>
+
+              <!-- Polaroid Bottom Handwritten Caption -->
+              <div class="mt-3.5 flex items-center justify-between px-1">
+                <span class="font-hand text-lg text-ink-700">Daily Chinese Notes</span>
+                <span id="daily-note-date" class="text-[11px] font-medium text-roseink-500 tracking-wider">♥ 每日一句</span>
+              </div>
+            </div>
+
+            <!-- Pressed Dried Lavender / Forget-me-not Sprig Resting at Bottom-Right Corner (Inspired by Reference Flower) -->
+            <svg class="pointer-events-none absolute -bottom-7 -right-7 z-20 h-28 w-28 drop-shadow-md" viewBox="0 0 120 120" fill="none">
+              <!-- Dried stems -->
+              <path d="M22 108 Q52 72 86 24" stroke="#7a6855" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M36 96 Q62 76 96 48" stroke="#8b7762" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M44 84 Q56 56 68 24" stroke="#8b7762" stroke-width="1.6" stroke-linecap="round" />
+              <!-- Tiny pressed indigo-lavender blossoms -->
+              <g fill="#7371a8">
+                <circle cx="86" cy="24" r="5" />
+                <circle cx="79" cy="31" r="4.5" />
+                <circle cx="92" cy="31" r="4.2" />
+                <circle cx="74" cy="40" r="4" />
+                <circle cx="84" cy="40" r="4.4" />
+                <circle cx="96" cy="48" r="4.5" />
+                <circle cx="88" cy="54" r="4" />
+                <circle cx="68" cy="24" r="4.3" />
+                <circle cx="63" cy="33" r="4" />
+                <circle cx="72" cy="32" r="3.8" />
+                <circle cx="66" cy="44" r="3.6" />
+              </g>
+              <!-- Warm yellow flower centers -->
+              <g fill="#ebd38c">
+                <circle cx="86" cy="24" r="1.4" />
+                <circle cx="79" cy="31" r="1.3" />
+                <circle cx="96" cy="48" r="1.3" />
+                <circle cx="68" cy="24" r="1.3" />
+                <circle cx="84" cy="40" r="1.2" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Center Column: Editorial Credit-Style Header + Search Bar -->
+        <div class="lg:col-span-5 text-center space-y-4 px-1">
+          <!-- Dusty Rose Credit-style Kicker -->
+          <div class="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-roseink-500">
+            <span class="h-px w-6 bg-roseink-500/40"></span>
+            <span>中文课堂 · 数字手账工具箱</span>
+            <span class="h-px w-6 bg-roseink-500/40"></span>
+          </div>
+
+          <h1 id="hero-title" class="font-brush text-4xl sm:text-5xl text-ink-900 leading-snug tracking-wide">
+            把每一节中文课，<br />
+            写成温暖的<span class="relative inline-block text-roseink-600 px-1">记忆
+              <!-- Hand-drawn wavy underline -->
+              <svg class="absolute -bottom-1 left-0 w-full h-3 text-ochre-400/80" viewBox="0 0 100 14" fill="none" preserveAspectRatio="none">
+                <path d="M2 9 Q 18 2, 34 9 T 66 9 T 98 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              </svg>
+            </span>
+          </h1>
+
+          <p id="hero-desc" class="text-sm sm:text-[15px] text-ink-500 leading-relaxed max-w-md mx-auto">
+            收录 HSK 阶段练习卷排版、HSK 线上复习与线上阅读。打开网页即用，手机与电脑都像翻开一本随身教学手账。
+          </p>
+        </div>
+
+        <!-- Right Column: Brush Calligraphic Keywords & Cute Minimal Bear Doodle -->
+        <div class="lg:col-span-3 flex flex-col items-center lg:items-end gap-4">
+          <!-- Scattered Brush Signature Words -->
+          <div class="relative w-full max-w-[230px] py-2 select-none">
+            <div class="flex justify-between items-baseline px-1">
+              <span class="font-brush text-2xl text-ink-900/85 -rotate-6">听 · 说</span>
+              <span class="font-brush text-2xl text-ink-900/75 rotate-6">读 · 写</span>
+            </div>
+            <div class="mt-3 text-center">
+              <span class="font-brush text-3xl text-ink-900/90 inline-block -rotate-3 tracking-widest">林老师课堂</span>
+            </div>
+            <!-- Minimal Hand-drawn Bear Doodle Accent -->
+            <div class="mt-3 flex justify-end pr-3 opacity-80">
+              <svg class="h-11 w-11 text-[#7a4b3a] rotate-6" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13" cy="14" r="5" fill="#fdfbf6" />
+                <circle cx="35" cy="14" r="5" fill="#fdfbf6" />
+                <ellipse cx="24" cy="26" rx="15" ry="13" fill="#fdfbf6" />
+                <circle cx="19" cy="24" r="1.4" fill="currentColor" />
+                <circle cx="29" cy="24" r="1.4" fill="currentColor" />
+                <ellipse cx="24" cy="28.5" rx="3.2" ry="2.2" fill="#e8b4a6" stroke="none" />
+                <path d="M21 31.5 Q24 34 27 31.5" stroke-width="1.8" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== SCRAPBOOK POLAROID TOOLS GRID ==================== -->
+    <section class="border-t border-dashed border-stone-300/80 pt-10">
+      <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="relative z-10 mt-10 border-t border-dashed border-stone-300/75 bg-[#faf7f1]/70">
+    <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-2 px-4 py-6 sm:px-6 text-xs text-ink-500">
+      <p>© <span id="footer-year"></span> <span id="footer-brand" class="font-medium text-ink-700">林老师中文教学工坊</span> · 教学手账持续更新中</p>
+      <p class="font-hand text-base text-ink-400">Made with warmth for Chinese learners</p>
+    </div>
+  </footer>
+
+  <!-- ==================== CLASSROOM SHARE POLAROID MODAL ==================== -->
+  <div id="share-modal-backdrop" class="fixed inset-0 z-40 hidden bg-[#2c251f]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div
+      id="share-modal-card"
+      class="polaroid-card animate-fade-float relative w-full max-w-sm rounded-sm p-6 pt-7 space-y-5"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="share-modal-title"
+    >
+      <!-- Top washi tape on modal -->
+      <div class="washi-tape tape-rose"></div>
+
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="share-modal-title" class="font-brush text-2xl text-ink-900">分享给同学们</h2>
+          <p class="text-xs text-ink-500 mt-0.5">课堂投屏扫码进入，或复制链接发到班级群</p>
+        </div>
+        <button
+          id="close-share-btn"
+          type="button"
+          class="rounded-full p-1.5 text-ink-400 hover:bg-stone-100 hover:text-ink-900 transition"
+          aria-label="关闭"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- QR Code Display Box -->
+      <div class="rounded-xl border border-dashed border-stone-300 bg-[#fbf8f2] p-5 text-center space-y-2.5">
+        <div id="qr-container" class="flex min-h-[180px] items-center justify-center">
+          <!-- QR Code rendered here -->
+        </div>
+        <p class="text-[11px] font-medium text-ink-500">使用手机相机或微信扫一扫即可打开</p>
+      </div>
+
+      <!-- Copyable URL Row -->
+      <div class="flex items-center gap-2 rounded-full border border-stone-300/80 bg-[#faf7f1] p-1.5 pl-4">
+        <input
+          id="share-url-input"
+          type="text"
+          readonly
+          class="w-full min-w-0 bg-transparent font-clean text-xs text-ink-700 focus:outline-none"
+        />
+        <button
+          id="copy-url-btn"
+          type="button"
+          class="shrink-0 rounded-full bg-roseink-500 px-4 py-2 text-xs font-semibold text-white hover:bg-roseink-600 active:scale-95 transition"
+        >
+          复制链接
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Toast Feedback -->
+  <div
+    id="toast-pill"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-2 rounded-full bg-ink-900/95 px-5 py-2.5 text-xs font-medium text-[#faf7f1] shadow-lg opacity-0 transition-all duration-200"
+  >
+    提示消息
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 网站与工具清单配置区（以后新增工具，只需在下面 TOOLS 数组里复制一段粘贴即可！）
+     * =========================================================================
+     */
+    const SITE_CONFIG = {
+      brandTitle: '林老师中文教学工坊',
+      brandSubtitle: "Mr. Lin's Chinese Scrapbook Studio",
+    };
+
+    /**
+     * 每日一句库（按当天日期自动轮换更新，无需后台服务器）
+     */
+    const DAILY_NOTES = [
+      { zh: '学而时习之', py: 'xué ér shí xí zhī' },
+      { zh: '温故而知新', py: 'wēn gù ér zhī xīn' },
+      { zh: '千里之行，始于足下', py: 'qiān lǐ zhī xíng, shǐ yú zú xià' },
+      { zh: '读书百遍，其义自见', py: 'dú shū bǎi biàn, qí yì zì xiàn' },
+      { zh: '日积月累', py: 'rì jī yuè lěi' },
+      { zh: '滴水穿石', py: 'dī shuǐ chuān shí' },
+      { zh: '循序渐进', py: 'xún xù jiàn jìn' },
+      { zh: '敏而好学', py: 'mǐn ér hào xué' },
+      { zh: '学无止境', py: 'xué wú zhǐ jìng' },
+      { zh: '知行合一', py: 'zhī xíng hé yī' },
+      { zh: '海纳百川', py: 'hǎi nà bǎi chuān' },
+      { zh: '厚积薄发', py: 'hòu jī bó fā' },
+      { zh: '开卷有益', py: 'kāi juàn yǒu yì' },
+      { zh: '三人行，必有我师', py: 'sān rén xíng, bì yǒu wǒ shī' },
+      { zh: '勤能补拙', py: 'qín néng bǔ zhuō' },
+      { zh: '举一反三', py: 'jǔ yī fǎn sān' },
+      { zh: '春华秋实', py: 'chūn huá qiū shí' },
+      { zh: '持之以恒', py: 'chí zhī yǐ héng' },
+      { zh: '融会贯通', py: 'róng huì guàn tōng' },
+      { zh: '不耻下问', py: 'bù chǐ xià wèn' },
+      { zh: '字斟句酌', py: 'zì zhēn jù zhuó' },
+      { zh: '熟能生巧', py: 'shú néng shēng qiǎo' },
+      { zh: '步步高升', py: 'bù bù gāo shēng' },
+      { zh: '妙笔生花', py: 'miào bǐ shēng huā' },
+      { zh: '精益求精', py: 'jīng yì qiú jīng' },
+      { zh: '集思广益', py: 'jí sī guǎng yì' },
+      { zh: '博采众长', py: 'bó cǎi zhòng cháng' },
+      { zh: '行万里路', py: 'xíng wàn lǐ lù' },
+      { zh: '水到渠成', py: 'shuǐ dào qú chéng' },
+      { zh: '笃学不倦', py: 'dǔ xué bù juàn' },
+      { zh: '更上一层楼', py: 'gèng shàng yī céng lóu' },
+    ];
+
+    /**
+     * 工具卡片配置：
+     * - tape: 顶部和纸胶带花色（'tape-beige' | 'tape-rose' | 'tape-sage' | 'tape-sky'）
+     * - tilt: 轻微拍立得倾角（例如 '-1.3deg' | '1.2deg' | '-0.8deg'）
+     * - doodle: 卡片右上角手绘小涂鸦（'crown' | 'halo' | 'ears' | 'sparkle'）
+     * - status: 'active'（已上线可进入） 或 'soon'（敬请期待）
+     */
+    const TOOLS = [
+      {
+        id: 'hsk-exam',
+        title: 'HSK 试卷工坊',
+        subtitle: 'HSK Practice Exam Studio',
+        description: '按 HSK 1–6 级别与课次快速生成八大题型双语排版练习卷，支持自动注音、标楷体 14pt 及一键导出 PDF / Word。',
+        url: './hsk-exam/',
+        status: 'active',
+        tape: 'tape-rose',
+        tilt: '-1.2deg',
+        doodle: 'crown',
+        accent: 'rose',
+        icon: 'exam',
+        tags: ['HSK 1–6', '标楷体排版', 'PDF / Word'],
+      },
+      {
+        id: 'hsk-review',
+        title: 'HSK 线上复习',
+        subtitle: 'HSK Online Review',
+        description: '按级别与课次巩固 HSK 核心词汇与重点句型，支持中英对照与拼音切换，方便课后随时复习与考前自测。',
+        url: './hsk-review/',
+        status: 'soon',
+        tape: 'tape-sky',
+        tilt: '1.1deg',
+        doodle: 'ears',
+        accent: 'sky',
+        icon: 'review',
+        tags: ['核心词句', '双语对照', '随身练习'],
+      },
+      {
+        id: 'online-reading',
+        title: '线上阅读',
+        subtitle: 'Online Chinese Reading',
+        description: '精选分级中文短文与实用对话故事，支持拼音辅助与生词提示，帮助学生轻松养成每日阅读习惯。',
+        url: './online-reading/',
+        status: 'soon',
+        tape: 'tape-sage',
+        tilt: '-0.9deg',
+        doodle: 'halo',
+        accent: 'sage',
+        icon: 'reading',
+        tags: ['分级短文', '拼音辅助', '每日阅读'],
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 页面手账风渲染与交互逻辑
+     * =========================================================================
+     */
+    (function () {
+      const ACCENT_STYLES = {
+        rose: {
+          photoBg: 'from-[#f9ecea] via-[#fdf7f5] to-[#f4e5e2]',
+          stickerBg: 'bg-[#f4d7d4] text-[#a84d4d]',
+          cta: 'text-roseink-600',
+        },
+        ochre: {
+          photoBg: 'from-[#fbf3e1] via-[#fefbf2] to-[#f4ead2]',
+          stickerBg: 'bg-[#f6e3ba] text-[#9e6b1b]',
+          cta: 'text-ochre-600',
+        },
+        sky: {
+          photoBg: 'from-[#eaf1f8] via-[#f6f9fc] to-[#e2ebf4]',
+          stickerBg: 'bg-[#d5e3f2] text-[#456d96]',
+          cta: 'text-[#456d96]',
+        },
+        sage: {
+          photoBg: 'from-[#ebf3ec] via-[#f6faf6] to-[#dfece0]',
+          stickerBg: 'bg-[#d6e7d8] text-[#476b4f]',
+          cta: 'text-sageink-700',
+        },
+      };
+
+      const ICON_SVG = {
+        exam: `<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+        review: `<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v10"/></svg>`,
+        reading: `<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+      };
+
+      // Cute hand-drawn doodle marks inspired by the reference photo's crown, halo, and ears
+      const DOODLE_SVG = {
+        crown: `<svg class="h-7 w-9 text-ochre-400" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 25L10 10L19 18L24 7L30 18L37 11L35 25Z"/></svg>`,
+        halo: `<svg class="h-7 w-10 text-ochre-400" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="24" cy="18" rx="14" ry="5"/><path d="M24 4V8M12 7L15 10M36 7L33 10"/></svg>`,
+        ears: `<svg class="h-7 w-9 text-[#5b8db8]" viewBox="0 0 44 30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24L13 8L20 20"/><path d="M25 20L32 8L37 24"/></svg>`,
+        sparkle: `<svg class="h-7 w-9 text-roseink-500" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5L24.5 13.5L33 16L24.5 18.5L22 27L19.5 18.5L11 16L19.5 13.5Z"/><circle cx="35" cy="8" r="1.5" fill="currentColor"/></svg>`,
+      };
+
+      // DOM elements
+      const navBrandTitle = document.getElementById('nav-brand-title');
+      const navBrandSub = document.getElementById('nav-brand-sub');
+      const footerBrand = document.getElementById('footer-brand');
+      const footerYear = document.getElementById('footer-year');
+      const dailyNoteZh = document.getElementById('daily-note-zh');
+      const dailyNotePy = document.getElementById('daily-note-py');
+      const dailyNoteDate = document.getElementById('daily-note-date');
+      const toolsGrid = document.getElementById('tools-grid');
+
+      // Share modal elements
+      const openShareBtn = document.getElementById('open-share-btn');
+      const closeShareBtn = document.getElementById('close-share-btn');
+      const shareModalBackdrop = document.getElementById('share-modal-backdrop');
+      const shareUrlInput = document.getElementById('share-url-input');
+      const copyUrlBtn = document.getElementById('copy-url-btn');
+      const qrContainer = document.getElementById('qr-container');
+      const toastPill = document.getElementById('toast-pill');
+
+      // State
+      let toastTimer = null;
+
+      function showToast(msg) {
+        clearTimeout(toastTimer);
+        toastPill.textContent = msg;
+        toastPill.classList.remove('opacity-0', 'translate-y-2');
+        toastPill.classList.add('opacity-100', 'translate-y-0');
+        toastTimer = setTimeout(() => {
+          toastPill.classList.remove('opacity-100', 'translate-y-0');
+          toastPill.classList.add('opacity-0', 'translate-y-2');
+        }, 2300);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyTextSafe(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          console.warn('Copy failed:', err);
+        }
+        document.body.removeChild(ta);
+        showToast(ok ? '已复制网站链接，可以直接发给学生啦' : '复制失败，请手动复制地址栏网址');
+      }
+
+      function renderDailyNote() {
+        const now = new Date();
+        const startOfYear = new Date(now.getFullYear(), 0, 0);
+        const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+        const note = DAILY_NOTES[dayOfYear % DAILY_NOTES.length];
+        if (dailyNoteZh) dailyNoteZh.textContent = note.zh;
+        if (dailyNotePy) dailyNotePy.textContent = note.py;
+        if (dailyNoteDate) {
+          dailyNoteDate.textContent = `♥ ${now.getMonth() + 1}月${now.getDate()}日`;
+        }
+      }
+
+      function renderTools() {
+        toolsGrid.innerHTML = '';
+
+        TOOLS.forEach((tool) => {
+          const isActive = tool.status === 'active';
+          const accent = ACCENT_STYLES[tool.accent] || ACCENT_STYLES.rose;
+          const iconSvg = ICON_SVG[tool.icon] || ICON_SVG.exam;
+          const doodleSvg = DOODLE_SVG[tool.doodle] || DOODLE_SVG.crown;
+
+          const card = document.createElement(isActive ? 'a' : 'button');
+          if (isActive) {
+            card.href = tool.url;
+          } else {
+            card.type = 'button';
+            card.addEventListener('click', () => {
+              showToast(`「${tool.title}」正在手账筹备中，敬请期待`);
+            });
+          }
+
+          card.style.transform = `rotate(${tool.tilt || '0deg'})`;
+          card.className = `polaroid-card group relative flex flex-col justify-between rounded-sm p-3.5 pb-5 text-left ${
+            isActive ? 'cursor-pointer' : 'opacity-90 cursor-pointer'
+          }`;
+
+          card.innerHTML = `
+            <!-- Translucent Washi Tape at Top Center -->
+            <div class="washi-tape ${escapeHtml(tool.tape || 'tape-beige')}"></div>
+
+            <div>
+              <!-- Polaroid Photo Area (Soft Watercolor Wash + Sticker Icon + Hand-drawn Doodle) -->
+              <div class="relative mb-4 rounded-[2px] bg-gradient-to-br ${accent.photoBg} p-4 pb-5 border border-stone-200/50">
+                <!-- Top Row: Status Stamp & Doodle -->
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  ${
+                    isActive
+                      ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-sageink-700 border border-sageink-100 shadow-2xs">
+                           <span class="h-1.5 w-1.5 rounded-full bg-sageink-600"></span>已上线
+                         </span>`
+                      : `<span class="inline-flex items-center rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-ink-400 border border-stone-200/80">
+                           筹备中
+                         </span>`
+                  }
+                  <div class="opacity-85 transition group-hover:scale-110 group-hover:rotate-6">
+                    ${doodleSvg}
+                  </div>
+                </div>
+
+                <!-- Center Sticker Icon & Handwritten Title -->
+                <div class="flex items-center gap-3.5">
+                  <div class="sticker-badge flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl ${accent.stickerBg} p-2.5 transition group-hover:-rotate-6">
+                    ${iconSvg}
+                  </div>
+                  <div class="min-w-0">
+                    <h2 class="font-brush text-2xl text-ink-900 leading-tight tracking-wide group-hover:text-roseink-600 transition">
+                      ${escapeHtml(tool.title)}
+                    </h2>
+                    <p class="font-hand text-[15px] text-ink-500 leading-none mt-1 truncate">
+                      ${escapeHtml(tool.subtitle)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Polaroid White Margin Description -->
+              <p class="px-1 text-[13.5px] leading-relaxed text-ink-700">
+                ${escapeHtml(tool.description)}
+              </p>
+            </div>
+
+            <!-- Bottom Tags & Action Caption -->
+            <div class="mt-5 pt-3 border-t border-dashed border-stone-200 px-1 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${(tool.tags || [])
+                  .map(
+                    (tag) =>
+                      `<span class="rounded-md bg-[#f5f1e9] px-2 py-0.5 text-[11px] text-ink-700"># ${escapeHtml(tag)}</span>`
+                  )
+                  .join('')}
+              </div>
+              ${
+                isActive
+                  ? `<span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold ${accent.cta} group-hover:translate-x-1 transition">
+                       <span>打开</span>
+                       <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                       </svg>
+                     </span>`
+                  : `<span class="shrink-0 font-hand text-sm text-ink-400">Soon...</span>`
+              }
+            </div>
+          `;
+
+          toolsGrid.appendChild(card);
+        });
+      }
+
+      function openShareModal() {
+        const currentUrl =
+          window.location.href && window.location.href.startsWith('http')
+            ? window.location.href
+            : 'https://mrlinlaoshi.netlify.app/';
+
+        shareUrlInput.value = currentUrl;
+        qrContainer.innerHTML = '';
+
+        try {
+          if (typeof window.QRCode === 'function') {
+            new window.QRCode(qrContainer, {
+              text: currentUrl,
+              width: 176,
+              height: 176,
+              colorDark: '#38302a',
+              colorLight: '#ffffff',
+              correctLevel: window.QRCode.CorrectLevel.M,
+            });
+          } else {
+            qrContainer.innerHTML =
+              '<p class="text-xs text-ink-500">二维码组件暂未加载，请直接点击下方「复制链接」分享</p>';
+          }
+        } catch (err) {
+          console.warn('QR error:', err);
+          qrContainer.innerHTML =
+            '<p class="text-xs text-ink-500">请直接复制下方链接分享给学生</p>';
+        }
+
+        shareModalBackdrop.classList.remove('hidden');
+      }
+
+      function closeShareModal() {
+        shareModalBackdrop.classList.add('hidden');
+      }
+
+      // Event Listeners
+      openShareBtn.addEventListener('click', openShareModal);
+      closeShareBtn.addEventListener('click', closeShareModal);
+      shareModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === shareModalBackdrop) closeShareModal();
+      });
+      copyUrlBtn.addEventListener('click', () => {
+        copyTextSafe(shareUrlInput.value);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeShareModal();
+      });
+
+      // Init
+      navBrandTitle.textContent = SITE_CONFIG.brandTitle;
+      navBrandSub.textContent = SITE_CONFIG.brandSubtitle;
+      footerBrand.textContent = SITE_CONFIG.brandTitle;
+      footerYear.textContent = String(new Date().getFullYear());
+
+      renderDailyNote();
+      renderTools();
+    })();
+  </script>
+</body>
+</html>
