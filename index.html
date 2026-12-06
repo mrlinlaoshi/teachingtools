@@ -451,6 +451,40 @@
     </div>
   </div>
 
+  <!-- ==================== LEVEL PICKER POLAROID MODAL (HSK 1 / 2 / 3) ==================== -->
+  <div id="sublinks-modal-backdrop" class="fixed inset-0 z-40 hidden bg-[#2c251f]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div
+      class="polaroid-card animate-fade-float relative w-full max-w-sm rounded-sm p-6 pt-7 space-y-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sublinks-modal-title"
+    >
+      <!-- Top sky washi tape -->
+      <div class="washi-tape tape-sky"></div>
+
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="sublinks-modal-title" class="font-brush text-2xl text-ink-900">选择复习级别</h2>
+          <p id="sublinks-modal-desc" class="text-xs text-ink-500 mt-0.5">点击下方对应的级别即可开始练习</p>
+        </div>
+        <button
+          id="close-sublinks-btn"
+          type="button"
+          class="rounded-full p-1.5 text-ink-400 hover:bg-stone-100 hover:text-ink-900 transition"
+          aria-label="关闭"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="sublinks-list" class="space-y-2.5 pt-1">
+        <!-- Populated dynamically with HSK 1 / 2 / 3 buttons -->
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Toast Feedback -->
   <div
     id="toast-pill"
@@ -535,13 +569,36 @@
         subtitle: 'HSK Online Review',
         description: '按级别与课次巩固 HSK 核心词汇与重点句型，支持中英对照与拼音切换，方便课后随时复习与考前自测。',
         url: './hsk-review/',
-        status: 'soon',
+        status: 'active',
         tape: 'tape-sky',
         tilt: '1.1deg',
         doodle: 'ears',
         accent: 'sky',
         icon: 'review',
-        tags: ['核心词句', '双语对照', '随身练习'],
+        tags: ['HSK 1', 'HSK 2', 'HSK 3'],
+        subLinks: [
+          {
+            badge: 'HSK 1',
+            label: 'HSK 1 线上复习',
+            desc: '进入 HSK 1 专属词汇与句型复习',
+            url: './hsk-review/hsk1/',
+            pillClass: 'bg-[#f4d7d4] text-[#a84d4d]',
+          },
+          {
+            badge: 'HSK 2',
+            label: 'HSK 2 线上复习',
+            desc: '进入 HSK 2 专属词汇与句型复习',
+            url: './hsk-review/hsk2/',
+            pillClass: 'bg-[#d5e3f2] text-[#456d96]',
+          },
+          {
+            badge: 'HSK 3',
+            label: 'HSK 3 线上复习',
+            desc: '进入 HSK 3 专属词汇与句型复习',
+            url: './hsk-review/hsk3/',
+            pillClass: 'bg-[#d6e7d8] text-[#476b4f]',
+          },
+        ],
       },
       {
         id: 'online-reading',
@@ -619,6 +676,11 @@
       const shareUrlInput = document.getElementById('share-url-input');
       const copyUrlBtn = document.getElementById('copy-url-btn');
       const qrContainer = document.getElementById('qr-container');
+      const sublinksModalBackdrop = document.getElementById('sublinks-modal-backdrop');
+      const sublinksModalTitle = document.getElementById('sublinks-modal-title');
+      const sublinksModalDesc = document.getElementById('sublinks-modal-desc');
+      const sublinksList = document.getElementById('sublinks-list');
+      const closeSublinksBtn = document.getElementById('close-sublinks-btn');
       const toastPill = document.getElementById('toast-pill');
 
       // State
@@ -680,13 +742,19 @@
 
         TOOLS.forEach((tool) => {
           const isActive = tool.status === 'active';
+          const hasSubLinks = isActive && Array.isArray(tool.subLinks) && tool.subLinks.length > 0;
           const accent = ACCENT_STYLES[tool.accent] || ACCENT_STYLES.rose;
           const iconSvg = ICON_SVG[tool.icon] || ICON_SVG.exam;
           const doodleSvg = DOODLE_SVG[tool.doodle] || DOODLE_SVG.crown;
 
-          const card = document.createElement(isActive ? 'a' : 'button');
-          if (isActive) {
+          const card = document.createElement(isActive && !hasSubLinks ? 'a' : 'button');
+          if (isActive && !hasSubLinks) {
             card.href = tool.url;
+          } else if (hasSubLinks) {
+            card.type = 'button';
+            card.addEventListener('click', () => {
+              openSublinksModal(tool);
+            });
           } else {
             card.type = 'button';
             card.addEventListener('click', () => {
@@ -757,7 +825,7 @@
               ${
                 isActive
                   ? `<span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold ${accent.cta} group-hover:translate-x-1 transition">
-                       <span>打开</span>
+                       <span>${hasSubLinks ? '选择级别' : '打开'}</span>
                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                        </svg>
@@ -807,17 +875,57 @@
         shareModalBackdrop.classList.add('hidden');
       }
 
+      function openSublinksModal(tool) {
+        sublinksModalTitle.textContent = tool.title;
+        sublinksModalDesc.textContent = '请选择要进入的复习级别：';
+        sublinksList.innerHTML = '';
+
+        (tool.subLinks || []).forEach((item) => {
+          const link = document.createElement('a');
+          link.href = item.url;
+          link.className = 'group flex items-center justify-between gap-3 rounded-xl border border-stone-200/90 bg-[#fbf8f2] px-4 py-3 hover:border-roseink-500/50 hover:bg-white hover:shadow-xs transition';
+          link.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold ${escapeHtml(item.pillClass || 'bg-stone-100 text-ink-700')}">
+                ${escapeHtml(item.badge)}
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-ink-900 group-hover:text-roseink-600 transition">${escapeHtml(item.label)}</div>
+                <div class="text-[11px] text-ink-500 truncate">${escapeHtml(item.desc || '')}</div>
+              </div>
+            </div>
+            <svg class="h-4 w-4 shrink-0 text-ink-400 group-hover:text-roseink-500 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          `;
+          sublinksList.appendChild(link);
+        });
+
+        sublinksModalBackdrop.classList.remove('hidden');
+      }
+
+      function closeSublinksModal() {
+        sublinksModalBackdrop.classList.add('hidden');
+      }
+
       // Event Listeners
       openShareBtn.addEventListener('click', openShareModal);
       closeShareBtn.addEventListener('click', closeShareModal);
       shareModalBackdrop.addEventListener('click', (e) => {
         if (e.target === shareModalBackdrop) closeShareModal();
       });
+      closeSublinksBtn.addEventListener('click', closeSublinksModal);
+      sublinksModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === sublinksModalBackdrop) closeSublinksModal();
+      });
       copyUrlBtn.addEventListener('click', () => {
         copyTextSafe(shareUrlInput.value);
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeShareModal();
+        if (e.key === 'Escape') {
+          closeShareModal();
+          closeSublinksModal();
+        }
       });
 
       // Init
