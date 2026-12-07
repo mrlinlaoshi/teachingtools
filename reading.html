@@ -115,22 +115,29 @@
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- ========================================================================
-       全局顶部导航栏（还原清新护眼风格）
-       \======================================================================== -->
+       全局顶部导航栏（还原清新护眼风格 + 回首页按钮）
+       ======================================================================== -->
   <header id="globalHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- 左侧品牌 Logo -->
-      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-        </div>
-        <span class="text-lg sm:text-xl font-extrabold tracking-tight text-ink group-hover:text-teal-700 transition">
-          林老师的图书馆
-        </span>
-      </button>
+      <!-- 左侧回首页按钮与品牌 Logo -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="https://teachingtools-6lb5.netlify.app/" title="回首页 / Back to Home" class="px-3.5 py-2 rounded-full bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-[#0D6A62] border border-stone-200 hover:border-teal-300 text-xs font-extrabold transition flex items-center gap-1 shrink-0">
+          <span>←</span>
+          <span>回首页</span>
+          <span class="hidden sm:inline opacity-75 font-semibold">/ Home</span>
+        </a>
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <span class="text-lg sm:text-xl font-extrabold tracking-tight text-ink group-hover:text-teal-700 transition">
+            林老师的图书馆
+          </span>
+        </button>
+      </div>
 
       <!-- 右侧双语胶囊导航 -->
       <nav class="flex flex-wrap items-center gap-2">
@@ -139,12 +146,12 @@
           <span>书架</span>
           <span class="text-xs opacity-90 font-medium">Library</span>
         </button>
-<button data-nav="upload" type="button" class="nav-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-[#FFF1F2] text-rose-700 border border-rose-300 hover:bg-rose-100">
+        <button data-nav="upload" type="button" class="nav-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-[#FFF1F2] text-rose-700 border border-rose-300 hover:bg-rose-100">
           <span>🎨</span>
           <span>自创绘本</span>
           <span class="text-xs opacity-80 font-medium">Create My Book</span>
         </button>
-<button data-nav="review" type="button" class="nav-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-stone-700 border border-stone-200 hover:border-teal-600 hover:text-teal-700">
+        <button data-nav="review" type="button" class="nav-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-stone-700 border border-stone-200 hover:border-teal-600 hover:text-teal-700">
           <span>🛡️</span>
           <span>投稿审核</span>
           <span class="text-xs opacity-75 font-medium">Teacher</span>
@@ -156,7 +163,7 @@
 
   <!-- ========================================================================
        视图 1：📚 图书馆首页书架 (Library View)
-       \======================================================================== -->
+       ======================================================================== -->
   <section id="libraryView" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-16 space-y-6">
     <!-- 深青色渐变主横幅 -->
     <div class="rounded-3xl bg-gradient-to-r from-[#0B5D54] via-[#0C6A60] to-[#0B5E56] text-white px-6 sm:px-8 py-7 sm:py-9 shadow-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
@@ -165,7 +172,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-3 shrink-0">
-<button id="heroOpenUploadBtn" type="button" class="px-5 py-3 rounded-full bg-white hover:bg-stone-50 text-[#0B5D54] font-extrabold text-sm shadow-sm transition flex items-center gap-2">
+        <button id="heroOpenUploadBtn" type="button" class="px-5 py-3 rounded-full bg-white hover:bg-stone-50 text-[#0B5D54] font-extrabold text-sm shadow-sm transition flex items-center gap-2">
           <span class="text-base">🎨</span>
           <span class="flex flex-col items-start leading-tight">
             <span>上传故事与画作</span>
@@ -209,7 +216,7 @@
 
   <!-- ========================================================================
        视图 3：🎨 学生自创绘本工坊 (Create My Book)
-       \======================================================================== -->
+       ======================================================================== -->
   <section id="uploadView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 pb-16">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-2xl font-extrabold text-ink flex items-center gap-2">
@@ -382,7 +389,7 @@
 
   <!-- ========================================================================
        视图 5：📖 分级绘本阅读器 (Reader View - 每页 4 句翻页)
-       \======================================================================== -->
+       ======================================================================== -->
   <section id="readerView" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 pb-20 space-y-5">
     <!-- 顶部阅读控制条 -->
     <div class="sticky top-[68px] z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-stone-200 shadow-sm p-3 flex flex-wrap items-center justify-between gap-2.5">
@@ -476,7 +483,7 @@
 
   <!-- ========================================================================
        原位点查词卡浮窗 (#wordPopover)
-       \======================================================================== -->
+       ======================================================================== -->
   <div id="wordPopover" class="hidden fixed z-50 w-72 max-w-[90vw] bg-white rounded-2xl border border-teal-200 shadow-2xl p-4 space-y-2.5 animate-pop">
     <div class="flex items-start justify-between gap-2">
       <div>
@@ -492,7 +499,7 @@
       <button id="popSpeakBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-extrabold transition">
         🔊 朗读 Read
       </button>
-</div>
+    </div>
   </div>
 
 
@@ -504,11 +511,11 @@
 
   <!-- ========================================================================
        核心应用逻辑脚本（100% 本地离线可运行）
-       \======================================================================== -->
+       ======================================================================== -->
   <script>
     /* ======================================================================
-1. 常量、HSK 1-3 完整 50 课词表与核心三语词典
-       \====================================================================== */
+       1. 常量、HSK 1-3 完整 50 课词表与核心三语词典
+       ====================================================================== */
     const STORAGE_KEYS = {
       CUSTOM_BOOKS: "lin_library_custom_books_v6",
       READ_BOOKS: "lin_library_read_books_v6",
@@ -517,8 +524,6 @@
     };
 
     const DIALOGUES_PER_PAGE = 4;
-
-
 
     const STUDENT_SENSITIVE_TERMS = [
       "傻逼", "白痴", "王八蛋", "他妈的", "去死", "滚蛋", "操你", "色情", "裸体",
@@ -807,8 +812,8 @@
     };
 
     /* ======================================================================
-2. 清新扁平绘本风 SVG 插画库（1:1 还原设计图三张封面 + 第 4 本 + 分页镜头）
-       \====================================================================== */
+       2. 清新扁平绘本风 SVG 插画库（1:1 还原设计图三张封面 + 第 4 本 + 分页镜头）
+       ====================================================================== */
     function buildSvgIllustration(sceneKey = "house", pageIndex = 0, uid = "s") {
       const p = pageIndex % 2;
       const gId = `${uid}_${sceneKey}_${p}`;
@@ -1023,8 +1028,8 @@
     }
 
     /* ======================================================================
-3. 内置 4 篇分级读物（与截图完全对应，共 4 本书）
-       \====================================================================== */
+       3. 内置 6 篇分级读物
+       ====================================================================== */
     const BUILTIN_BOOKS = [
       {
         id: "builtin-1",
@@ -1478,8 +1483,8 @@
     ];
 
     /* ======================================================================
-4. 应用状态与存储管理
-       \====================================================================== */
+       4. 应用状态与存储管理
+       ====================================================================== */
     const state = {
       activeView: "library",
       readerReturnView: "library",
@@ -1611,8 +1616,8 @@
 
 
     /* ======================================================================
-5. 离线分词与自动拼音/英文注音引擎
-       \====================================================================== */
+       5. 离线分词与自动拼音/英文注音引擎
+       ====================================================================== */
     const SORTED_DICT_KEYS = Object.keys(CORE_VOCAB_DICT).sort((a, b) => b.length - a.length);
     const MAX_WORD_LEN = SORTED_DICT_KEYS.length ? SORTED_DICT_KEYS[0].length : 4;
 
@@ -1718,8 +1723,8 @@
     }
 
     /* ======================================================================
-6. 视图切换与顶部导航状态
-       \====================================================================== */
+       6. 视图切换与顶部导航状态
+       ====================================================================== */
     function switchView(viewName) {
       stopReading();
       closeWordPopover();
@@ -1727,9 +1732,7 @@
 
       const map = {
         library: $("libraryView"),
-
         upload: $("uploadView"),
-
         review: $("reviewView"),
         reader: $("readerView")
       };
@@ -1751,14 +1754,13 @@
       });
 
       if (viewName === "library") renderLibrary();
-
       if (viewName === "review") renderReviewQueue();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     /* ======================================================================
-7. 视图 1：书架渲染（1:1 还原设计图卡片排版与双按钮）
-       \====================================================================== */
+       7. 视图 1：书架渲染（1:1 还原设计图卡片排版与双按钮）
+       ====================================================================== */
     function renderLibrary() {
       const all = getAllBooks();
       const filtered = all.filter((book) => {
@@ -1828,8 +1830,8 @@
     }
 
     /* ======================================================================
-9. 视图 3：学生自创绘本工坊
-       \====================================================================== */
+       9. 视图 3：学生自创绘本工坊
+       ====================================================================== */
     function compressImageFile(file, callback) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1883,7 +1885,7 @@
       if (hanCount < 5 || !meaningfulCount || hanCount / meaningfulCount < 0.35) {
         return { ok: false, message: "请多用本课学过的汉字写故事哦！" };
       }
-      if (/(.)\1{5,}/u.test(compact) || /(哈|啊|啦|嘿|呵){4,}/u.test(compact) || /([\u3400-\u9fff]{1,2})\1{3,}/u.test(compact)) {
+      if (/(.)\1{5,}/u.test(compact) || /(哈|啊|啦|嘿|呵){4,}/u.test(compact) || /([\u3400-\u4dbf\u4e00-\u9fff]{1,2})\1{3,}/u.test(compact)) {
         return { ok: false, message: "请检查是否有重复输入的字符，试着写成完整的汉语句子哦！" };
       }
       return { ok: true, message: "" };
@@ -2055,7 +2057,6 @@
       return dp[m][n];
     }
 
-    // 常见同义词组（用于防止回译纠错把学生正确的 HSK 词汇误改成同义词）
     const SYNONYM_GROUPS = [
       ["汉语", "中文", "普通话"],
       ["英语", "英文"],
@@ -2101,7 +2102,6 @@
 
     function alignBackTranslationToOriginalVocab(origZh, backZh) {
       let aligned = String(backZh || "");
-      // 保留学生原本用对的 HSK 词汇（如：学生写了“汉语”，回译变成“中文”，自动还原为“汉语”）
       for (const grp of SYNONYM_GROUPS) {
         const origTerm = grp.find((w) => origZh.includes(w));
         if (!origTerm) continue;
@@ -2114,7 +2114,6 @@
       return aligned;
     }
 
-    // 评估回译结果（zh -> en -> zh）是否真正修复了语义/搭配/语序错误，而非无意义的改写
     function evaluateRoundTripSuggestion(origZh, rawBackZh) {
       if (!rawBackZh || !/[\u4e00-\u9fff]/.test(rawBackZh)) return null;
       const aligned = checkAndFixChineseSentence(alignBackTranslationToOriginalVocab(origZh, rawBackZh)).corrected;
@@ -2123,14 +2122,12 @@
       if (!a || !b || a === b) return null;
       if (b.length < Math.max(2, a.length * 0.6) || b.length > a.length * 1.5) return null;
 
-      // 情况 1：纯语序调整（几乎相同的字集合，位置重排，如“我买书在商店” -> “我在商店买书”）
       const sortedA = a.split("").sort().join("");
       const sortedB = b.split("").sort().join("");
       if (a.length >= 4 && sortedA === sortedB) {
         return { corrected: aligned, note: `调整语序为更自然的中文表达：“${aligned}”` };
       }
 
-      // 情况 2：等长且仅有 1~2 处核心字替换（如“我会坐汉语” -> “我会说汉语”），且不是同义词替换
       const dist = levenshteinDistance(a, b);
       if (a.length === b.length && dist >= 1 && dist <= 2 && a.length >= 3) {
         const diffs = [];
@@ -2146,7 +2143,6 @@
         }
       }
 
-      // 情况 3：长度差 1~2 且高重合度（如漏了动词/介词，排除仅仅插入“了/要/正在/着”的时态改写）
       if (Math.abs(a.length - b.length) <= 2 && dist <= 2 && a.length >= 4) {
         const setA = new Set(a.split(""));
         const extraInB = b.split("").filter((ch) => !setA.has(ch));
@@ -2185,7 +2181,6 @@
       return "";
     }
 
-    // 常见合法中文双字词白名单（避免动态同音纠错误改正常词语）
     const COMMON_VALID_WORDS = new Set([
       "上学", "放学", "下课", "上课", "作业", "吃饭", "喝水", "喝茶", "看书", "睡觉", "起床", "回家",
       "出门", "进来", "出去", "回来", "回去", "来到", "走到", "看到", "听到", "吃到", "买到", "找到",
@@ -2334,7 +2329,6 @@
         }
       };
 
-      // 1. 时间表达与“几点”同音错字修正（如：我起点去学校 -> 我七点去学校）
       applyRule(/([一二两三四五六七八九十])电(半|钟|多|分|去|来|吃|喝|起|上|下|回|看|睡|跑|开|到|[，。！？]|$)/g, "$1点$2", "时间“几点”的“点”写成了“电” (use 点 for o'clock)");
       applyRule(/二点/g, "两点", "时间说“两点”不说“二点” (use 两点 for 2 o'clock)");
 
@@ -2358,7 +2352,6 @@
       });
       applyRule(/(七|气|期)床/g, "起床", "应为“起床” (get up)");
 
-      // 2. 常见错别字与语境易混字修正
       const typoPairs = [
         [/再(学校|家里|家|公园|医院|商店|图书馆|教室|房间|公司|饭店|宾馆|机场|火车站|北京|中国|美国|桌子|椅子|这儿|那儿|外面|前面|后面|旁边|左边|右边)/g, "在$1", "表示地点用“在”不用“再” (use 在 for locations)"],
         [/在(见|一次|来|去|说|看|吃|喝|买|问|想)/g, "再$1", "表示“又一次/告别”用“再”不用“在” (use 再 for again/goodbye)"],
@@ -2380,10 +2373,8 @@
       ];
       typoPairs.forEach(([re, rep, note]) => applyRule(re, rep, note));
 
-      // 3. 动态无声调拼音同音纠错（捕捉拼音输入法误选词，如“喜换”“学小”“平果”等）
       text = fixHomophoneTyposByPinyin(text, notes);
 
-      // 4. HSK 1–3 高频动宾搭配纠错（如：会坐汉语/会做汉语 -> 会说汉语，开自行车 -> 骑自行车，打足球 -> 踢足球）
       applyRule(
         /(坐|做|干|弄|吃|喝|开|走|打)(汉语|中文|英语|英文|日语|韩语|法语|普通话)(?!书|课|老师|电影|电视|字|词|题|报|作业)/g,
         "说$2",
@@ -2405,13 +2396,11 @@
       applyRule(/吃(水|茶|牛奶|咖啡|果汁)/g, "喝$1", "饮料搭配“喝”而不是“吃” (use 喝 for drinks)");
       applyRule(/喝(米饭|饭|菜|苹果|西瓜|水果|鸡蛋|面条|羊肉|鱼)/g, "吃$1", "食物搭配“吃”而不是“喝” (use 吃 for food)");
 
-      // 5. 否定词修正（不 vs 没）
       applyRule(/不有/g, "没有", "否定“有”要用“没有” (use 没有 instead of 不有)");
       applyRule(/没是/g, "不是", "否定“是”要用“不是” (use 不是 instead of 没是)");
       applyRule(/没(喜欢|想|会|能|爱|知道|觉得|高兴|开心|好|大|小|热|冷|忙|贵|远|近|漂亮|可爱|好吃)/g, "不$1", "心理动词和形容词否定一般用“不”不用“没” (use 不 instead of 没)");
       applyRule(/没很/g, "不太", "程度否定用“不太” (use 不太 instead of 没很)");
 
-      // 6. 去掉英文直译“是 + 形容词 / 是 + 动词 / 有 + 年龄 / 有 + 形容词”错误
       applyRule(
         /(我|你|他|她|它|我们|你们|他们|天气|今天|明天|昨天|小猫|猫|小狗|狗|苹果|西瓜|水果|菜|衣服|汉语|学校|公园|房间|这|那|这个|那个|大家|妈妈|爸爸|哥哥|姐姐|弟弟|妹妹|老师|朋友)是很?(好|大|小|高|热|冷|忙|贵|慢|快|远|近|新|漂亮|开心|高兴|可爱|好吃|有意思|快乐|累|便宜|不错)/g,
         "$1很$2",
@@ -2440,7 +2429,6 @@
       applyRule(/(我|他|她)叫是/g, "$1叫", "“叫”后面不需要加“是” (omit 是 after 叫)");
       applyRule(/的{2,}/g, "的", "去掉重复的“的” (remove duplicate 的)");
 
-      // 7. 量词、“二/两”与漏量词修正
       applyRule(/二(个|本|只|件|块|岁|天|年|次|小时|分钟|杯|条|张|口|辆|位|部|台)/g, "两$1", "量词前一般用“两”不用“二” (use 两 before measure words)");
       applyRule(/(一|两|三|四|五|六|七|八|九|十|几)个(书|汉语书|词典)/g, "$1本$2", "“书”的量词是“本” (measure word for books is 本)");
       applyRule(/(一|两|三|四|五|六|七|八|九|十|几)个(猫|小猫|狗|小狗|鸟|小鸟)/g, "$1只$2", "小动物常用量词“只” (measure word for cats/dogs is 只)");
@@ -2453,7 +2441,6 @@
       applyRule(/(一|两|三|四|五|六|七|八|九|十)(衣服)/g, "$1件$2", "数字与“衣服”之间需要量词“件” (add measure word 件)");
       applyRule(/(一|两|三|四|五|六|七|八|九|十)(苹果|西瓜|鸡蛋|杯子|朋友|同学|学生|老师|医生|问题|手表)/g, "$1个$2", "数字与名词之间需要量词“个” (add measure word 个)");
 
-      // 8. 语序修正：时间词、地点（在+地点）、伴随（和+人物）前置
       const subj = "(我们|你们|他们|小明|小红|大卫|安娜|波波|小王|林老师|爸爸|妈妈|哥哥|姐姐|弟弟|妹妹|老师|学生|朋友|同学|小猫|小狗|我|你|他|她|它)";
       const place = "(椅子下面|桌子上|火车站|图书馆|学校|公园|医院|商店|教室|房间|公司|饭店|宾馆|机场|北京|中国|美国|家里|家|那儿|这儿|外面)";
       const verbPhrase = "(吃饭|吃米饭|吃苹果|吃西瓜|吃水果|吃鸡蛋|吃面条|喝茶|喝水|喝咖啡|喝牛奶|看书|看电影|看电视|学习汉语|学习|写汉字|读汉字|工作|睡觉|玩儿|跑步|踢足球|打篮球|游泳|唱歌|跳舞|买东西|买衣服|买水果|休息|说话)";
@@ -2477,7 +2464,6 @@
         "“和+人”要放在动词前面 (put '和 + person' before the verb)"
       );
 
-      // 9. 疑问句修正（疑问词与“吗”不连用；疑问词位置）
       applyRule(
         /(什么|谁|哪儿|哪里|哪国|几|多少|怎么|怎么样|为什么)([^？。！]*)吗(?=[？。！]|$)/g,
         "$1$2",
@@ -2491,7 +2477,6 @@
       applyRule(/^几点现在(?=[？。！]?$)/, "现在几点", "语序应为“现在几点” (word order: 现在几点)");
       applyRule(/^(几岁|多大)(你|他|她)(?=[？。！]?$)/, "$2$1", "语序应为“主语 + 几岁/多大” (put subject first)");
 
-      // 10. 补全或修正句末标点
       const isQuestion = /(吗|谁|什么|哪儿|哪里|哪国|几岁|几点|几号|几口|多少|怎么|怎么样|为什么|还是|是不是|有没有|能不能|会不会|好不好|对不对)/.test(text);
       if (isQuestion) {
         if (/[。，]$/.test(text)) {
@@ -2641,12 +2626,10 @@
           statusLabel = "🔄 已自动转换为中文句子";
           noteHtml = `<strong>英文原句：</strong>${escapeHtml(raw)}`;
         } else {
-          // 第 1 层：本地 HSK 1-3 同音错字 + 动宾搭配 + 语法 + 语序规则
           const localChecked = checkAndFixChineseSentence(raw);
           let candidateZh = localChecked.corrected;
           const allNotes = [...localChecked.notes];
 
-          // 第 2 层：并行调用在线拼写建议（Google qca）与中文语法纠错（LanguageTool）
           const [gRes, ltRes] = await Promise.all([
             queryGoogleTranslateAndSpellcheck(candidateZh, "zh-CN", "en"),
             checkChineseWithLanguageTool(candidateZh)
@@ -2681,7 +2664,6 @@
             }
           }
 
-          // 第 3 层：语义回译校验（zh -> en -> zh），捕捉规则未覆盖的搭配或语序问题
           if (!onlineFixed && onlineEn) {
             const backZh = await translateOnline(onlineEn, "en", "zh-CN");
             const rt = evaluateRoundTripSuggestion(candidateZh, backZh);
@@ -2825,8 +2807,8 @@
     }
 
     /* ======================================================================
-10. 视图 5：分级绘本阅读器
-       \====================================================================== */
+       10. 教师端审核与分级绘本阅读器
+       ====================================================================== */
     function renderReviewQueue() {
       const host = $("reviewQueue");
       if (!host) return;
@@ -2894,7 +2876,7 @@
         }
         persistSubmissions();
         renderReviewQueue();
-          renderLibrary();
+        renderLibrary();
         showToast("作品及投稿记录已删除。");
         return;
       }
@@ -3011,9 +2993,8 @@
 
 
     /* ======================================================================
-11. 原位点查词卡
-       \====================================================================== */
-
+       11. 原位点查词卡
+       ====================================================================== */
     function openWordPopover(tokenEl) {
       $$(".word-token.active-word").forEach((el) => el.classList.remove("active-word"));
       tokenEl.classList.add("active-word");
@@ -3047,8 +3028,8 @@
     }
 
     /* ======================================================================
-12. 本地中文人声朗读引擎 (Web Speech API)
-       \====================================================================== */
+       12. 本地中文人声朗读引擎 (Web Speech API)
+       ====================================================================== */
     function loadChineseVoices() {
       if (!("speechSynthesis" in window)) return;
       const all = window.speechSynthesis.getVoices() || [];
@@ -3119,8 +3100,8 @@
     }
 
     /* ======================================================================
-13. A4 可打印带拼音绘本下载
-       \====================================================================== */
+       13. A4 可打印带拼音绘本下载
+       ====================================================================== */
     function downloadBook(book) {
       if (!book) return;
       const lessonObj = getLessonObj(book.level, book.lesson);
@@ -3218,8 +3199,8 @@
 
 
     /* ======================================================================
-14. 事件绑定与初始化
-       \====================================================================== */
+       14. 事件绑定与初始化
+       ====================================================================== */
     function bindEvents() {
       $("brandHomeBtn").addEventListener("click", () => switchView("library"));
       $$(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.nav)));
@@ -3272,8 +3253,6 @@
           if (book) openBookInReader(book);
         }
       });
-
-
 
       /* 自创绘本工坊 */
       $("upLevel").addEventListener("change", () => {
