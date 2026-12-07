@@ -189,4 +189,2073 @@
         <span>面向对外汉语教师的标准化出卷工作台</span>
       </div>
       <h1 class="font-serifDisplay text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 leading-tight">
-        轻松排出一份优雅的 <span class="text-jade-
+        轻松排出一份优雅的 <span class="text-jade-700">HSK 练习卷</span>
+      </h1>
+      <p class="text-sm sm:text-base text-stone-500 leading-relaxed">
+        选择级别与课次，即刻生成严格控词的八大题型双语排版试卷，支持直接导出 A4 PDF 与可编辑 Word 文档。
+      </p>
+    </section>
+
+    <!-- Primary Visual Exam Configurator Card -->
+    <section class="mx-auto max-w-3xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-card space-y-7">
+      <!-- Step 1: HSK Level Selector -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-sm font-semibold text-stone-900 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-jade-50 text-xs font-bold text-jade-700">1</span>
+            选择 HSK 级别
+          </label>
+        </div>
+
+        <div id="level-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Step 2: Lesson Scope Selector -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label class="text-sm font-semibold text-stone-900 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-jade-50 text-xs font-bold text-jade-700">2</span>
+            设置考查课次
+          </label>
+
+          <!-- Mode Segmented Control -->
+          <div class="inline-flex rounded-xl bg-stone-100 p-1 text-xs font-medium">
+            <button
+              id="mode-single-btn"
+              type="button"
+              class="rounded-lg px-3.5 py-1.5 transition"
+            >
+              单课练习
+            </button>
+            <button
+              id="mode-range-btn"
+              type="button"
+              class="rounded-lg px-3.5 py-1.5 transition"
+            >
+              阶段范围
+            </button>
+          </div>
+        </div>
+
+        <!-- Single Lesson Controls -->
+        <div id="single-lesson-panel" class="rounded-2xl border border-stone-200/80 bg-paper-50/80 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-stone-800">指定单一课次</p>
+            <p class="text-xs text-stone-500 mt-0.5">聚焦本课核心生词与句型，自动兼顾前序已学词汇</p>
+          </div>
+          <div class="flex items-center gap-2.5 self-start sm:self-auto">
+            <span class="text-sm text-stone-600">第</span>
+            <button
+              id="single-dec-btn"
+              type="button"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 active:scale-95 transition"
+              aria-label="减少课次"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M5 12h14"/></svg>
+            </button>
+            <input
+              id="single-lesson-input"
+              type="number"
+              min="1"
+              max="20"
+              value="9"
+              class="h-10 w-16 rounded-xl border border-stone-200 bg-white text-center text-base font-semibold text-stone-900 focus:border-jade-500 focus:outline-none focus:ring-3 focus:ring-jade-500/15"
+            />
+            <button
+              id="single-inc-btn"
+              type="button"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 active:scale-95 transition"
+              aria-label="增加课次"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <span class="text-sm text-stone-600">课</span>
+          </div>
+        </div>
+
+        <!-- Range Lesson Controls -->
+        <div id="range-lesson-panel" class="hidden rounded-2xl border border-stone-200/80 bg-paper-50/80 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-stone-800">阶段综合范围</p>
+            <p class="text-xs text-stone-500 mt-0.5">建议每 4 课为一组阶段练习，覆盖均衡且题量适中</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <span class="text-sm text-stone-600">第</span>
+            <input
+              id="range-start-input"
+              type="number"
+              min="1"
+              max="20"
+              value="1"
+              class="h-10 w-16 rounded-xl border border-stone-200 bg-white text-center text-base font-semibold text-stone-900 focus:border-jade-500 focus:outline-none focus:ring-3 focus:ring-jade-500/15"
+            />
+            <span class="text-sm font-medium text-stone-400 px-1">至</span>
+            <input
+              id="range-end-input"
+              type="number"
+              min="1"
+              max="20"
+              value="4"
+              class="h-10 w-16 rounded-xl border border-stone-200 bg-white text-center text-base font-semibold text-stone-900 focus:border-jade-500 focus:outline-none focus:ring-3 focus:ring-jade-500/15"
+            />
+            <span class="text-sm text-stone-600">课</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Step 3: Typography & Output Preferences + Live Title Preview -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-sm font-semibold text-stone-900 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-jade-50 text-xs font-bold text-jade-700">3</span>
+            版式与标题确认
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Custom / Live Title Input -->
+          <div class="rounded-2xl border border-stone-200/80 bg-white px-3.5 py-2.5 focus-within:border-jade-500 focus-within:ring-3 focus-within:ring-jade-500/10 transition">
+            <label for="custom-title-input" class="block text-[11px] font-medium text-stone-400 mb-0.5">试卷标题（可微调）</label>
+            <input
+              id="custom-title-input"
+              type="text"
+              value="HSK1 第九课"
+              class="w-full bg-transparent text-sm font-semibold text-stone-900 focus:outline-none"
+            />
+          </div>
+
+          <!-- Pinyin Toggle Card -->
+          <label class="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-white px-4 py-2.5 cursor-pointer hover:border-stone-300 transition select-none">
+            <div>
+              <div class="text-sm font-semibold text-stone-800">正文声调拼音</div>
+              <div id="builder-pinyin-sub" class="text-[11px] text-stone-500">当前默认开启（HSK 1–3）</div>
+            </div>
+            <div class="relative inline-flex items-center">
+              <input id="builder-pinyin-toggle" type="checkbox" checked class="peer sr-only" />
+              <div class="h-6 w-11 rounded-full bg-stone-200 peer-checked:bg-jade-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-5"></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Primary Generate Button -->
+      <div class="pt-1">
+        <button
+          id="generate-exam-btn"
+          type="button"
+          class="group flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-jade-600 to-emerald-600 px-6 py-4 text-base font-semibold text-white shadow-md shadow-jade-600/20 hover:from-jade-700 hover:to-emerald-700 active:scale-[0.99] transition"
+        >
+          <span>立即生成排版试卷</span>
+          <svg class="h-5 w-5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3-Column Feature Highlights -->
+    <section class="mx-auto max-w-3xl mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div class="rounded-2xl border border-stone-200/75 bg-white/80 p-4 backdrop-blur-xs">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700 mb-2.5">
+          <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-stone-900">八大标准题型</h3>
+        <p class="mt-1 text-xs leading-relaxed text-stone-500">完整覆盖选择、对或错、配对、选词、阅读、连词、翻译与开放问答，标题中英带拼音。</p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200/75 bg-white/80 p-4 backdrop-blur-xs">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-jade-50 text-jade-700 mb-2.5">
+          <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h10.5m-10.5 5.25h16.5" />
+          </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-stone-900">标楷体 14pt 精排</h3>
+        <p class="mt-1 text-xs leading-relaxed text-stone-500">对齐 Word 14 号字并自动加入中文词间微距，HSK 1–3 自动注音、HSK 4–6 纯净汉字。</p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200/75 bg-white/80 p-4 backdrop-blur-xs">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700 mb-2.5">
+          <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-stone-900">一键导出文档</h3>
+        <p class="mt-1 text-xs leading-relaxed text-stone-500">所见即所得 A4 预览，随时下载高清 PDF、原生注音 Word (.doc) 或一键复制文本。</p>
+      </div>
+    </section>
+
+    <!-- Recent Papers Section (Hidden when empty) -->
+    <section id="recent-exams-section" class="hidden mx-auto max-w-3xl mt-9 space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">最近生成的试卷</h2>
+        <button id="recent-view-all-btn" type="button" class="text-xs font-medium text-jade-700 hover:underline">查看全部</button>
+      </div>
+      <div id="recent-exams-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: A4 PAPER DOCUMENT STUDIO ==================== -->
+  <section id="studio-view" class="hidden animate-fade-up pb-16">
+    <!-- Sticky Document Action Toolbar -->
+    <div class="sticky top-16 z-20 border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button
+            id="studio-back-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            <span>返回设置</span>
+          </button>
+          <span id="studio-doc-title" class="truncate font-serifDisplay text-sm sm:text-base font-bold text-stone-900">HSK1 第九课</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Live Pinyin Switch -->
+          <label class="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-1.5 text-xs font-medium text-stone-700 cursor-pointer select-none hover:bg-stone-100/80 transition">
+            <input id="studio-pinyin-toggle" type="checkbox" checked class="rounded text-jade-600 focus:ring-jade-500" />
+            <span>显示拼音</span>
+          </label>
+
+          <!-- Copy Text -->
+          <button
+            id="studio-copy-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition"
+          >
+            <span>复制文本</span>
+          </button>
+
+          <!-- Export Word -->
+          <button
+            id="studio-word-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition"
+          >
+            <span>导出 Word</span>
+          </button>
+
+          <!-- Primary Download PDF -->
+          <button
+            id="studio-pdf-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-jade-600 px-4 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-jade-700 transition disabled:opacity-60"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>下载 PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- A4 Realistic Desk Sheet -->
+    <div class="mx-auto max-w-4xl px-3 py-6 sm:px-6 sm:py-10">
+      <article
+        id="paper-sheet-container"
+        class="mx-auto w-full max-w-[820px] rounded-2xl border border-stone-200/90 bg-white px-5 py-8 sm:px-12 sm:py-12 shadow-paper"
+      >
+        <!-- Populated with BiauKai 14pt A4 Exam HTML -->
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE-OVER HISTORY DRAWER ==================== -->
+  <div id="history-backdrop" class="fixed inset-0 z-40 hidden bg-stone-900/35 backdrop-blur-[1px] transition-opacity"></div>
+  <aside
+    id="history-drawer"
+    class="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] translate-x-full flex-col border-l border-stone-200 bg-white shadow-2xl transition-transform duration-200 ease-out"
+    aria-label="历史试卷库"
+  >
+    <div class="flex items-center justify-between border-b border-stone-200 px-5 py-4">
+      <div>
+        <h2 class="text-sm font-bold text-stone-900">历史试卷库</h2>
+        <p class="text-[11px] text-stone-500">点击即可重新打开排版或导出</p>
+      </div>
+      <button
+        id="close-history-btn"
+        type="button"
+        class="rounded-xl p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition"
+        title="关闭"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="border-t border-stone-200 p-4 flex items-center justify-between bg-stone-50/70">
+      <span class="text-xs text-stone-500">本地浏览器自动保存</span>
+      <button
+        id="clear-history-btn"
+        type="button"
+        class="text-xs font-medium text-stone-500 hover:text-rose-600 transition"
+      >
+        清空记录
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Toast Pill -->
+  <div
+    id="toast-pill"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-2 rounded-full bg-stone-900/95 px-4 py-2 text-xs font-medium text-white shadow-lg opacity-0 transition-all duration-200"
+  >
+    已复制到剪贴板
+  </div>
+
+  <script>
+    /**
+     * HSK Exam Studio Application
+     * A clean, visual publishing workbench for generating HSK 1-6 practice worksheets.
+     * Features:
+     *  - Visual level & lesson range builder (no chat interface)
+     *  - 8-section bilingual + tone-marked Pinyin headings (no fixed 100-point scale, no answer key)
+     *  - Automatic Pinyin for HSK 1-3, pure characters for HSK 4-6 (with live toggle)
+     *  - BiauKai 14pt typography with Chinese word micro-spacing
+     *  - One-click A4 PDF export (html2pdf.js), editable Word (.doc) export with native Ruby Pinyin, print, and clipboard copy
+     */
+    (function () {
+      const STORAGE_KEY = 'hsk_exam_studio_history_v1';
+
+      // Handcrafted 8-section exam templates across HSK 1-4
+      const EXAM_TEMPLATES = {
+        hsk1_l8: {
+          level: 1,
+          title: 'HSK1 第八课',
+          mc: [
+            ['我想买（ ）苹果，你买几个？', ['一些', '谁', '怎么', '哪']],
+            ['这个苹果多少钱？三十（ ）可以吗？', ['岁', '块', '个', '本']],
+            ['桌子上有（ ）水？一杯水。', ['多少', '几', '哪', '谁']],
+            ['我不吃米饭，我（ ）吃苹果。', ['太', '都', '只', '很']],
+            ['那个杯子多少钱？二十五（ ）。', ['岁', '块', '些', '吗']],
+            ['你想喝（ ）？我想喝一点儿茶。', ['什么', '哪儿', '谁', '几']],
+            ['今天下午我想去商店买一（ ）茶。', ['岁', '杯', '谁', '哪']],
+            ['爸爸和妈妈（ ）喜欢喝中国茶。', ['只', '都', '几', '怎么']],
+            ['一斤苹果八块，两斤（ ）钱？', ['多少', '谁', '什么', '哪']],
+            ['我今天（ ）买了一些水，没买米饭。', ['只', '都', '太', '哪']],
+          ],
+          tf: [
+            ['商店里的苹果一斤五块，我想买三斤。', '三斤苹果一共十五块。'],
+            ['桌子上只有一些茶，没有苹果。', '桌子上有苹果。'],
+            ['妈妈去商店买了一些水和一个杯子。', '妈妈买了一个杯子。'],
+            ['下午我想去商店买一个漂亮的杯子。', '“我”上午去商店买杯子。'],
+            ['爸爸和妈妈都喜欢吃苹果、喝茶。', '爸爸和妈妈都不喜欢吃苹果。'],
+          ],
+          matchingOptions: [
+            ['A', '一斤十块。'],
+            ['B', '我想买一些苹果。'],
+            ['C', '买三个。'],
+            ['D', '我只喝一点儿水。'],
+            ['E', '好的，一共二十块。'],
+          ],
+          matching: [
+            ['你想买什么？'],
+            ['这个苹果多少钱一斤？'],
+            ['你买几个？'],
+            ['你喝茶吗？'],
+            ['两斤苹果，给你二十块。'],
+          ],
+          wordBank: ['一些', '块', '只', '多少', '个'],
+          fillBlank: [
+            '那个苹果________钱？',
+            '我想买________苹果。',
+            '桌子上有两________杯子。',
+            '他________吃米饭，不吃别的。',
+            '这个杯子三十________。',
+          ],
+          reading: [
+            {
+              passage: '今天是星期六，我和妈妈去商店买东西。商店里有很多苹果，一斤六块。妈妈想买三斤，我只买两个。妈妈问我：“你买几个？”我说：“我买两个。”',
+              questions: [
+                ['苹果多少钱一斤？', ['五块', '六块', '八块']],
+                ['“我”买几个苹果？', ['两个', '三个', '很多']],
+              ],
+            },
+            {
+              passage: '小刚去商店买水。商店里有茶和水。小刚不喝茶，他只买了一些水。水一共十块。小刚给商店的人十块，商店的人说：“好，谢谢你。”',
+              questions: [
+                ['小刚买什么了？', ['茶', '水', '苹果']],
+                ['水多少钱？', ['十块', '二十块', '六块']],
+                ['下面哪句话是对的？', ['小刚买了茶和水', '小刚只买了水', '水二十块']],
+              ],
+            },
+          ],
+          ordering: [
+            '买 / 一些 / 我 / 想 / 苹果',
+            '多少 / 苹果 / 这个 / 钱',
+            '只 / 喝 / 我 / 水 / 一点儿',
+            '想 / 喝 / 你 / 什么',
+            '都 / 吃 / 他们 / 苹果 / 喜欢',
+          ],
+          translations: [
+            'I want to buy some apples.',
+            'How much is this cup?',
+            'I only drink water.',
+            'What would you like to eat?',
+            'How many apples do you want to buy?',
+          ],
+          openQuestions: [
+            '你喜欢吃什么？你喜欢喝茶还是喝水？',
+            '你去商店的时候，想买什么？',
+            '这个杯子二十块，你觉得多少钱的杯子好？',
+          ],
+        },
+
+        hsk1_l9: {
+          level: 1,
+          title: 'HSK1 第九课',
+          mc: [
+            ['小猫在椅子（ ）睡觉呢。', ['下面', '哪儿', '谁', '几']],
+            ['请问，王医生（ ）医院工作吗？', ['是', '在', '有', '喝']],
+            ['我的小狗（ ）？我怎么看不见它了？', ['在哪儿', '多少钱', '几岁', '怎么样']],
+            ['爸爸在医院工作，他是一名好（ ）。', ['桌子', '医生', '椅子', '杯子']],
+            ['李老师的儿子今年十岁，他（ ）北京学习。', ['在', '是', '有', '买']],
+            ['桌子上面有一本书，椅子（ ）有一只小猫。', ['下面', '医生', '医院', '儿子']],
+            ['A：你儿子在哪儿工作？ B：他在一家大（ ）工作。', ['椅子', '医院', '小狗', '杯子']],
+            ['妈妈不在家，她（ ）商店买水果呢。', ['在', '是', '吃', '看']],
+            ['这只小狗很可爱，它最喜欢在桌子（ ）玩儿。', ['下面', '医生', '工作', '儿子']],
+            ['请问，你的朋友（ ）哪儿工作？', ['在', '是', '有', '去']],
+          ],
+          tf: [
+            ['我的爸爸是医生，他在北京的一个医院工作。', '爸爸在医院工作。'],
+            ['小猫在椅子上面，小狗在椅子下面。', '小猫在椅子下面。'],
+            ['李老师有一个儿子，他在学校学习汉语。', '李老师的儿子在医院工作。'],
+            ['桌子上有两杯茶和一本书。', '桌子上没有书。'],
+            ['大卫的小狗在桌子下面睡觉呢。', '小狗在桌子下面。'],
+          ],
+          matchingOptions: [
+            ['A', '他在医院工作，他是医生。'],
+            ['B', '在椅子下面呢。'],
+            ['C', '不在，他去商店了。'],
+            ['D', '我儿子今年二十五岁了。'],
+            ['E', '我在学校工作，我是汉语老师。'],
+          ],
+          matching: [
+            ['小猫在哪儿？'],
+            ['你爸爸在哪儿工作？'],
+            ['你在哪儿工作？'],
+            ['王先生在家吗？'],
+            ['你儿子今年多大了？'],
+          ],
+          wordBank: ['在', '下面', '医院', '医生', '工作'],
+          fillBlank: [
+            '我的小狗在椅子________。',
+            '妈妈是________，她很喜欢帮助别人。',
+            '爸爸在________工作，每天都很忙。',
+            '你的朋友在哪儿________？',
+            '我姐姐________北京学习汉语。',
+          ],
+          reading: [
+            {
+              passage: '我家有一只小猫和一只小狗。小猫喜欢在椅子下面睡觉，小狗喜欢在桌子旁边玩儿。今天妈妈去医院工作了，爸爸在家里看书，我和小狗一起玩儿。',
+              questions: [
+                ['小猫喜欢在哪儿睡觉？', ['椅子下面', '桌子上面', '医院里']],
+                ['妈妈今天去哪儿了？', ['去商店了', '去医院工作了', '去学校了']],
+              ],
+            },
+            {
+              passage: '王先生有一个儿子，今年二十八岁。他儿子是一名医生，在一家大医院工作。王先生和王太太都在北京住，星期天他们经常去看儿子。',
+              questions: [
+                ['王先生的儿子做什么工作？', ['老师', '医生', '学生']],
+                ['王先生的儿子在哪儿工作？', ['学校', '商店', '医院']],
+                ['下面哪句话是对的？', ['王先生住在北京', '王先生的儿子十八岁', '王先生是医生']],
+              ],
+            },
+          ],
+          ordering: [
+            '在 / 椅子 / 小猫 / 下面',
+            '医院 / 爸爸 / 工作 / 在',
+            '哪儿 / 小狗 / 在 / 你的',
+            '儿子 / 是 / 医生 / 他的',
+            '在 / 学校 / 我 / 汉语 / 学习',
+          ],
+          translations: [
+            'Where is the little cat?',
+            'The little dog is under the chair.',
+            'My son works at a hospital.',
+            'Is your dad a doctor?',
+            'Where do you work?',
+          ],
+          openQuestions: [
+            '你家有小猫或者小狗吗？它喜欢在哪儿玩儿？',
+            '你的爸爸、妈妈或者朋友在哪儿工作？',
+            '现在你的桌子上面和椅子下面有什么东西？',
+          ],
+        },
+
+        hsk2_l1_4: {
+          level: 2,
+          title: 'HSK2 第1—4课',
+          mc: [
+            ['四个季节里，我（ ）喜欢九月去北京旅游，因为不冷也不热。', ['最', '多', '几', '已经']],
+            ['爸爸每天早上都去学校旁边跑步，他已经跑了两个（ ）小时了。', ['几', '多', '每', '真']],
+            ['你（ ）生病了？怎么没和大家一起去踢足球？', ['为什么', '怎么样', '是不是', '多少']],
+            ['这块手表不是我的，左边那个红色的（ ）是我的。', ['一下', '已经', '的', '了']],
+            ['我想买一（ ）牛奶，你有时间和我一起去商店吗？', ['个', '杯', '岁', '米']],
+            ['昨天晚上我睡觉（ ）时候，妈妈还在看报纸。', ['的', '了', '吗', '呢']],
+            ['A：你的新工作是谁帮你介绍的？ B：这个工作（ ）王老师帮我介绍的。', ['在', '是', '有', '要']],
+            ['医生说我的身体（ ）好了，明天上午就能出院了。', ['已经', '一下', '非常', '每天']],
+            ['A：你的小猫今年（ ）了？ B：两岁了，它的眼睛真漂亮！', ['多高', '多大', '多少', '多长']],
+            ['房间里太热了，我们出去休息（ ）吧。', ['已经', '非常', '一下', '一起']],
+          ],
+          tf: [
+            ['妈妈每天早上六点起床，七点去医院工作，晚上八点回家。', '妈妈在医院工作。'],
+            ['大卫今年二十岁，一米八高，他最喜欢和朋友一起踢足球。', '大卫不喜欢运动。'],
+            ['桌子上有一张报纸和两杯牛奶，报纸是爸爸的，牛奶是我的。', '爸爸每天早上都喝牛奶。'],
+            ['昨天是我的生日，丈夫送给我一块粉色的手表，我非常高兴。', '丈夫送给“我”的手表是红色的。'],
+            ['我是去年九月来北京学习的，现在已经在这里住了一年多了。', '“我”来北京一年多了。'],
+          ],
+          matchingOptions: [
+            ['A', '是王医生帮我介绍的，她人非常好。'],
+            ['B', '我觉得九月最好，那个时候天气不冷也不热。'],
+            ['C', '不是，右边那个粉色的是我的。'],
+            ['D', '我昨天生病了，去医院看医生了。'],
+            ['E', '谢谢你！我今天非常高兴，我们一起吃饭、喝茶吧。'],
+          ],
+          matching: [
+            ['昨天晚上我给你打电话，你怎么没接？'],
+            ['你什么时候去北京旅游最好？'],
+            ['左边那块手表是你的吗？'],
+            ['今天是你的生日，生日快乐！'],
+            ['这个新工作是谁帮你介绍的？'],
+          ],
+          wordBank: ['已经', '旁边', '非常', '一起', '问'],
+          fillBlank: [
+            '学校________有一个小商店，我每天早上都在那里买牛奶。',
+            '现在晚上十一点了，儿子________睡觉了。',
+            '我不知道她的生日是几月几号，你去________一下她吧。',
+            '我________喜欢看书，每天晚上都要看一个小时。',
+            '明天是星期六，我们________去学校踢足球，怎么样？',
+          ],
+          reading: [
+            {
+              passage: '李老师今年三十五岁，他在北京的一个学校工作。他每天早上六点半起床，七点去学校旁边跑步，运动一个多小时。他非常喜欢运动，每个星期六下午都和朋友一起踢足球。上个星期他生病了，在医院住了三天，昨天上午已经出院了。',
+              questions: [
+                ['李老师每天早上七点做什么？', ['踢足球', '跑步', '看报纸']],
+                ['关于李老师，下面哪个是对的？', ['他现在还在医院', '他不喜欢运动', '他昨天出院了']],
+              ],
+            },
+            {
+              passage: '昨天是王小姐的生日。晚上，王小姐的丈夫请她去饭店吃饭，还送给她一块新手表。这块手表是粉色的，王小姐非常喜欢。王小姐问丈夫：“这块手表多少钱？”丈夫说：“不多，两千多块钱。”王小姐说：“颜色真漂亮！谢谢你！”',
+              questions: [
+                ['昨天是谁的生日？', ['王小姐', '王小姐的丈夫', '王小姐的朋友']],
+                ['丈夫送给王小姐什么？', ['一张报纸', '一块手表', '一只小猫']],
+                ['王小姐觉得这块手表怎么样？', ['颜色真漂亮', '太大了', '不好看']],
+              ],
+            },
+          ],
+          ordering: [
+            '帮 / 是 / 介绍 / 我 / 这个工作 / 他 / 的',
+            '早上 / 跑步 / 每天 / 爸爸 / 去 / 七点 / 学校',
+            '睡觉 / 时候 / 的 / 妈妈 / 在 / 我 / 电话 / 打',
+            '红色 / 我的 / 左边 / 是 / 那个 / 的',
+            '北京 / 旅游 / 九月 / 最 / 去 / 好',
+          ],
+          translations: [
+            'September is the best time to travel to Beijing.',
+            'How tall is your older brother?',
+            "The pink one on the right is my older sister's.",
+            'Who introduced this new job to you?',
+            'When I was sleeping yesterday evening, my mom was reading the newspaper.',
+          ],
+          openQuestions: [
+            '你最喜欢哪个月去旅游？为什么？',
+            '你每天早上几点起床？你喜欢什么运动？你喜欢和谁一起运动？',
+            '你的生日是几月几号？你生日的时候，朋友、家人送给你什么东西？',
+          ],
+        },
+
+        hsk2_l5_8: {
+          level: 2,
+          title: 'HSK2 第5—8课',
+          mc: [
+            ['你去商店买东西吧，我累了，（ ）在家里休息休息。', ['就', '再', '离', '每']],
+            ['A：这件白色的衣服怎么样？ B：颜色（ ），就是有点儿大。', ['还可以', '怎么', '一次', '不要']],
+            ['今天早上你（ ）没来上课？是不是生病了？', ['怎么', '多', '离', '再']],
+            ['这本书非常有意思，我已经看了两（ ）了。', ['次', '岁', '件', '米']],
+            ['外面正在下雨，你（ ）去跑步了，在家看书吧。', ['别', '很', '就', '再']],
+            ['我家（ ）学校不太远，每天坐公共汽车十分钟就到了。', ['离', '在', '从', '对']],
+            ['请你（ ）说一遍好吗？刚才我没听清楚。', ['再', '已经', '离', '别']],
+            ['这双黑色的鞋很漂亮，我可以（ ）吗？', ['试试', '试了试', '再试', '很试']],
+            ['老师，这个问题我还是不太明白，下课以后我可以（ ）你吗？', ['问问', '问了', '再问', '别问']],
+            ['服务员，请给我来一碗鸡蛋汤，（ ）来一盘鱼。', ['再', '离', '别', '次']],
+          ],
+          tf: [
+            ['小丽家离公司很近，她每天走路去上班，只要十分钟。', '小丽家离公司不远。'],
+            ['大卫昨天去过一次那个新饭店，他说那儿的羊肉非常好吃。', '大卫还没去过那个新饭店。'],
+            ['医生让我多喝水、多休息，别太累了。', '医生让“我”每天多工作。'],
+            ['这件红色的衣服有点儿贵，我们再去别的商店看看吧。', '“我”已经买了这件红色的衣服。'],
+            ['今天下午我有点儿事，不能和你一起打篮球了，明天再去吧。', '“我”今天下午去打篮球。'],
+          ],
+          matchingOptions: [
+            ['A', '不远，走路十五分钟就到了。'],
+            ['B', '去过两次，那儿的风景真漂亮。'],
+            ['C', '颜色还可以，就是有点儿长。'],
+            ['D', '我昨天晚上睡得太晚了，今天早上没听见闹钟。'],
+            ['E', '好的，我这就去休息。'],
+          ],
+          matching: [
+            ['你家离机场远吗？'],
+            ['你去过上海几次？'],
+            ['你今天怎么迟到了？'],
+            ['这件黑色的衣服怎么样？'],
+            ['别看电脑了，眼睛会累的。'],
+          ],
+          wordBank: ['离', '怎么', '次', '别', '再'],
+          fillBlank: [
+            '你________不吃饭？是不是菜不好吃？',
+            '我家________火车站很近，走路五分钟就到了。',
+            '这个电影太好看了，我想________看一遍。',
+            '已经晚上十一点了，________玩儿手机了，快睡觉吧。',
+            '今年我去了三________北京，每次都很高兴。',
+          ],
+          reading: [
+            {
+              passage: '王刚住的地方离公司很远，他每天早上七点就得起床，坐一个小时的公共汽车去上班。昨天他下班以后和朋友去一家新饭店吃晚饭，那儿的面条和鱼都很好吃。他说下个星期还想再去一次。',
+              questions: [
+                ['王刚每天怎么去上班？', ['走路', '坐公共汽车', '骑自行车']],
+                ['王刚觉得那家新饭店怎么样？', ['菜很好吃', '离家很近', '太贵了']],
+              ],
+            },
+            {
+              passage: '今天是星期天，小李想买一件新衣服。她先看了一件白色的，觉得有点儿大；又看了一件黄色的，颜色还可以，也不太贵，只要两百多块钱。她试了试，非常合适，就买下来了。',
+              questions: [
+                ['小李为什么没买白色的衣服？', ['太贵了', '有点儿大', '颜色不好看']],
+                ['小李最后买了什么颜色的衣服？', ['白色', '黑色', '黄色']],
+                ['那件黄色的衣服多少钱？', ['两百多块', '一百块', '三百多块']],
+              ],
+            },
+          ],
+          ordering: [
+            '离 / 我家 / 学校 / 很近',
+            '你 / 怎么 / 没去 / 昨天 / 上班',
+            '别 / 太晚 / 每天 / 睡觉 / 晚上',
+            '再 / 请 / 说一遍 / 慢慢地',
+            '这件 / 试一试 / 衣服 / 我 / 可以 / 吗',
+          ],
+          translations: [
+            'My home is very close to the school.',
+            "Don't drink too much coffee in the evening.",
+            'Why did you not come to class today?',
+            'I have been to Beijing twice.',
+            'This dish is delicious; I want to eat it again tomorrow.',
+          ],
+          openQuestions: [
+            '你住的地方离学校或者公司远吗？你每天怎么去？',
+            '你最喜欢吃什么菜？你去过那家饭店几次？',
+            '周末休息的时候，你一般喜欢在家做什么？',
+          ],
+        },
+
+        hsk2_l9_12: {
+          level: 2,
+          title: 'HSK2 第9—12课',
+          mc: [
+            ['今天的汉语作业太多了，我到现在还没写（ ）。', ['完', '懂', '见', '错']],
+            ['老师讲的语法我都听（ ）了，没有问题。', ['懂', '完', '开', '走']],
+            ['大卫的汉语说（ ）非常流利，像中国人一样。', ['得', '的', '地', '了']],
+            ['今天北京的气温（ ）昨天高多了，外面很暖和。', ['比', '离', '向', '给']],
+            ['妹妹今年十六岁，她比我（ ）两岁。', ['小', '很小', '更小了', '最']],
+            ['你在教室里看（ ）我的手机了吗？我找不到了。', ['见', '完', '懂', '早']],
+            ['明天早上八点要考试，今天晚上不要玩儿游戏（ ）。', ['了', '过', '着', '得']],
+            ['妈妈做的中国菜比饭店做的（ ）好吃。', ['还', '最', '非常', '太']],
+            ['小王每天早上都起（ ）很早，六点就去公园跑步。', ['得', '的', '地', '到']],
+            ['不好意思，刚才我写（ ）了你的名字，请原谅。', ['错', '完', '见', '好']],
+          ],
+          tf: [
+            ['姐姐一米七，妹妹一米六五，姐姐比妹妹高五厘米。', '妹妹比姐姐高。'],
+            ['昨天的英语题太难了，我只做完了一半。', '“我”昨天做完了所有的英语题。'],
+            ['大卫唱中文歌唱得非常好，大家都喜欢听他唱歌。', '大卫唱歌唱得很好。'],
+            ['今天比昨天冷得多，你出门的时候多穿一件衣服吧。', '昨天比今天更暖和。'],
+            ['医生说不要再喝冰水了，多喝点儿热茶对身体好。', '医生建议多喝热茶。'],
+          ],
+          matchingOptions: [
+            ['A', '没有，我刚才一直在家看书呢。'],
+            ['B', '比昨天暖和多了，有二十度。'],
+            ['C', '对不起，我没看清楚，写错了。'],
+            ['D', '他汉语说得非常好，写字也写得很漂亮。'],
+            ['E', '快写完了，还有两道题。'],
+          ],
+          matching: [
+            ['你的作业写完了吗？'],
+            ['今天的天气怎么样？'],
+            ['大卫的汉语说得怎么样？'],
+            ['你看见我的眼镜了吗？'],
+            ['这个汉字你怎么写成了那样？'],
+          ],
+          wordBank: ['比', '得', '完', '懂', '见'],
+          fillBlank: [
+            '这本书我已经看________了，明天还给你。',
+            '你刚才说的话太快了，我没听________。',
+            '哥哥________我跑得快得多。',
+            '小美跳舞跳________真好看！',
+            '刚才我在超市里看________李老师了。',
+          ],
+          reading: [
+            {
+              passage: '大卫和麦克都是我的好朋友。大卫来中国两年了，麦克来中国一年了。大卫的汉语说得比麦克好一点儿，但是麦克汉字写得比大卫漂亮。每天下午下课以后，他们俩都一起去图书馆复习，非常认真。',
+              questions: [
+                ['谁来中国的时间更长？', ['大卫', '麦克', '一样长']],
+                ['谁的汉字写得更漂亮？', ['大卫', '麦克', '都不漂亮']],
+              ],
+            },
+            {
+              passage: '今天早上妈妈做了早饭，有面包、鸡蛋和牛奶。弟弟吃得很快，十分钟就吃完了。我起得比弟弟晚，所以出门的时候已经七点半了。妈妈让我路上慢点儿走，别跑得太快。',
+              questions: [
+                ['弟弟用了多长时间吃完早饭？', ['五分钟', '十分钟', '半小时']],
+                ['谁起得更早？', ['弟弟', '“我”', '一样早']],
+                ['妈妈对“我”说了什么？', ['快点儿跑', '路上慢点儿走', '别吃早饭了']],
+              ],
+            },
+          ],
+          ordering: [
+            '比 / 今天 / 昨天 / 冷得多',
+            '汉语 / 说得 / 她 / 非常 / 好',
+            '我 / 写完 / 作业 / 已经 / 了',
+            '不要 / 看电视 / 太晚 / 了 / 晚上',
+            '听懂 / 老师 / 我 / 的话 / 没',
+          ],
+          translations: [
+            'Today is much hotter than yesterday.',
+            'She speaks Chinese very well.',
+            'Have you finished writing your homework?',
+            'I did not understand what the teacher said.',
+            'Stop playing with your phone; it is time to sleep.',
+          ],
+          openQuestions: [
+            '你觉得汉语和英语比，哪个更难？为什么？',
+            '在你的朋友中，谁唱歌或者运动做得最好？请介绍一下。',
+            '你每天晚上几点写完作业？写完作业以后一般做什么？',
+          ],
+        },
+
+        hsk3_l1_4: {
+          level: 3,
+          title: 'HSK3 第1—4课',
+          mc: [
+            ['周末你有什么（ ）？我们一起去看电影好吗？', ['打算', '照顾', '关心', '影响']],
+            ['快要考试了，我这几天每天晚上都在认真（ ）课文。', ['复习', '搬', '换', '借']],
+            ['外面好像快下雨了，你出门的时候记得带一把（ ）。', ['伞', '楼', '盘子', '空调']],
+            ['他最近吃得太多，又不爱运动，所以越来越（ ）了。', ['胖', '瘦', '短', '旧']],
+            ['妈妈出差了，这几天都是爸爸在家（ ）我和弟弟。', ['照顾', '打算', '检查', '解决']],
+            ['（ ）学习汉语以外，大卫还非常喜欢中国书法。', ['除了', '如果', '因为', '虽然']],
+            ['周末我把房间打扫得很干净，还去超市买了水果准备迎接（ ）。', ['客人', '司机', '邻居', '同事']],
+            ['这个城市变化真大，高楼大厦（ ）多。', ['越来越', '一边', '又', '更']],
+            ['小王工作非常（ ），经理和同事都很满意。', ['认真', '容易', '奇怪', '生气']],
+            ['上个月我们家刚（ ）到新房子里，离地铁站很近。', ['搬', '拿', '放', '带']],
+          ],
+          tf: [
+            ['除了周六上午要去图书馆复习以外，周日我没什么安排。', '“我”周六上午要去图书馆。'],
+            ['虽然刚搬来这个小区不久，但邻居们都非常热情。', '邻居们不太友好。'],
+            ['小李一边听音乐，一边做晚饭，心情非常好。', '小李在做晚饭的时候听音乐。'],
+            ['为了准备下周的演讲比赛，小美每天都练习到晚上十点。', '小美准备得非常认真。'],
+            ['夏天到了，天气越来越热，房间里不开空调简直受不了。', '现在天气很凉快。'],
+          ],
+          matchingOptions: [
+            ['A', '我打算先在家复习功课，下午去公园散步。'],
+            ['B', '谢谢提醒，我这就去拿一把伞。'],
+            ['C', '刚搬过去，房间比以前大了不少。'],
+            ['D', '除了英语以外，她还会说汉语和法语。'],
+            ['E', '别担心，我弟弟非常听话，很好照顾。'],
+          ],
+          matching: [
+            ['周末你有什么打算？'],
+            ['外面阴天了，一会儿可能会下雨。'],
+            ['你们家已经搬到新房子里了吗？'],
+            ['安娜会说几种外语？'],
+            ['你一个人在家照顾弟弟累不累？'],
+          ],
+          wordBank: ['打算', '复习', '除了', '越来越', '认真'],
+          fillBlank: [
+            '________唱歌以外，她还很擅长弹钢琴。',
+            '听说你今年夏天________去南方旅游，是真的吗？',
+            '时间过得真快，天气________暖和了。',
+            '考试之前一定要好好________生词和语法。',
+            '不管做什么事情，我们都应该态度________。',
+          ],
+          reading: [
+            {
+              passage: '上个周末，小王帮朋友小李搬了家。小李的新家在地铁站旁边，虽然房间比以前稍微小一点儿，但是非常安静，而且去公司上班方便多了。搬完家以后，小李亲自做了几个拿手菜请小王吃饭，两个人聊得非常开心。',
+              questions: [
+                ['小李的新家有什么优点？', ['离地铁站近且安静', '房间特别大', '房租最便宜']],
+                ['搬完家以后他们做了什么？', ['去看电影', '在家里做饭吃', '去逛商场']],
+              ],
+            },
+            {
+              passage: '安娜来中国学习汉语已经一年多了。刚来的时候，她觉得汉字太难写，常常记不住。后来她每天坚持写半个小时汉字，还经常和中国朋友聊天。现在她的汉语水平越来越高，除了日常交流没有问题以外，还能看懂简单的中文报纸了。',
+              questions: [
+                ['安娜刚来中国时觉得什么最难？', ['发音', '写汉字', '听不懂']],
+                ['安娜是怎么提高汉语水平的？', ['每天坚持写字和聊天', '只看中文电影', '很少说话']],
+                ['安娜现在的汉语怎么样？', ['进步非常大', '还是听不懂', '只能说几句话']],
+              ],
+            },
+          ],
+          ordering: [
+            '打算 / 我 / 周末 / 去 / 图书馆 / 复习',
+            '以外 / 除了 / 汉语 / 他 / 还 / 喜欢 / 音乐',
+            '天气 / 越来越 / 最近 / 暖和 / 了',
+            '照顾 / 妈妈 / 在家 / 认真 / 小猫',
+            '一边 / 听歌 / 一边 / 姐姐 / 做饭',
+          ],
+          translations: [
+            'What are your plans for this weekend?',
+            'Besides studying Chinese, I also like playing basketball.',
+            'The weather is getting warmer and warmer.',
+            'Remember to bring an umbrella when you go out.',
+            'He studies very seriously before every exam.',
+          ],
+          openQuestions: [
+            '你这个周末有什么打算？你会和谁一起过？',
+            '除了学习中文以外，你平时还有什么兴趣爱好？',
+            '你觉得自己最近在哪一方面进步越来越快？为什么？',
+          ],
+        },
+
+        hsk4_l1_4: {
+          level: 4,
+          title: 'HSK4 第1—4课',
+          mc: [
+            ['虽然我们认识的时间不长，但他给我留下了非常深刻的（ ）。', ['印象', '结果', '原因', '态度']],
+            ['两个人能不能成为好朋友，主要看（ ）合不合适。', ['性格', '法律', '工资', '经验']],
+            ['王经理平时说话非常（ ），大家都很喜欢听他开会。', ['幽默', '严格', '紧张', '后悔']],
+            ['我以为这件衬衫是他买的，（ ）是他妻子送给他的生日礼物。', ['原来', '本来', '既然', '于是']],
+            ['这项工作（ ）需要专业知识，而且需要很强的沟通能力。', ['不仅', '即使', '无论', '只要']],
+            ['（ ）明天下大雨，我们也要按时到达比赛现场。', ['即使', '因为', '既然', '除了']],
+            ['作为团队的负责人，遇到问题时不能逃避，应该勇敢承担（ ）。', ['责任', '脾气', '麻烦', '意见']],
+            ['由于报名人数太多，公司决定把这次（ ）的截止时间延长三天。', ['招聘', '采访', '调查', '聚会']],
+            ['找工作时不要只看待遇，还要考虑这个岗位是否（ ）自己的发展。', ['适合', '适应', '满意', '符合']],
+            ['刚换到新环境时难免有些不习惯，过一段时间慢慢就能（ ）了。', ['适应', '适合', '接受', '习惯于']],
+          ],
+          tf: [
+            ['陈先生虽然工作十分忙碌，但每个周末都会抽出时间陪家人散步聊天。', '陈先生很重视陪伴家人。'],
+            ['这次面试中，小赵因为过于紧张，没有充分发挥出平时的专业水平。', '小赵在面试中发挥得非常出色。'],
+            ['林小姐性格开朗、待人真诚，不仅同事喜欢她，客户对她的评价也很高。', '林小姐在公司里人缘很好。'],
+            ['原定周五提交的项目报告，因为需要补充最新数据，推迟到了下周一。', '项目报告必须在本周五交。'],
+            ['真正的好朋友，即使平时联系不多，在你需要帮助时也一定会伸出援手。', '联系不多的人就不可能是好朋友。'],
+          ],
+          matchingOptions: [
+            ['A', '他不仅专业能力强，而且非常有责任心。'],
+            ['B', '原来如此，我还以为你们早就认识了呢。'],
+            ['C', '主要是工作压力太大，而且发展空间有限。'],
+            ['D', '别紧张，只要做好充分准备，一定没问题。'],
+            ['E', '大概需要一两个月，慢慢熟悉流程就好了。'],
+          ],
+          matching: [
+            ['你为什么对这位新同事印象这么好？'],
+            ['我们其实是上周参加培训时才认识的。'],
+            ['小刘为什么决定辞去原来的工作？'],
+            ['明天上午就要参加终面了，我心里特别没底。'],
+            ['你觉得新人一般多久才能适应这里的工作节奏？'],
+          ],
+          wordBank: ['印象', '原来', '不仅', '责任', '适应'],
+          fillBlank: [
+            '第一次去杭州旅游，西湖的美景给我留下了难以忘怀的________。',
+            '这座博物馆________收藏丰富，而且建筑风格独特。',
+            '我到处找钥匙，________它一直在我的外套口袋里。',
+            '刚到国外留学时，首先要学会________当地的饮食和生活习惯。',
+            '每个公民都应当遵守交通规则，对自己的安全负起________。',
+          ],
+          reading: [
+            {
+              passage: '很多人认为，找工作最重要的是薪水高、假期多。然而，一项针对职场人的调查显示，工作五年以后，人们更看重的是团队氛围、个人成长空间以及工作带来的成就感。如果一份工作仅仅收入不错，却让人每天都感到压抑和无聊，大多数人最终还是会选择离开。',
+              questions: [
+                ['工作五年后，职场人更看重什么？', ['个人成长与团队氛围', '只需要薪水高', '公司离家远近']],
+                ['根据短文，什么情况下人们容易选择离职？', ['同事太幽默', '工作压抑且无聊', '假期太长']],
+              ],
+            },
+            {
+              passage: '在人际交往中，第一印象固然重要，但真正决定一段关系能否长久的，往往是相处过程中的细节。比如，别人说话时是否认真倾听，答应过的事是否按时做到，遇到分歧时是否愿意换位思考。这些看似普通的小事，恰恰最能体现一个人的修养与诚意。',
+              questions: [
+                ['作者认为决定关系长久的关键是什么？', ['华丽的外表', '相处中的细节', '初次见面的礼貌']],
+                ['文中提到了哪种良好的交往习惯？', ['认真倾听他人说话', '总是坚持己见', '尽量避免交流']],
+                ['这段话主要想告诉我们什么？', ['第一印象毫无用处', '细节体现修养与诚意', '朋友之间不需要约定']],
+              ],
+            },
+          ],
+          ordering: [
+            '给我 / 他 / 留下了 / 深刻的 / 非常 / 印象',
+            '不仅 / 这份工作 / 待遇好 / 而且 / 有发展空间',
+            '即使 / 遇到困难 / 我们 / 也 / 不要放弃',
+            '应该 / 每个人 / 对自己的选择 / 承担责任',
+            '原来 / 这件事 / 并没有 / 想象的 / 那么复杂',
+          ],
+          translations: [
+            'He left a very deep impression on everyone at the meeting.',
+            'This position not only requires experience, but also a strong sense of responsibility.',
+            'Even if the task is difficult, we will finish it on time.',
+            'It turned out that we graduated from the same university.',
+            'It took me about a month to adapt to the new working environment.',
+          ],
+          openQuestions: [
+            '在你看来，选择一份理想的工作时，最重要的三个因素是什么？请说明理由。',
+            '请介绍一位给你留下深刻印象的朋友或老师，谈谈他/她的性格特点。',
+            '当你进入一个全新的学习或工作环境时，通常如何帮助自己更快地适应？',
+          ],
+        },
+      };
+
+      // Level-appropriate dynamic banks for any custom HSK 1-6 lesson query
+      const LEVEL_FALLBACK_BANKS = {
+        1: () => EXAM_TEMPLATES.hsk1_l9,
+        2: () => EXAM_TEMPLATES.hsk2_l1_4,
+        3: () => EXAM_TEMPLATES.hsk3_l1_4,
+        4: () => EXAM_TEMPLATES.hsk4_l1_4,
+        5: () => ({
+          level: 5,
+          title: 'HSK5 阶段练习',
+          mc: [
+            ['面对突如其来的变化，他依然保持着冷静，没有丝毫（ ）。', ['慌张', '温和', '谦虚', '大方']],
+            ['经过反复实验，科研团队终于（ ）了这项困扰多年的技术难题。', ['克服', '防止', '避免', '拒绝']],
+            ['这篇文章逻辑严密、观点鲜明，读完之后令人深受（ ）。', ['启发', '安慰', '鼓励', '赞美']],
+            ['在保护传统文化的同时，我们也应当积极（ ）现代设计理念。', ['吸收', '消化', '保存', '收集']],
+            ['（ ）目前的数据来看，今年下半年的市场需求将会稳步回升。', ['从', '据', '按', '凭']],
+            ['他一贯注重细节，对每一个方案都要反复推敲，从不（ ）。', ['马虎', '诚恳', '勤劳', '踏实']],
+            ['城市交通拥堵问题之所以难以根治，与私家车数量急剧增加（ ）。', ['密切相关', '理所当然', '微不足道', '截然不同']],
+            ['虽然这次演讲比赛没有拿到第一名，但积累的经验却十分（ ）。', ['宝贵', '昂贵', '华丽', '丰富']],
+            ['为了保证工程质量，监理部门对所有建筑材料进行了严格的（ ）。', ['检验', '浏览', '体会', '回忆']],
+            ['只要坚持不懈地朝着目标努力，总有一天会实现自己的（ ）。', ['理想', '幻想', '猜测', '印象']],
+          ],
+          tf: [
+            ['近年来，绿色出行逐渐成为市民日常生活中的重要选择，骑行和公共交通的比例持续上升。', '越来越多的人选择环保的出行方式。'],
+            ['小陈虽然工作经验不算丰富，但学习能力极强，短短三个月就能独立负责核心模块。', '小陈上手新工作的速度很慢。'],
+            ['阅读不仅能够拓宽知识面，更重要的是能帮助我们在喧嚣的生活中保持独立思考。', '作者认为阅读有助于培养独立思考能力。'],
+            ['此次展览原计划持续两周，但由于观众反响热烈，主办方决定将其延期至月底。', '展览因为参观人数太少而提前结束了。'],
+            ['在团队协作中，倾听不同意见往往比急于表达自己的观点更有价值。', '团队合作中应当善于听取他人建议。'],
+          ],
+          matchingOptions: [
+            ['A', '确实如此，只有亲身实践才能真正发现问题所在。'],
+            ['B', '我觉得关键在于明确优先级，先把核心任务落到实处。'],
+            ['C', '主要是因为当地气候温和，而且文化底蕴十分深厚。'],
+            ['D', '别急，我们先把现有资料系统整理一遍再做决定。'],
+            ['E', '总体进展很顺利，目前只剩下最后的测试环节了。'],
+          ],
+          matching: [
+            ['新项目的研发进度目前怎么样了？'],
+            ['任务这么多，你平时是如何高效安排时间的？'],
+            ['为什么这座古镇每年都能吸引这么多游客？'],
+            ['关于下季度的推广方案，大家意见还不太统一。'],
+            ['纸上谈兵终究不够，还是要多去一线调研。'],
+          ],
+          wordBank: ['克服', '启发', '宝贵', '密切相关', '马虎'],
+          fillBlank: [
+            '这部纪录片从全新的视角探讨了人与自然的关系，给了观众很多________。',
+            '只要大家团结一致，就一定能够________眼前的困难。',
+            '对待财务报表必须严谨认真，绝不能有半点________。',
+            '良好的睡眠质量与白天的专注力________。',
+            '青年时期的每一次挫折，回头看都是人生中十分________的财富。',
+          ],
+          reading: [
+            {
+              passage: '在信息高度发达的时代，人们每天都会接触到海量碎片化资讯。表面上看，我们获取知识的渠道比过去便捷得多，但如果不加筛选地被动接收，反而容易产生信息焦虑，削弱深度阅读与系统思考的能力。因此，学会做“信息减法”，定期沉淀与反思，显得尤为重要。',
+              questions: [
+                ['碎片化资讯过多可能带来什么问题？', ['削弱深度思考能力', '让人完全无法获取新闻', '提高所有人的专注力']],
+                ['作者建议我们怎么做？', ['学会筛选信息并定期反思', '彻底停止使用互联网', '每天阅读更多短视频']],
+              ],
+            },
+            {
+              passage: '老街改造一直是城市更新中的难题。如果全部推倒重建，城市就会失去独特的历史记忆；如果完全维持原样，又难以满足现代居民的生活需求。近年来，许多城市尝试“微更新”模式，在保留原有建筑风貌的基础上，完善基础设施并引入文创空间，让老街重新焕发了生机。',
+              questions: [
+                ['把老街全部推倒重建有什么弊端？', ['会失去历史记忆', '改造成本过低', '建筑过于陈旧']],
+                ['“微更新”模式的特点是什么？', ['只建高楼大厦', '保留风貌并改善功能', '禁止居民继续居住']],
+                ['短文对“微更新”模式的态度是怎样的？', ['肯定与赞赏', '坚决反对', '毫无看法']],
+              ],
+            },
+          ],
+          ordering: [
+            '经过 / 科研人员 / 克服了 / 不懈努力 / 技术难关',
+            '习惯 / 良好 / 与 / 身体健康 / 密切相关',
+            '这部作品 / 读完之后 / 令人 / 深受启发',
+            '应当 / 我们 / 在传承中 / 积极 / 吸收创新元素',
+            '面对 / 突如其来的挑战 / 保持冷静 / 至关重要',
+          ],
+          translations: [
+            'Only by staying calm can we overcome unexpected difficulties.',
+            'This speech gave all the listeners great inspiration.',
+            'Good living habits are closely related to physical health.',
+            'We must not be careless when dealing with important data.',
+            'Every failure is a valuable lesson on the path to growth.',
+          ],
+          openQuestions: [
+            '在信息爆炸的时代，你是如何筛选信息并保持深度阅读习惯的？',
+            '谈谈你经历过的一次困难或挑战，以及你是如何克服它的。',
+            '在城市发展中，你认为应该如何平衡现代化建设与历史文化保护？',
+          ],
+        }),
+        6: () => ({
+          level: 6,
+          title: 'HSK6 阶段练习',
+          mc: [
+            ['面对错综复杂的行业变局，企业唯有审时度势、不断革新，方能在激烈竞争中（ ）。', ['立于不败之地', '置之不理', '半途而废', '小题大做']],
+            ['这篇学术论文旁征博引、论证严密，其独到见解在学界引起了广泛（ ）。', ['反响', '反应', '反映', '反馈']],
+            ['在推进政策落地的过程中，必须充分调研基层实情，切忌（ ）。', ['一刀切', '一举两得', '一帆风顺', '一目了然']],
+            ['这位老匠人几十年如一日潜心钻研木雕技艺，其（ ）的精神令人肃然起敬。', ['精益求精', '敷衍了事', '急功近利', '随波逐流']],
+            ['随着跨学科研究的深入，不同领域之间的壁垒正被逐步（ ）。', ['打破', '破坏', '拆散', '阻断']],
+            ['他在辩论中条理清晰、言辞犀利，几句话便指出了对方论点的（ ）所在。', ['症结', '结局', '结果', '症状']],
+            ['艺术创作既需要扎根现实生活的深厚积淀，又离不开天马行空的（ ）。', ['想象力', '执行力', '约束力', '凝聚力']],
+            ['面对公众质疑，相关部门第一时间公布详实数据，迅速（ ）了不实传言。', ['澄清', '辩解', '隐瞒', '推卸']],
+            ['这项环保倡议并非权宜之计，而是着眼于生态平衡的（ ）之策。', ['长远', '短暂', '局部', '偶然']],
+            ['历史经验反复证明，任何忽视客观规律的做法最终都将（ ）。', ['事与愿违', '顺理成章', '如愿以偿', '水到渠成']],
+          ],
+          tf: [
+            ['人工智能的普及固然大幅提升了生产效率，但同时也对传统就业结构和伦理规范提出了前所未有的挑战。', '人工智能的发展既带来机遇也伴随挑战。'],
+            ['真正的创新往往诞生于对常识的审慎质疑，而非对既有经验的盲目附和。', '盲目服从既有经验最容易催生重大创新。'],
+            ['在快节奏的现代社会中，适度放慢脚步、回归内心秩序，反而能够积蓄更持久的前行力量。', '作者认可适度放慢节奏的积极意义。'],
+            ['这部历史剧之所以口碑极佳，很大程度上归功于主创团队对服饰、礼仪和史实的严谨考据。', '该剧因随意改编历史细节而受到好评。'],
+            ['跨文化交流的深层价值，在于通过理解他者来重新审视自身文化，从而达成“美美与共”的境界。', '跨文化交流有助于深化对自身文化的认知。'],
+          ],
+          matchingOptions: [
+            ['A', '的确，脱离实际的盲目扩张往往会埋下巨大隐患。'],
+            ['B', '关键在于建立透明高效的沟通机制，及时回应社会关切。'],
+            ['C', '正所谓“兼听则明”，多维度听取专业意见才能减少决策偏差。'],
+            ['D', '不仅如此，传统工艺与现代审美的融合也开辟了全新的消费场景。'],
+            ['E', '这需要长期的制度保障与观念转变，不可能一蹴而就。'],
+          ],
+          matching: [
+            ['危机公关中最核心的原则是什么？'],
+            ['为什么近年来“国潮”文创能够持续走红？'],
+            ['如何才能避免重大决策出现“一言堂”现象？'],
+            ['推动整个行业实现绿色转型是不是很快就能见效？'],
+            ['很多初创公司失败，并非缺少资金，而是急于求成。'],
+          ],
+          wordBank: ['精益求精', '澄清', '症结', '反响', '事与愿违'],
+          fillBlank: [
+            '唯有找准问题的________所在，才能对症下药，彻底化解矛盾。',
+            '官方声明及时发布后，成功________了网络上的诸多误解。',
+            '如果不顾实际承载能力盲目追求速度，最终只会________。',
+            '正是凭借对每一道工序________的执着，该品牌才赢得了全球消费者的信赖。',
+            '新修订的保护条例颁布以来，在社会各界引发了热烈________。',
+          ],
+          reading: [
+            {
+              passage: '在当代社会，“效率至上”几乎成为衡量一切事务的隐性标尺。然而，当这种思维方式过度渗透到教育、艺术乃至人际关系中时，便会催生普遍的功利化倾向。教育本应是激发好奇心与塑造健全人格的漫长过程，若只追求短期可量化的分数与产出，不仅会扼杀创造力，更会让人在无休止的追赶中迷失自我。',
+              questions: [
+                ['作者认为过度追求效率会给教育带来什么后果？', ['扼杀创造力并导致功利化', '显著提升学生的幸福感', '彻底消除学习压力']],
+                ['文中强调教育的本质应包含什么？', ['只看重短期分数', '激发好奇心与塑造人格', '完全取消一切考核']],
+              ],
+            },
+            {
+              passage: '语言不仅是交流思想的工具，更是承载民族记忆与思维方式的活化石。近年来，随着全球化进程加快，部分地方方言面临使用人群锐减的困境。保护方言并非排斥通用语的普及，而是为了维护文化生态的多样性。通过数字档案馆记录语音资料、在年轻群体中鼓励方言文创表达，正成为延续地方文脉的有效途径。',
+              questions: [
+                ['作者为什么主张保护地方方言？', ['为了取代通用语', '为了维护文化生态多样性', '因为方言比通用语更简单']],
+                ['文中提到了哪项保护方言的具体举措？', ['建立数字语音档案馆', '禁止使用通用语', '限制人口流动']],
+                ['本文的核心主旨是什么？', ['语言变化无需干预', '在普及通用语的同时积极保护方言文化', '方言注定会完全消失']],
+              ],
+            },
+          ],
+          ordering: [
+            '唯有 / 找准 / 问题的症结 / 才能 / 提出切实可行的方案',
+            '相关部门 / 第一时间 / 澄清了 / 不实传言 / 公布数据',
+            '盲目追求速度 / 若 / 违背客观规律 / 往往会 / 事与愿违',
+            '这位学者 / 精益求精的治学态度 / 在业界 / 赢得了广泛赞誉',
+            '跨文化交流 / 不仅 / 增进了理解 / 而且 / 拓展了彼此的视野',
+          ],
+          translations: [
+            'Only by identifying the root cause of the problem can we solve it effectively.',
+            'The spokesperson promptly clarified the misunderstanding with verified data.',
+            'Ignoring objective laws in pursuit of quick results often backfires.',
+            'Her spirit of constantly striving for perfection earned widespread respect.',
+            'Protecting dialects is essential for preserving cultural diversity.',
+          ],
+          openQuestions: [
+            '在人工智能迅速发展的背景下，你认为人类最不可替代的核心能力是什么？请结合实例阐述。',
+            '有人说“快节奏时代更需要工匠精神”，你是否同意这一观点？请谈谈你的看法。',
+            '在全球化与本土文化交融的今天，我们应如何更好地传承与创新传统文化？',
+          ],
+        }),
+      };
+
+      // DOM References
+      const brandHomeBtn = document.getElementById('brand-home-btn');
+      const navBackBuilderBtn = document.getElementById('nav-back-builder-btn');
+      const openHistoryBtn = document.getElementById('open-history-btn');
+      const historyCountBadge = document.getElementById('history-count-badge');
+
+      // Home Builder DOM
+      const homeView = document.getElementById('home-view');
+      const levelGrid = document.getElementById('level-grid');
+      const modeSingleBtn = document.getElementById('mode-single-btn');
+      const modeRangeBtn = document.getElementById('mode-range-btn');
+      const singleLessonPanel = document.getElementById('single-lesson-panel');
+      const rangeLessonPanel = document.getElementById('range-lesson-panel');
+      const singleDecBtn = document.getElementById('single-dec-btn');
+      const singleIncBtn = document.getElementById('single-inc-btn');
+      const singleLessonInput = document.getElementById('single-lesson-input');
+      const rangeStartInput = document.getElementById('range-start-input');
+      const rangeEndInput = document.getElementById('range-end-input');
+      const customTitleInput = document.getElementById('custom-title-input');
+      const builderPinyinToggle = document.getElementById('builder-pinyin-toggle');
+      const builderPinyinSub = document.getElementById('builder-pinyin-sub');
+      const generateExamBtn = document.getElementById('generate-exam-btn');
+      const recentExamsSection = document.getElementById('recent-exams-section');
+      const recentExamsGrid = document.getElementById('recent-exams-grid');
+      const recentViewAllBtn = document.getElementById('recent-view-all-btn');
+
+      // Studio View DOM
+      const studioView = document.getElementById('studio-view');
+      const studioBackBtn = document.getElementById('studio-back-btn');
+      const studioDocTitle = document.getElementById('studio-doc-title');
+      const studioPinyinToggle = document.getElementById('studio-pinyin-toggle');
+      const studioCopyBtn = document.getElementById('studio-copy-btn');
+      const studioWordBtn = document.getElementById('studio-word-btn');
+      const studioPdfBtn = document.getElementById('studio-pdf-btn');
+      const paperSheetContainer = document.getElementById('paper-sheet-container');
+
+      // History Drawer DOM
+      const historyBackdrop = document.getElementById('history-backdrop');
+      const historyDrawer = document.getElementById('history-drawer');
+      const closeHistoryBtn = document.getElementById('close-history-btn');
+      const historyList = document.getElementById('history-list');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
+      const toastPill = document.getElementById('toast-pill');
+
+      // App State
+      let selectedLevel = 1;
+      let lessonMode = 'single'; // 'single' | 'range'
+      let titleManuallyEdited = false;
+      let currentExam = null;
+      let historyItems = [];
+      let toastTimer = null;
+      let clearConfirmTimer = null;
+      let awaitingClearConfirm = false;
+
+      // Chinese word segmenter for micro-spacing
+      const zhWordSegmenter =
+        typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+          ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+          : null;
+
+      /**
+       * Show floating toast feedback
+       */
+      function showToast(message) {
+        clearTimeout(toastTimer);
+        toastPill.textContent = message;
+        toastPill.classList.remove('opacity-0', 'translate-y-2');
+        toastPill.classList.add('opacity-100', 'translate-y-0');
+        toastTimer = setTimeout(() => {
+          toastPill.classList.remove('opacity-100', 'translate-y-0');
+          toastPill.classList.add('opacity-0', 'translate-y-2');
+        }, 2300);
+      }
+
+      /**
+       * Escape HTML entities safely
+       */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Convert integer (1-20) to standard Chinese lesson numeral (e.g. 9 -> 九)
+       */
+      function intToChineseLesson(n) {
+        const digits = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+        const num = Math.max(1, Math.min(20, parseInt(n, 10) || 1));
+        if (num < 10) return digits[num];
+        if (num === 10) return '十';
+        if (num < 20) return '十' + digits[num - 10];
+        return '二十';
+      }
+
+      /**
+       * Check if a character is a CJK Unified Ideograph
+       */
+      function isHanChar(ch) {
+        return /[\u4e00-\u9fff]/.test(ch);
+      }
+
+      /**
+       * Default Pinyin rule: HSK 1-3 true, HSK 4-6 false
+       */
+      function shouldShowPinyinByDefault(level) {
+        const lvl = Number(level || 2);
+        return lvl >= 1 && lvl <= 3;
+      }
+
+      /**
+       * Build character-level Pinyin list via pinyin-pro
+       */
+      function buildCharPinyinList(text) {
+        const chars = Array.from(text);
+        try {
+          if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+            const arr = window.pinyinPro.pinyin(text, {
+              type: 'array',
+              toneType: 'symbol',
+              nonZh: 'spaced',
+            });
+            if (Array.isArray(arr) && arr.length === chars.length) {
+              return arr;
+            }
+            const hanOnly = chars.filter(isHanChar).join('');
+            const hanPy = window.pinyinPro.pinyin(hanOnly, {
+              type: 'array',
+              toneType: 'symbol',
+            });
+            let idx = 0;
+            return chars.map((ch) => (isHanChar(ch) ? (hanPy[idx++] || '') : ''));
+          }
+        } catch (err) {
+          console.warn('Pinyin alignment fallback:', err);
+        }
+        return chars.map(() => '');
+      }
+
+      /**
+       * Segment text into words for Chinese micro-spacing
+       */
+      function segmentWithWordGaps(text) {
+        if (zhWordSegmenter) {
+          return Array.from(zhWordSegmenter.segment(text)).map((s) => s.segment);
+        }
+        return Array.from(text);
+      }
+
+      /**
+       * Annotate Chinese text with tone-marked Pinyin and word micro-spacing
+       * mode: 'html' | 'word'
+       */
+      function annotateText(text, showPinyin, mode) {
+        if (!text) return '';
+        const str = String(text);
+        const charPinyins = showPinyin ? buildCharPinyinList(str) : null;
+        const segments = segmentWithWordGaps(str);
+
+        let charOffset = 0;
+        let out = '';
+
+        for (let sIdx = 0; sIdx < segments.length; sIdx++) {
+          const seg = segments[sIdx];
+          const segChars = Array.from(seg);
+          const segHasHan = segChars.some(isHanChar);
+
+          for (let cIdx = 0; cIdx < segChars.length; cIdx++) {
+            const ch = segChars[cIdx];
+            const py = charPinyins ? charPinyins[charOffset] : '';
+            charOffset++;
+
+            if (showPinyin && isHanChar(ch) && py) {
+              if (mode === 'word') {
+                out += `<ruby><rb>${escapeHtml(ch)}</rb><rp>(</rp><rt style="font-size:10pt;font-family:Arial,sans-serif;color:#334155;">${escapeHtml(py)}</rt><rp>)</rp></ruby>`;
+              } else {
+                out += `<span class="py-unit"><span class="py-rt">${escapeHtml(py)}</span><span class="py-hz">${escapeHtml(ch)}</span></span>`;
+              }
+            } else {
+              out += escapeHtml(ch);
+            }
+          }
+
+          if (segHasHan && sIdx < segments.length - 1) {
+            const nextSeg = segments[sIdx + 1];
+            const nextHasHan = Array.from(nextSeg).some(isHanChar);
+            if (nextHasHan) {
+              if (mode === 'word') {
+                out += '<span style="font-size:5pt;">&nbsp;</span>';
+              } else {
+                out += '<span class="word-gap"></span>';
+              }
+            }
+          }
+        }
+
+        return out;
+      }
+
+      /**
+       * Inline Pinyin helper for plain text clipboard copy
+       */
+      function plainTextWithPinyin(text, showPinyin) {
+        if (!showPinyin) return text;
+        try {
+          if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+            const py = window.pinyinPro.pinyin(text, { toneType: 'symbol' });
+            return `${text}（${py}）`;
+          }
+        } catch (_) {}
+        return text;
+      }
+
+      /**
+       * Compute default concise exam title based on current builder state
+       */
+      function computeAutoTitle() {
+        if (lessonMode === 'single') {
+          const n = Math.max(1, Math.min(20, parseInt(singleLessonInput.value, 10) || 1));
+          return `HSK${selectedLevel} 第${intToChineseLesson(n)}课`;
+        }
+        let s = Math.max(1, Math.min(20, parseInt(rangeStartInput.value, 10) || 1));
+        let e = Math.max(1, Math.min(20, parseInt(rangeEndInput.value, 10) || s));
+        if (e < s) e = s;
+        return s === e ? `HSK${selectedLevel} 第${intToChineseLesson(s)}课` : `HSK${selectedLevel} 第${s}—${e}课`;
+      }
+
+      /**
+       * Sync live title input if user hasn't manually typed a custom override
+       */
+      function syncAutoTitle() {
+        if (!titleManuallyEdited) {
+          customTitleInput.value = computeAutoTitle();
+        }
+      }
+
+      /**
+       * Resolve exam content from level & lesson span
+       */
+      function buildExamObject(level, startLesson, endLesson, title, showPinyin) {
+        let template = null;
+
+        if (level === 1 && startLesson === 8 && endLesson === 8) {
+          template = EXAM_TEMPLATES.hsk1_l8;
+        } else if (level === 1 && startLesson === 9 && endLesson === 9) {
+          template = EXAM_TEMPLATES.hsk1_l9;
+        } else if (level === 2 && startLesson >= 1 && endLesson <= 4) {
+          template = EXAM_TEMPLATES.hsk2_l1_4;
+        } else if (level === 2 && startLesson >= 5 && endLesson <= 8) {
+          template = EXAM_TEMPLATES.hsk2_l5_8;
+        } else if (level === 2 && startLesson >= 9 && endLesson <= 12) {
+          template = EXAM_TEMPLATES.hsk2_l9_12;
+        } else if (level === 3 && startLesson >= 1 && endLesson <= 4) {
+          template = EXAM_TEMPLATES.hsk3_l1_4;
+        } else if (level === 4 && startLesson >= 1 && endLesson <= 4) {
+          template = EXAM_TEMPLATES.hsk4_l1_4;
+        } else {
+          const factory = LEVEL_FALLBACK_BANKS[level] || LEVEL_FALLBACK_BANKS[2];
+          template = factory();
+        }
+
+        return {
+          ...JSON.parse(JSON.stringify(template)),
+          id: 'exam_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          createdAt: Date.now(),
+          level,
+          startLesson,
+          endLesson,
+          title: (title || '').trim() || computeAutoTitle(),
+          showPinyin: Boolean(showPinyin),
+        };
+      }
+
+      /**
+       * Build Clean A4 Exam HTML (used for Studio WYSIWYG, PDF Export, and Word Export)
+       */
+      function buildA4SheetHtml(exam, showPinyin, mode) {
+        const py = (t) => annotateText(t, showPinyin, mode);
+        const pyAlways = (t) => annotateText(t, true, mode);
+        const bodyLineHeight = '1.15';
+        let rCounter = 26;
+
+        return `
+          <div style="font-family: 'DFKai-SB', '标楷体', 'BiauKai', 'Kaiti SC', 'STKaiti', 'KaiTi', 'LXGW WenKai', serif; font-size: 14pt; line-height: ${bodyLineHeight}; letter-spacing: 0.05em; color: #0f172a; background: #ffffff;">
+            <div style="text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 12px; margin-bottom: 18px;">
+              <h1 style="font-size: 20pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">${escapeHtml(exam.title)}</h1>
+              <div style="font-size: 13pt; color: #334155; line-height: 1.15;">姓名：________________   班级：________________</div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">一、${pyAlways('选择题')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Multiple Choice</span></h2>
+              ${exam.mc.map(([q, opts], i) => `
+                <div style="margin-bottom: 8px; page-break-inside: avoid; break-inside: avoid;">
+                  <div style="margin-bottom: 3px;">${i + 1}. ${py(q)}</div>
+                  <div style="padding-left: 20px; color: #1e293b;">
+                    A. ${py(opts[0])}  B. ${py(opts[1])}  C. ${py(opts[2])}  D. ${py(opts[3])}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">二、${pyAlways('对或错')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">True or False (√ / ×)</span></h2>
+              ${exam.tf.map(([stmt, check], i) => `
+                <div style="margin-bottom: 8px; page-break-inside: avoid; break-inside: avoid;">
+                  <div style="margin-bottom: 3px;">${11 + i}. ${py(stmt)}</div>
+                  <div style="padding-left: 20px;">★ ${py(check)} （  ）</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">三、${pyAlways('对话配对')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Dialogue Matching</span></h2>
+              <div style="border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; margin-bottom: 8px; page-break-inside: avoid; break-inside: avoid;">
+                ${exam.matchingOptions.map(([letter, text]) => `
+                  <div style="margin-bottom: 4px;"><strong>${escapeHtml(letter)}.</strong> ${py(text)}</div>
+                `).join('')}
+              </div>
+              ${exam.matching.map(([q], i) => `
+                <div style="margin-bottom: 6px; page-break-inside: avoid; break-inside: avoid;">${16 + i}. ${py(q)} （  ）</div>
+              `).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">四、${pyAlways('选词填空')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Fill in the Blanks</span></h2>
+              <div style="border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; margin-bottom: 8px; font-weight: 600;">
+                ${exam.wordBank.map((w) => py(w)).join('  ')}
+              </div>
+              ${exam.fillBlank.map((q, i) => {
+                const text = Array.isArray(q) ? q[0] : q;
+                return `<div style="margin-bottom: 6px; page-break-inside: avoid; break-inside: avoid;">${21 + i}. ${py(text)}</div>`;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">五、${pyAlways('阅读理解')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Reading Comprehension</span></h2>
+              ${exam.reading.map((block, bIdx) => `
+                <div style="margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid;">
+                  <div style="margin-bottom: 6px;"><strong>（${bIdx === 0 ? '一' : '二'}）</strong>${py(block.passage)}</div>
+                  ${block.questions.map(([q, opts]) => {
+                    const num = rCounter++;
+                    return `
+                      <div style="padding-left: 16px; margin-bottom: 6px;">
+                        <div style="margin-bottom: 3px;">${num}. ${py(q)}</div>
+                        <div style="padding-left: 16px; color: #1e293b;">A. ${py(opts[0])}  B. ${py(opts[1])}  C. ${py(opts[2])}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">六、${pyAlways('连词成句')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Sentence Ordering</span></h2>
+              ${exam.ordering.map((tiles, i) => {
+                const text = Array.isArray(tiles) ? tiles[0] : tiles;
+                return `
+                  <div style="margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid;">
+                    <div>${31 + i}. ${py(text)}</div>
+                    <div style="border-bottom: 1px solid #64748b; height: 24px; margin-left: 18px;"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">七、${pyAlways('翻译题')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Translation</span></h2>
+              ${exam.translations.map((eng, i) => {
+                const text = Array.isArray(eng) ? eng[0] : eng;
+                return `
+                  <div style="margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; line-height: 1.15; letter-spacing: 0;">
+                    <div>${36 + i}. ${escapeHtml(text)}</div>
+                    <div style="border-bottom: 1px solid #64748b; height: 24px; margin-left: 18px;"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 8px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">八、${pyAlways('回答问题')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Answer Questions</span></h2>
+              ${exam.openQuestions.map((q, i) => {
+                const text = Array.isArray(q) ? q[0] : q;
+                return `
+                  <div style="margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid;">
+                    <div>${41 + i}. ${py(text)}</div>
+                    <div style="border-bottom: 1px solid #64748b; height: 24px; margin-left: 18px;"></div>
+                    <div style="border-bottom: 1px solid #64748b; height: 24px; margin-left: 18px;"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      /**
+       * Build Plain Text Representation for Copy Action
+       */
+      function buildExamPlainText(exam, showPinyin) {
+        const py = (t) => plainTextWithPinyin(t, showPinyin);
+        const lines = [];
+
+        lines.push(exam.title);
+        lines.push('姓名：______________    班级：______________');
+        lines.push('');
+
+        lines.push('一、选择题 (xuǎn zé tí) — Multiple Choice');
+        exam.mc.forEach(([q, opts], idx) => {
+          lines.push(`${idx + 1}. ${py(q)}`);
+          lines.push(`   A. ${py(opts[0])}    B. ${py(opts[1])}    C. ${py(opts[2])}    D. ${py(opts[3])}`);
+        });
+        lines.push('');
+
+        lines.push('二、对或错 (duì huò cuò) — True or False (√ / ×)');
+        exam.tf.forEach(([stmt, check], idx) => {
+          lines.push(`${11 + idx}. ${py(stmt)}`);
+          lines.push(`   ★ ${py(check)} （  ）`);
+        });
+        lines.push('');
+
+        lines.push('三、对话配对 (duì huà pèi duì) — Dialogue Matching');
+        exam.matchingOptions.forEach(([letter, text]) => {
+          lines.push(`   ${letter}. ${py(text)}`);
+        });
+        exam.matching.forEach(([q], idx) => {
+          lines.push(`${16 + idx}. ${py(q)} （  ）`);
+        });
+        lines.push('');
+
+        lines.push('四、选词填空 (xuǎn cí tián kòng) — Fill in the Blanks');
+        lines.push(`   ${exam.wordBank.map((w) => py(w)).join('  ')}`);
+        exam.fillBlank.forEach((q, idx) => {
+          const text = Array.isArray(q) ? q[0] : q;
+          lines.push(`${21 + idx}. ${py(text)}`);
+        });
+        lines.push('');
+
+        lines.push('五、阅读理解 (yuè dú lǐ jiě) — Reading Comprehension');
+        let rNum = 26;
+        exam.reading.forEach((block, bIdx) => {
+          lines.push(`（${bIdx === 0 ? '一' : '二'}）${py(block.passage)}`);
+          block.questions.forEach(([q, opts]) => {
+            lines.push(`   ${rNum++}. ${py(q)}`);
+            lines.push(`      A. ${py(opts[0])} B. ${py(opts[1])} C. ${py(opts[2])}`);
+          });
+        });
+        lines.push('');
+
+        lines.push('六、连词成句 (lián cí chéng jù) — Sentence Ordering');
+        exam.ordering.forEach((tiles, idx) => {
+          const text = Array.isArray(tiles) ? tiles[0] : tiles;
+          lines.push(`${31 + idx}. ${py(text)}`);
+          lines.push('   __________________________________________________');
+        });
+        lines.push('');
+
+        lines.push('七、翻译题 (fān yì tí) — Translation');
+        exam.translations.forEach((eng, idx) => {
+          const text = Array.isArray(eng) ? eng[0] : eng;
+          lines.push(`${36 + idx}. ${text}`);
+          lines.push('   __________________________________________________');
+        });
+        lines.push('');
+
+        lines.push('八、回答问题 (huí dá wèn tí) — Answer Questions');
+        exam.openQuestions.forEach((q, idx) => {
+          const text = Array.isArray(q) ? q[0] : q;
+          lines.push(`${41 + idx}. ${py(text)}`);
+          lines.push('   __________________________________________________');
+          lines.push('   __________________________________________________');
+        });
+
+        return lines.join('\n');
+      }
+
+      /**
+       * Clipboard copy via iframe-safe execCommand
+       */
+      function copyTextToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          console.warn('Copy failed:', err);
+        }
+        document.body.removeChild(ta);
+        showToast(ok ? '已复制完整试卷文本' : '复制失败，请手动选中复制');
+      }
+
+      /**
+       * Export directly to A4 PDF via html2pdf.js
+       */
+      async function exportExamToPdf(exam, showPinyin, triggerBtn) {
+        if (!exam) return;
+        const filename = `${exam.title.replace(/\s+/g, '_')}.pdf`;
+
+        if (typeof window.html2pdf !== 'function') {
+          showToast('PDF 组件加载中，请稍后重试或选择导出 Word');
+          return;
+        }
+
+        const originalHtml = triggerBtn.innerHTML;
+        triggerBtn.disabled = true;
+        triggerBtn.innerHTML = '<span>正在生成 PDF...</span>';
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await Promise.race([
+              document.fonts.ready,
+              new Promise((resolve) => setTimeout(resolve, 1200)),
+            ]);
+          }
+
+          const contentEl = document.createElement('div');
+          contentEl.style.width = '100%';
+          contentEl.style.background = '#ffffff';
+          contentEl.style.color = '#0f172a';
+          contentEl.style.padding = '4px 8px';
+          contentEl.innerHTML = buildA4SheetHtml(exam, showPinyin, 'html');
+
+          await window
+            .html2pdf()
+            .set({
+              margin: [12, 12, 12, 12],
+              filename,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                scrollX: 0,
+                scrollY: 0,
+                backgroundColor: '#ffffff',
+                logging: false,
+              },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: ['css', 'legacy'] },
+            })
+            .from(contentEl)
+            .save();
+          showToast(`已导出 ${filename}`);
+        } catch (err) {
+          console.error('PDF export error:', err);
+          showToast('PDF 导出异常，请尝试导出 Word 文档');
+        } finally {
+          triggerBtn.disabled = false;
+          triggerBtn.innerHTML = originalHtml;
+        }
+      }
+
+      /**
+       * Export editable Microsoft Word (.doc) file with native Ruby Pinyin, BiauKai 14pt, and 1.15 line spacing
+       */
+      function exportExamToWord(exam, showPinyin) {
+        if (!exam) return;
+        const filename = `${exam.title.replace(/\s+/g, '_')}.doc`;
+        const bodyHtml = buildA4SheetHtml(exam, showPinyin, 'word');
+
+        const docHtml = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:w="urn:schemas-microsoft-com:office:word"
+                xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta charset="utf-8" />
+            <title>${escapeHtml(exam.title)}</title>
+            <style>
+              @page { size: A4; margin: 1.8cm 1.8cm 1.8cm 1.8cm; }
+              body { font-family: "DFKai-SB", "标楷体", "BiauKai", "KaiTi", serif; font-size: 14pt; line-height: 115%; color: #0f172a; }
+              div, p, h1, h2 { line-height: 115%; }
+              ruby { ruby-align: center; }
+              rt { font-size: 10pt; font-family: Arial, sans-serif; color: #334155; }
+            </style>
+          </head>
+          <body>${bodyHtml}</body>
+          </html>
+        `;
+
+        try {
+          const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast(`已导出 ${filename}`);
+        } catch (err) {
+          console.error('Word export error:', err);
+          showToast('Word 导出失败，请重试');
+        }
+      }
+
+      /**
+       * Persistence for History Library
+       */
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) historyItems = parsed;
+          }
+        } catch (err) {
+          console.warn('History load fallback:', err);
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems.slice(0, 30)));
+        } catch (err) {
+          console.warn('History save fallback:', err);
+        }
+      }
+
+      function formatShortTime(ts) {
+        const d = new Date(ts || Date.now());
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${m}-${day} ${hh}:${mm}`;
+      }
+
+      /**
+       * Render HSK 1-6 Visual Level Cards
+       */
+      function renderLevelGrid() {
+        levelGrid.innerHTML = '';
+        for (let lvl = 1; lvl <= 6; lvl++) {
+          const isSelected = lvl === selectedLevel;
+          const hasPinyin = shouldShowPinyinByDefault(lvl);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `flex flex-col items-center justify-center rounded-2xl border py-3 px-2 transition active:scale-[0.98] ${
+            isSelected
+              ? 'border-jade-600 bg-jade-50/90 text-jade-800 shadow-xs ring-2 ring-jade-600/15'
+              : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50/70'
+          }`;
+          btn.innerHTML = `
+            <span class="text-sm font-bold tracking-tight">HSK ${lvl}</span>
+            <span class="mt-0.5 text-[10px] ${isSelected ? 'text-jade-700 font-medium' : 'text-stone-400'}">${hasPinyin ? '带拼音' : '纯汉字'}</span>
+          `;
+          btn.addEventListener('click', () => {
+            selectedLevel = lvl;
+            const autoPy = shouldShowPinyinByDefault(lvl);
+            builderPinyinToggle.checked = autoPy;
+            updatePinyinHints();
+            renderLevelGrid();
+            syncAutoTitle();
+          });
+          levelGrid.appendChild(btn);
+        }
+      }
+
+      /**
+       * Update Builder Pinyin Hint Labels
+       */
+      function updatePinyinHints() {
+        builderPinyinSub.textContent = builderPinyinToggle.checked
+          ? '已开启：汉字上方显示声调拼音'
+          : '已关闭：纯汉字排版（保留题型标题拼音）';
+      }
+
+      /**
+       * Render Single vs Range Mode Toggle
+       */
+      function renderLessonMode() {
+        const isSingle = lessonMode === 'single';
+        modeSingleBtn.className = isSingle
+          ? 'rounded-lg bg-white px-3.5 py-1.5 text-stone-900 shadow-2xs font-semibold transition'
+          : 'rounded-lg px-3.5 py-1.5 text-stone-500 hover:text-stone-800 transition';
+        modeRangeBtn.className = !isSingle
+          ? 'rounded-lg bg-white px-3.5 py-1.5 text-stone-900 shadow-2xs font-semibold transition'
+          : 'rounded-lg px-3.5 py-1.5 text-stone-500 hover:text-stone-800 transition';
+
+        singleLessonPanel.classList.toggle('hidden', !isSingle);
+        rangeLessonPanel.classList.toggle('hidden', isSingle);
+        syncAutoTitle();
+      }
+
+      /**
+       * Render History Drawer & Recent Shelf on Home View
+       */
+      function renderHistoryUI() {
+        historyCountBadge.textContent = String(historyItems.length);
+
+        if (historyItems.length === 0) {
+          recentExamsSection.classList.add('hidden');
+        } else {
+          recentExamsSection.classList.remove('hidden');
+          recentExamsGrid.innerHTML = '';
+          historyItems.slice(0, 3).forEach((item) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'group rounded-2xl border border-stone-200/80 bg-white/90 p-3.5 text-left hover:border-jade-500/60 hover:shadow-sm transition';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-600">HSK ${item.level}</span>
+                <span class="text-[10px] text-stone-400">${formatShortTime(item.createdAt)}</span>
+              </div>
+              <div class="mt-2 truncate font-serifDisplay text-sm font-bold text-stone-900 group-hover:text-jade-700 transition">${escapeHtml(item.title)}</div>
+              <div class="mt-1 text-[11px] text-stone-500">${item.showPinyin ? '带声调拼音' : '纯汉字排版'}</div>
+            `;
+            card.addEventListener('click', () => openExamInStudio(item));
+            recentExamsGrid.appendChild(card);
+          });
+        }
+
+        historyList.innerHTML = '';
+        if (historyItems.length === 0) {
+          historyList.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-14 text-center text-stone-400 space-y-2">
+              <svg class="h-10 w-10 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+              <p class="text-xs">暂无历史试卷记录</p>
+            </div>
+          `;
+          return;
+        }
+
+        historyItems.forEach((item) => {
+          const isCurrent = currentExam && currentExam.id === item.id;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 rounded-2xl border p-3 transition ${
+            isCurrent
+              ? 'border-jade-500/60 bg-jade-50/50'
+              : 'border-stone-200/80 bg-white hover:border-stone-300'
+          }`;
+
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'min-w-0 flex-1 text-left';
+          infoBtn.innerHTML = `
+            <div class="truncate text-sm font-semibold text-stone-900">${escapeHtml(item.title)}</div>
+            <div class="mt-0.5 flex items-center gap-2 text-[11px] text-stone-500">
+              <span>HSK ${item.level}</span>
+              <span>·</span>
+              <span>${item.showPinyin ? '带拼音' : '无拼音'}</span>
+              <span>·</span>
+              <span>${formatShortTime(item.createdAt)}</span>
+            </div>
+          `;
+          infoBtn.addEventListener('click', () => {
+            openExamInStudio(item);
+            closeHistoryDrawer();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'shrink-0 rounded-lg p-1.5 text-stone-400 hover:bg-rose-50 hover:text-rose-600 transition';
+          delBtn.title = '删除记录';
+          delBtn.innerHTML = `
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+            </svg>
+          `;
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            historyItems = historyItems.filter((h) => h.id !== item.id);
+            saveHistory();
+            renderHistoryUI();
+            showToast('已删除该条记录');
+          });
+
+          row.appendChild(infoBtn);
+          row.appendChild(delBtn);
+          historyList.appendChild(row);
+        });
+      }
+
+      /**
+       * Switch to View 1 (Home Builder)
+       */
+      function showHomeView() {
+        studioView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        navBackBuilderBtn.classList.add('hidden');
+        navBackBuilderBtn.classList.remove('inline-flex');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /**
+       * Switch to View 2 (A4 Paper Document Studio)
+       */
+      function openExamInStudio(exam) {
+        if (!exam) return;
+        currentExam = exam;
+        studioDocTitle.textContent = exam.title;
+        studioPinyinToggle.checked = Boolean(exam.showPinyin);
+        paperSheetContainer.innerHTML = buildA4SheetHtml(exam, Boolean(exam.showPinyin), 'html');
+
+        homeView.classList.add('hidden');
+        studioView.classList.remove('hidden');
+        navBackBuilderBtn.classList.remove('hidden');
+        navBackBuilderBtn.classList.add('inline-flex');
+        renderHistoryUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /**
+       * History Drawer Open / Close
+       */
+      function openHistoryDrawer() {
+        historyBackdrop.classList.remove('hidden');
+        historyDrawer.classList.remove('translate-x-full');
+      }
+
+      function closeHistoryDrawer() {
+        historyBackdrop.classList.add('hidden');
+        historyDrawer.classList.add('translate-x-full');
+      }
+
+      // ==================== EVENT LISTENERS ====================
+
+      brandHomeBtn.addEventListener('click', showHomeView);
+      navBackBuilderBtn.addEventListener('click', showHomeView);
+      studioBackBtn.addEventListener('click', showHomeView);
+
+      openHistoryBtn.addEventListener('click', openHistoryDrawer);
+      recentViewAllBtn.addEventListener('click', openHistoryDrawer);
+      closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
+      historyBackdrop.addEventListener('click', closeHistoryDrawer);
+
+      modeSingleBtn.addEventListener('click', () => {
+        lessonMode = 'single';
+        titleManuallyEdited = false;
+        renderLessonMode();
+      });
+
+      modeRangeBtn.addEventListener('click', () => {
+        lessonMode = 'range';
+        titleManuallyEdited = false;
+        renderLessonMode();
+      });
+
+      singleDecBtn.addEventListener('click', () => {
+        const val = Math.max(1, (parseInt(singleLessonInput.value, 10) || 1) - 1);
+        singleLessonInput.value = String(val);
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      singleIncBtn.addEventListener('click', () => {
+        const val = Math.min(20, (parseInt(singleLessonInput.value, 10) || 1) + 1);
+        singleLessonInput.value = String(val);
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      singleLessonInput.addEventListener('input', () => {
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      rangeStartInput.addEventListener('input', () => {
+        const s = parseInt(rangeStartInput.value, 10) || 1;
+        const e = parseInt(rangeEndInput.value, 10) || 1;
+        if (e < s) rangeEndInput.value = String(s);
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      rangeEndInput.addEventListener('input', () => {
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      customTitleInput.addEventListener('input', () => {
+        titleManuallyEdited = customTitleInput.value.trim().length > 0;
+      });
+
+      builderPinyinToggle.addEventListener('change', updatePinyinHints);
+
+      // Generate Exam Action
+      generateExamBtn.addEventListener('click', () => {
+        let startLesson = 1;
+        let endLesson = 1;
+
+        if (lessonMode === 'single') {
+          startLesson = Math.max(1, Math.min(20, parseInt(singleLessonInput.value, 10) || 1));
+          endLesson = startLesson;
+        } else {
+          startLesson = Math.max(1, Math.min(20, parseInt(rangeStartInput.value, 10) || 1));
+          endLesson = Math.max(startLesson, Math.min(20, parseInt(rangeEndInput.value, 10) || startLesson));
+        }
+
+        const exam = buildExamObject(
+          selectedLevel,
+          startLesson,
+          endLesson,
+          customTitleInput.value,
+          builderPinyinToggle.checked
+        );
+
+        historyItems.unshift(exam);
+        saveHistory();
+        openExamInStudio(exam);
+        showToast(`已生成 ${exam.title}`);
+      });
+
+      // Studio Toolbar Actions
+      studioPinyinToggle.addEventListener('change', () => {
+        if (!currentExam) return;
+        currentExam.showPinyin = studioPinyinToggle.checked;
+        paperSheetContainer.innerHTML = buildA4SheetHtml(currentExam, currentExam.showPinyin, 'html');
+        saveHistory();
+        renderHistoryUI();
+      });
+
+      studioCopyBtn.addEventListener('click', () => {
+        if (!currentExam) return;
+        copyTextToClipboard(buildExamPlainText(currentExam, studioPinyinToggle.checked));
+      });
+
+      studioWordBtn.addEventListener('click', () => {
+        if (!currentExam) return;
+        exportExamToWord(currentExam, studioPinyinToggle.checked);
+      });
+
+      studioPdfBtn.addEventListener('click', () => {
+        if (!currentExam) return;
+        exportExamToPdf(currentExam, studioPinyinToggle.checked, studioPdfBtn);
+      });
+
+      // Inline two-click confirmation for clearing history
+      clearHistoryBtn.addEventListener('click', () => {
+        if (historyItems.length === 0) return;
+        if (!awaitingClearConfirm) {
+          awaitingClearConfirm = true;
+          clearHistoryBtn.textContent = '再点一次确认清空';
+          clearHistoryBtn.classList.add('text-rose-600', 'font-semibold');
+          clearConfirmTimer = setTimeout(() => {
+            awaitingClearConfirm = false;
+            clearHistoryBtn.textContent = '清空记录';
+            clearHistoryBtn.classList.remove('text-rose-600', 'font-semibold');
+          }, 3000);
+          return;
+        }
+        clearTimeout(clearConfirmTimer);
+        awaitingClearConfirm = false;
+        clearHistoryBtn.textContent = '清空记录';
+        clearHistoryBtn.classList.remove('text-rose-600', 'font-semibold');
+        historyItems = [];
+        saveHistory();
+        renderHistoryUI();
+        showToast('已清空历史试卷库');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeHistoryDrawer();
+      });
+
+      // Initialize App
+      loadHistory();
+      renderLevelGrid();
+      renderLessonMode();
+      updatePinyinHints();
+      renderHistoryUI();
+    })();
+  </script>
+</body>
+</html>
