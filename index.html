@@ -3,698 +3,592 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>林老师中文教学工坊 · 手账风教学工具箱</title>
-  <!-- Tailwind CSS -->
+  <title>HSK 试卷工坊 · AI 实时出题与排版生成器</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lightweight QRCode generator for classroom screen sharing -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <!-- Hand-lettered & warm editorial Chinese typography -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=LXGW+WenKai:wght@400;700&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=LXGW+WenKai:wght@400;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"LXGW WenKai"', '"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
-            brush: ['"Ma Shan Zheng"', '"LXGW WenKai"', 'cursive'],
-            hand: ['"Caveat"', '"LXGW WenKai"', 'cursive'],
-            clean: ['"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            sans: ['"Noto Sans SC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serifDisplay: ['"Noto Serif SC"', '"LXGW WenKai"', 'serif'],
           },
           colors: {
-            ink: {
-              900: '#38302a',
-              700: '#5a4f46',
-              500: '#82766b',
-              400: '#a59a8f',
+            jade: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
             },
-            roseink: {
-              50: '#fdf3f2',
-              100: '#fae4e2',
-              500: '#c87272',
-              600: '#b55e5e',
+            paper: {
+              50: '#faf9f6',
+              100: '#f4f2ec',
+              200: '#e7e4dc',
             },
-            sageink: {
-              50: '#f1f6f1',
-              100: '#dfece0',
-              600: '#5c7f64',
-              700: '#496850',
-            },
-            ochre: {
-              50: '#fcf6e8',
-              400: '#e2a944',
-              600: '#bd8325',
-            },
+          },
+          boxShadow: {
+            'card': '0 12px 36px -12px rgba(28, 25, 23, 0.08), 0 2px 6px -1px rgba(28, 25, 23, 0.04)',
+            'paper': '0 20px 50px -15px rgba(28, 25, 23, 0.12), 0 4px 12px -2px rgba(28, 25, 23, 0.05)',
           },
         },
       },
     };
   </script>
   <style>
-    /* Warm watercolor paper canvas with subtle organic washes and fine grain */
-    body.scrapbook-canvas {
-      background-color: #f8f5ef;
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(242, 214, 210, 0.38) 0%, transparent 40%),
-        radial-gradient(circle at 88% 14%, rgba(216, 224, 240, 0.36) 0%, transparent 42%),
-        radial-gradient(circle at 78% 82%, rgba(246, 229, 198, 0.38) 0%, transparent 45%),
-        radial-gradient(circle at 18% 84%, rgba(215, 232, 219, 0.34) 0%, transparent 42%),
-        repeating-radial-gradient(circle at 0 0, rgba(90, 79, 70, 0.018) 0, rgba(90, 79, 70, 0.018) 1px, transparent 1px, transparent 5px);
-      background-attachment: fixed;
-      color: #38302a;
-      overflow-x: hidden;
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 113, 108, 0.48);
     }
 
-    /* Subtle open-notebook center spine crease on desktop */
-    @media (min-width: 1024px) {
-      .notebook-spine {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        width: 48px;
-        transform: translateX(-50%);
-        pointer-events: none;
-        z-index: 0;
-        background: linear-gradient(
-          90deg,
-          transparent 0%,
-          rgba(130, 118, 107, 0.03) 38%,
-          rgba(110, 96, 84, 0.075) 50%,
-          rgba(255, 255, 255, 0.25) 53%,
-          transparent 100%
-        );
-      }
+    .studio-bg {
+      background-color: #f8f7f3;
+      background-image: radial-gradient(rgba(120, 113, 108, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
     }
 
-    /* Polaroid / instant photo card look */
-    .polaroid-card {
-      background: #ffffff;
-      border: 1px solid rgba(130, 118, 107, 0.16);
-      box-shadow:
-        0 10px 26px -10px rgba(72, 58, 46, 0.15),
-        0 3px 8px -2px rgba(72, 58, 46, 0.08);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+    .exam-kaiti-14pt {
+      font-family: "DFKai-SB", "标楷体", "BiauKai", "Kaiti SC", "STKaiti", "KaiTi", "LXGW WenKai", serif;
+      font-size: 14pt;
+      line-height: 1.15;
+      letter-spacing: 0.05em;
     }
-    .polaroid-card:hover {
-      transform: rotate(0deg) translateY(-5px) !important;
-      box-shadow:
-        0 20px 36px -12px rgba(72, 58, 46, 0.2),
-        0 6px 14px -3px rgba(72, 58, 46, 0.1);
+    .py-unit {
+      display: inline-block;
+      text-align: center;
+      vertical-align: bottom;
+      margin: 0 0.14em 2px 0.14em;
+      line-height: 1.15;
     }
-
-    /* Translucent washi tape strips */
-    .washi-tape {
-      position: absolute;
-      height: 24px;
-      width: 92px;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-2deg);
-      backdrop-filter: blur(1px);
-      box-shadow: 0 1px 3px rgba(72, 58, 46, 0.08);
-      pointer-events: none;
-      clip-path: polygon(
-        2% 0%, 98% 2%, 100% 25%, 97% 50%, 100% 78%, 97% 100%,
-        3% 98%, 0% 75%, 3% 48%, 0% 22%
-      );
+    .py-rt {
+      display: block;
+      font-size: 10pt;
+      line-height: 1.1;
+      color: #334155;
+      font-family: Arial, "Calibri", Inter, system-ui, -apple-system, sans-serif;
+      font-weight: 400;
+      letter-spacing: 0;
+      white-space: nowrap;
+      margin-bottom: 1px;
     }
-    .tape-beige {
-      background: rgba(232, 217, 190, 0.72);
-      background-image: repeating-linear-gradient(
-        45deg,
-        rgba(255, 255, 255, 0.28) 0px,
-        rgba(255, 255, 255, 0.28) 6px,
-        transparent 6px,
-        transparent 12px
-      );
+    .py-hz {
+      display: block;
+      line-height: 1.15;
     }
-    .tape-rose {
-      background: rgba(235, 194, 190, 0.72);
-      background-image: radial-gradient(rgba(255, 255, 255, 0.5) 1.2px, transparent 1.2px);
-      background-size: 9px 9px;
+    .word-gap {
+      display: inline-block;
+      width: 0.36em;
     }
-    .tape-sage {
-      background: rgba(194, 217, 198, 0.72);
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(255, 255, 255, 0.3) 0px,
-        rgba(255, 255, 255, 0.3) 5px,
-        transparent 5px,
-        transparent 10px
-      );
-    }
-    .tape-sky {
-      background: rgba(196, 214, 232, 0.72);
-      background-image: repeating-linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.28) 0px,
-        rgba(255, 255, 255, 0.28) 4px,
-        transparent 4px,
-        transparent 9px
-      );
+    .has-pinyin-text {
+      line-height: 1.15;
     }
 
-    /* Die-cut white sticker effect */
-    .sticker-badge {
-      filter: drop-shadow(0 3px 5px rgba(72, 58, 46, 0.14));
-      border: 3px solid #ffffff;
-    }
-
-    /* Torn memo paper edge */
-    .torn-note {
-      background: #fdfbf6;
-      box-shadow: 0 8px 20px -8px rgba(72, 58, 46, 0.14);
-      clip-path: polygon(
-        0% 2%, 4% 0%, 10% 2%, 17% 0%, 24% 2%, 32% 0%, 40% 2%, 48% 0%, 56% 2%, 64% 0%, 72% 2%, 80% 0%, 88% 2%, 95% 0%, 100% 2%,
-        100% 98%, 94% 100%, 86% 98%, 78% 100%, 70% 98%, 61% 100%, 53% 98%, 45% 100%, 36% 98%, 28% 100%, 19% 98%, 11% 100%, 4% 98%, 0% 100%
-      );
-    }
-
-    /* Gentle floating & entrance animations */
-    @keyframes fadeFloat {
-      from { opacity: 0; transform: translateY(14px); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-float {
-      animation: fadeFloat 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* QR Code container centering */
-    #qr-container img,
-    #qr-container canvas {
-      margin: 0 auto;
-      border-radius: 10px;
+    .animate-fade-up {
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
-<body class="scrapbook-canvas min-h-screen flex flex-col antialiased selection:bg-roseink-100 selection:text-ink-900">
-  <!-- Subtle Open-Album Center Fold on Large Screens -->
-  <div class="notebook-spine" aria-hidden="true"></div>
-
-  <!-- ==================== TOP SCRAPBOOK HEADER ==================== -->
-  <header class="sticky top-0 z-30 border-b border-stone-300/45 bg-[#faf7f1]/85 backdrop-blur-md">
+<body class="studio-bg min-h-screen text-stone-800 antialiased selection:bg-jade-100 selection:text-jade-800">
+  <!-- Persistent Minimal Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-stone-200/80 bg-white/85 backdrop-blur-md">
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-      <!-- Handwritten Brand Identity -->
-      <a href="./" class="group flex items-center gap-3 focus:outline-none">
-        <div class="sticker-badge flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e7b9a8] to-[#c87272] text-white transition group-hover:-rotate-6">
-          <!-- Cute Hand-drawn Book Doodle -->
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-            <path d="M9 7h6M9 11h4" />
+      <button
+        id="brand-home-btn"
+        type="button"
+        class="group flex items-center gap-3 text-left focus:outline-none"
+        title="返回首页工坊"
+      >
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-jade-600 to-emerald-700 text-white shadow-sm transition group-hover:scale-[1.03]">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
           </svg>
         </div>
         <div>
-          <div class="flex items-baseline gap-2">
-            <span id="nav-brand-title" class="font-brush text-2xl sm:text-[26px] tracking-wide text-ink-900 leading-none">林老师中文教学工坊</span>
+          <div class="flex items-center gap-2">
+            <span class="font-serifDisplay text-base sm:text-lg font-bold tracking-tight text-stone-900">HSK 试卷工坊</span>
+            <span class="hidden sm:inline-flex items-center rounded-full border border-jade-200 bg-jade-50 px-2 py-0.5 text-[11px] font-medium text-jade-800">
+              AI 实时控词
+            </span>
           </div>
-          <p id="nav-brand-sub" class="hidden sm:block font-hand text-sm text-ink-500 -mt-0.5 tracking-wide">Mr. Lin's Chinese Scrapbook Studio</p>
         </div>
-      </a>
+      </button>
 
-      <!-- Right Action: Classroom Share Sticker Button -->
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2 sm:gap-3">
         <button
-          id="open-share-btn"
+          id="nav-back-builder-btn"
           type="button"
-          class="inline-flex items-center gap-2 rounded-full border border-stone-300/80 bg-white/95 px-4 py-2 text-xs font-medium text-ink-700 shadow-xs hover:border-roseink-500/60 hover:text-roseink-600 hover:-translate-y-0.5 transition"
+          class="hidden items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-medium text-stone-700 shadow-2xs hover:bg-stone-50 hover:border-stone-300 transition"
         >
-          <svg class="h-4 w-4 text-roseink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-            <path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3" />
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
-          <span>课堂扫码分享</span>
+          <span>新建试卷</span>
+        </button>
+
+        <button
+          id="open-history-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-medium text-stone-700 shadow-2xs hover:bg-stone-50 hover:border-stone-300 transition"
+        >
+          <svg class="h-4 w-4 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>历史试卷</span>
+          <span id="history-count-badge" class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-stone-100 px-1.5 text-[11px] font-semibold text-stone-600">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN SCRAPBOOK SPREAD ==================== -->
-  <main class="relative z-10 flex-1 mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+  <!-- ==================== VIEW 1: HOME BUILDER STUDIO ==================== -->
+  <main id="home-view" class="animate-fade-up mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <section class="mx-auto max-w-2xl text-center space-y-3.5 mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-2 rounded-full border border-stone-200/90 bg-white/90 px-3.5 py-1 text-xs font-medium text-stone-600 shadow-2xs">
+        <span class="h-2 w-2 rounded-full bg-jade-500"></span>
+        <span>面向对外汉语教师的 AI 实时出卷工作台</span>
+      </div>
+      <h1 class="font-serifDisplay text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 leading-tight">
+        轻松排出一份优雅的 <span class="text-jade-700">HSK 练习卷</span>
+      </h1>
+      <p class="text-sm sm:text-base text-stone-500 leading-relaxed">
+        任选 HSK 1–6 级别与课次，AI 严格按教材词汇边界实时命题，同课次每次生成不重样，一键导出 A4 PDF 与可编辑 Word。
+      </p>
+    </section>
 
-    <!-- HERO SPREAD: Left Polaroid Memory Frame + Center Journal Editorial + Right Handwritten Notes -->
-    <section class="animate-fade-float relative mb-12 sm:mb-16">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+    <section class="mx-auto max-w-3xl rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-8 shadow-card space-y-7">
+      <!-- Step 1: HSK Level Selector -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-sm font-semibold text-stone-900 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-jade-50 text-xs font-bold text-jade-700">1</span>
+            选择 HSK 级别
+          </label>
+        </div>
+        <div id="level-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+      </div>
 
-        <!-- Left Column: Taped Polaroid Illustration Card with Doodles & Pressed Flower -->
-        <div class="lg:col-span-4 flex justify-center lg:justify-start">
-          <div class="relative w-full max-w-[300px]">
-            <!-- Corner diagonal translucent beige masking tape -->
-            <div class="pointer-events-none absolute -top-3 -left-5 z-20 h-7 w-24 -rotate-35 tape-beige opacity-90 shadow-xs" style="transform: rotate(-32deg);"></div>
+      <div class="border-t border-stone-100"></div>
 
-            <!-- Polaroid Frame -->
-            <div class="polaroid-card relative rounded-sm p-3.5 pb-6 -rotate-2">
-              <!-- Hand-drawn Crown & Sparkle Halo Doodles floating on top -->
-              <svg class="pointer-events-none absolute -top-5 right-6 z-20 h-10 w-12 text-ochre-400 drop-shadow-xs" viewBox="0 0 60 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10 34L15 14L27 25L35 10L44 25L52 15L49 34Z" />
-                <path d="M12 39H48" stroke-dasharray="3 4" />
-              </svg>
+      <!-- Step 2: Lesson Scope Selector -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label class="text-sm font-semibold text-stone-900 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-jade-50 text-xs font-bold text-jade-700">2</span>
+            设置考查课次
+          </label>
 
-              <!-- Warm Watercolor Classroom Desk Illustration (Inline SVG) -->
-              <div class="relative overflow-hidden rounded-[2px] bg-gradient-to-b from-[#f4ede2] via-[#f9f4eb] to-[#e9efe8] aspect-[4/3.6] flex flex-col items-center justify-center p-4">
-                <!-- Soft sunbeams / foliage watercolor blobs -->
-                <div class="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[#e6edd9]/80 blur-md"></div>
-                <div class="absolute -bottom-6 -left-6 h-24 w-24 rounded-full bg-[#f5ddd7]/75 blur-md"></div>
-
-                <!-- Minimalist hand-drawn desk & Chinese calligraphy book scene -->
-                <svg class="relative z-10 h-40 w-48" viewBox="0 0 220 180" fill="none">
-                  <!-- Soft warm sun halo -->
-                  <circle cx="164" cy="42" r="22" fill="#f7e3b5" opacity="0.7" />
-                  <!-- Open Chinese Notebook -->
-                  <path d="M36 122 Q74 112 110 124 Q146 112 184 122 L176 58 Q142 50 110 62 Q78 50 44 58 Z" fill="#fffdf9" stroke="#6c5f54" stroke-width="2.2" stroke-linejoin="round" />
-                  <path d="M110 62 V124" stroke="#b5a79a" stroke-width="1.6" stroke-dasharray="3 3" />
-                  <!-- Left page subtle hanzi strokes -->
-                  <path d="M58 76 H88 M64 89 H92 M60 102 H84" stroke="#c87272" stroke-width="2" stroke-linecap="round" opacity="0.65" />
-                  <!-- Right page cute doodle stars & grid -->
-                  <rect x="128" y="72" width="32" height="32" rx="3" stroke="#7d9a84" stroke-width="1.8" stroke-dasharray="3 2" />
-                  <path d="M144 72 V104 M128 88 H160" stroke="#7d9a84" stroke-width="1.1" opacity="0.55" />
-                  <!-- Brush pen resting diagonally -->
-                  <path d="M138 134 L188 90" stroke="#7c5c46" stroke-width="5.5" stroke-linecap="round" />
-                  <path d="M132 139 L140 132" stroke="#38302a" stroke-width="4" stroke-linecap="round" />
-                  <!-- Cute tiny teacup -->
-                  <path d="M44 134 H72 V146 C72 152 65 156 58 156 C51 156 44 152 44 146 Z" fill="#dfece0" stroke="#5c7f64" stroke-width="2" />
-                  <path d="M72 138 C78 138 78 147 72 147" stroke="#5c7f64" stroke-width="2" stroke-linecap="round" />
-                  <!-- Steam curls -->
-                  <path d="M53 128 Q50 122 54 117 M62 127 Q59 121 63 116" stroke="#a59a8f" stroke-width="1.5" stroke-linecap="round" />
-                </svg>
-                <!-- Daily Chinese quote that updates automatically by date -->
-                <span id="daily-note-zh" class="relative z-10 mt-1 font-brush text-xl text-ink-900 tracking-widest text-center">学而时习之</span>
-                <span id="daily-note-py" class="relative z-10 mt-0.5 text-[11px] text-ink-500 tracking-wide text-center">xué ér shí xí zhī</span>
-              </div>
-
-              <!-- Polaroid Bottom Handwritten Caption -->
-              <div class="mt-3.5 flex items-center justify-between px-1">
-                <span class="font-hand text-lg text-ink-700">Daily Chinese Notes</span>
-                <span id="daily-note-date" class="text-[11px] font-medium text-roseink-500 tracking-wider">♥ 每日一句</span>
-              </div>
-            </div>
-
-            <!-- Pressed Dried Lavender / Forget-me-not Sprig Resting at Bottom-Right Corner -->
-            <svg class="pointer-events-none absolute -bottom-7 -right-7 z-20 h-28 w-28 drop-shadow-md" viewBox="0 0 120 120" fill="none">
-              <!-- Dried stems -->
-              <path d="M22 108 Q52 72 86 24" stroke="#7a6855" stroke-width="2.2" stroke-linecap="round" />
-              <path d="M36 96 Q62 76 96 48" stroke="#8b7762" stroke-width="1.7" stroke-linecap="round" />
-              <path d="M44 84 Q56 56 68 24" stroke="#8b7762" stroke-width="1.6" stroke-linecap="round" />
-              <!-- Tiny pressed indigo-lavender blossoms -->
-              <g fill="#7371a8">
-                <circle cx="86" cy="24" r="5" />
-                <circle cx="79" cy="31" r="4.5" />
-                <circle cx="92" cy="31" r="4.2" />
-                <circle cx="74" cy="40" r="4" />
-                <circle cx="84" cy="40" r="4.4" />
-                <circle cx="96" cy="48" r="4.5" />
-                <circle cx="88" cy="54" r="4" />
-                <circle cx="68" cy="24" r="4.3" />
-                <circle cx="63" cy="33" r="4" />
-                <circle cx="72" cy="32" r="3.8" />
-                <circle cx="66" cy="44" r="3.6" />
-              </g>
-              <!-- Warm yellow flower centers -->
-              <g fill="#ebd38c">
-                <circle cx="86" cy="24" r="1.4" />
-                <circle cx="79" cy="31" r="1.3" />
-                <circle cx="96" cy="48" r="1.3" />
-                <circle cx="68" cy="24" r="1.3" />
-                <circle cx="84" cy="40" r="1.2" />
-              </g>
-            </svg>
+          <div class="inline-flex rounded-xl bg-stone-100 p-1 text-xs font-medium">
+            <button id="mode-single-btn" type="button" class="rounded-lg px-3.5 py-1.5 transition">单课练习</button>
+            <button id="mode-range-btn" type="button" class="rounded-lg px-3.5 py-1.5 transition">阶段范围</button>
           </div>
         </div>
 
-        <!-- Center Column: Editorial Credit-Style Header -->
-        <div class="lg:col-span-5 text-center space-y-4 px-1">
-          <!-- Dusty Rose Credit-style Kicker -->
-          <div class="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-roseink-500">
-            <span class="h-px w-6 bg-roseink-500/40"></span>
-            <span>中文课堂 · 数字手账工具箱</span>
-            <span class="h-px w-6 bg-roseink-500/40"></span>
+        <!-- Single Lesson Controls -->
+        <div id="single-lesson-panel" class="rounded-2xl border border-stone-200/80 bg-paper-50/80 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-stone-800">指定单一课次</p>
+            <p class="text-xs text-stone-500 mt-0.5">聚焦本课核心生词与句型，严格不超出本课词汇范围</p>
           </div>
-
-          <h1 id="hero-title" class="font-brush text-4xl sm:text-5xl text-ink-900 leading-snug tracking-wide">
-            把每一节中文课，<br />
-            写成温暖的<span class="relative inline-block text-roseink-600 px-1">记忆
-              <!-- Hand-drawn wavy underline -->
-              <svg class="absolute -bottom-1 left-0 w-full h-3 text-ochre-400/80" viewBox="0 0 100 14" fill="none" preserveAspectRatio="none">
-                <path d="M2 9 Q 18 2, 34 9 T 66 9 T 98 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-              </svg>
-            </span>
-          </h1>
-
-          <p id="hero-desc" class="text-sm sm:text-[15px] text-ink-500 leading-relaxed max-w-md mx-auto">
-            收录 HSK 阶段练习卷排版、HSK 线上复习与线上阅读。打开网页即用，手机与电脑都像翻开一本随身教学手账。
-          </p>
-        </div>
-
-        <!-- Right Column: Brush Calligraphic Keywords & Cute Minimal Bear Doodle -->
-        <div class="lg:col-span-3 flex flex-col items-center lg:items-end gap-4">
-          <!-- Scattered Brush Signature Words -->
-          <div class="relative w-full max-w-[230px] py-2 select-none">
-            <div class="flex justify-between items-baseline px-1">
-              <span class="font-brush text-2xl text-ink-900/85 -rotate-6">听 · 说</span>
-              <span class="font-brush text-2xl text-ink-900/75 rotate-6">读 · 写</span>
-            </div>
-            <div class="mt-3 text-center">
-              <span class="font-brush text-3xl text-ink-900/90 inline-block -rotate-3 tracking-widest">林老师课堂</span>
-            </div>
-            <!-- Minimal Hand-drawn Bear Doodle Accent -->
-            <div class="mt-3 flex justify-end pr-3 opacity-80">
-              <svg class="h-11 w-11 text-[#7a4b3a] rotate-6" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="13" cy="14" r="5" fill="#fdfbf6" />
-                <circle cx="35" cy="14" r="5" fill="#fdfbf6" />
-                <ellipse cx="24" cy="26" rx="15" ry="13" fill="#fdfbf6" />
-                <circle cx="19" cy="24" r="1.4" fill="currentColor" />
-                <circle cx="29" cy="24" r="1.4" fill="currentColor" />
-                <ellipse cx="24" cy="28.5" rx="3.2" ry="2.2" fill="#e8b4a6" stroke="none" />
-                <path d="M21 31.5 Q24 34 27 31.5" stroke-width="1.8" />
-              </svg>
-            </div>
+          <div class="flex items-center gap-2.5 self-start sm:self-auto">
+            <span class="text-sm text-stone-600">第</span>
+            <button
+              id="single-dec-btn"
+              type="button"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 active:scale-95 transition"
+              aria-label="减少课次"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M5 12h14"/></svg>
+            </button>
+            <input
+              id="single-lesson-input"
+              type="number"
+              min="1"
+              max="20"
+              value="1"
+              class="h-10 w-16 rounded-xl border border-stone-200 bg-white text-center text-base font-semibold text-stone-900 focus:border-jade-500 focus:outline-none focus:ring-3 focus:ring-jade-500/15"
+            />
+            <button
+              id="single-inc-btn"
+              type="button"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 active:scale-95 transition"
+              aria-label="增加课次"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <span class="text-sm text-stone-600">课</span>
           </div>
         </div>
 
+        <!-- Range Lesson Controls -->
+        <div id="range-lesson-panel" class="hidden rounded-2xl border border-stone-200/80 bg-paper-50/80 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-stone-800">阶段综合范围</p>
+            <p class="text-xs text-stone-500 mt-0.5">建议每 4 课为一组阶段练习，覆盖均衡且题量适中</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <span class="text-sm text-stone-600">第</span>
+            <input
+              id="range-start-input"
+              type="number"
+              min="1"
+              max="20"
+              value="1"
+              class="h-10 w-16 rounded-xl border border-stone-200 bg-white text-center text-base font-semibold text-stone-900 focus:border-jade-500 focus:outline-none focus:ring-3 focus:ring-jade-500/15"
+            />
+            <span class="text-sm font-medium text-stone-400 px-1">至</span>
+            <input
+              id="range-end-input"
+              type="number"
+              min="1"
+              max="20"
+              value="4"
+              class="h-10 w-16 rounded-xl border border-stone-200 bg-white text-center text-base font-semibold text-stone-900 focus:border-jade-500 focus:outline-none focus:ring-3 focus:ring-jade-500/15"
+            />
+            <span class="text-sm text-stone-600">课</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Step 3: Typography, Title & Optional Focus -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="text-sm font-semibold text-stone-900 flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-jade-50 text-xs font-bold text-jade-700">3</span>
+            版式、标题与出题侧重
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-stone-200/80 bg-white px-3.5 py-2.5 focus-within:border-jade-500 focus-within:ring-3 focus-within:ring-jade-500/10 transition">
+            <label for="custom-title-input" class="block text-[11px] font-medium text-stone-400 mb-0.5">试卷标题（可微调）</label>
+            <input
+              id="custom-title-input"
+              type="text"
+              value="HSK1 第一课"
+              class="w-full bg-transparent text-sm font-semibold text-stone-900 focus:outline-none"
+            />
+          </div>
+
+          <label class="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-white px-4 py-2.5 cursor-pointer hover:border-stone-300 transition select-none">
+            <div>
+              <div class="text-sm font-semibold text-stone-800">正文声调拼音</div>
+              <div id="builder-pinyin-sub" class="text-[11px] text-stone-500">已开启：汉字上方显示声调拼音</div>
+            </div>
+            <div class="relative inline-flex items-center">
+              <input id="builder-pinyin-toggle" type="checkbox" checked class="peer sr-only" />
+              <div class="h-6 w-11 rounded-full bg-stone-200 peer-checked:bg-jade-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-xs after:transition-transform peer-checked:after:translate-x-5"></div>
+            </div>
+          </label>
+        </div>
+
+        <div class="rounded-2xl border border-stone-200/80 bg-white px-3.5 py-2.5 focus-within:border-jade-500 focus-within:ring-3 focus-within:ring-jade-500/10 transition">
+          <label for="focus-note-input" class="block text-[11px] font-medium text-stone-400 mb-0.5">补充出题要求（选填）</label>
+          <input
+            id="focus-note-input"
+            type="text"
+            maxlength="200"
+            placeholder="例如：多练一下“吗/呢”问句、偏简单适合小测、阅读以校园对话为主…"
+            class="w-full bg-transparent text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Inline Error Alert -->
+      <div id="builder-error-box" class="hidden rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-xs leading-relaxed text-rose-700">
+        <div class="font-semibold mb-0.5">出题请求未成功</div>
+        <div id="builder-error-text"></div>
+      </div>
+
+      <!-- Primary Generate Button -->
+      <div class="pt-1">
+        <button
+          id="generate-exam-btn"
+          type="button"
+          class="group flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-jade-600 to-emerald-600 px-6 py-4 text-base font-semibold text-white shadow-md shadow-jade-600/20 hover:from-jade-700 hover:to-emerald-700 active:scale-[0.99] disabled:opacity-70 disabled:cursor-wait transition"
+        >
+          <span>AI 实时生成排版试卷</span>
+          <svg class="h-5 w-5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
       </div>
     </section>
 
-    <!-- ==================== SCRAPBOOK POLAROID TOOLS GRID ==================== -->
-    <section class="border-t border-dashed border-stone-300/80 pt-10">
-      <div id="tools-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
-        <!-- Populated dynamically by JS -->
+    <!-- 3-Column Feature Highlights -->
+    <section class="mx-auto max-w-3xl mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <div class="rounded-2xl border border-stone-200/75 bg-white/80 p-4 backdrop-blur-xs">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700 mb-2.5">
+          <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-stone-900">按课次实时控词</h3>
+        <p class="mt-1 text-xs leading-relaxed text-stone-500">接入 Gemini 实时命题，严格对应所选课次与八大题型，支持一键换一批出 B 卷。</p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200/75 bg-white/80 p-4 backdrop-blur-xs">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-jade-50 text-jade-700 mb-2.5">
+          <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h10.5m-10.5 5.25h16.5" />
+          </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-stone-900">标楷体 14pt 精排</h3>
+        <p class="mt-1 text-xs leading-relaxed text-stone-500">对齐 Word 14 号字并自动加入中文词间微距，HSK 1–3 自动注音、HSK 4–6 纯净汉字。</p>
+      </div>
+
+      <div class="rounded-2xl border border-stone-200/75 bg-white/80 p-4 backdrop-blur-xs">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700 mb-2.5">
+          <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+        </div>
+        <h3 class="text-sm font-semibold text-stone-900">一键导出文档</h3>
+        <p class="mt-1 text-xs leading-relaxed text-stone-500">所见即所得 A4 预览，随时下载高清 PDF、原生注音 Word (.doc) 或一键复制文本。</p>
       </div>
     </section>
 
+    <!-- Recent Papers Section -->
+    <section id="recent-exams-section" class="hidden mx-auto max-w-3xl mt-9 space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">最近生成的试卷</h2>
+        <button id="recent-view-all-btn" type="button" class="text-xs font-medium text-jade-700 hover:underline">查看全部</button>
+      </div>
+      <div id="recent-exams-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </section>
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="relative z-10 mt-10 border-t border-dashed border-stone-300/75 bg-[#faf7f1]/70">
-    <div class="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-2 px-4 py-6 sm:px-6 text-xs text-ink-500">
-      <p>© <span id="footer-year"></span> <span id="footer-brand" class="font-medium text-ink-700">林老师中文教学工坊</span> · 教学手账持续更新中</p>
-      <p class="font-hand text-base text-ink-400">Made with warmth for Chinese learners</p>
-    </div>
-  </footer>
-
-  <!-- ==================== CLASSROOM SHARE POLAROID MODAL ==================== -->
-  <div id="share-modal-backdrop" class="fixed inset-0 z-40 hidden bg-[#2c251f]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div
-      id="share-modal-card"
-      class="polaroid-card animate-fade-float relative w-full max-w-sm rounded-sm p-6 pt-7 space-y-5"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="share-modal-title"
-    >
-      <!-- Top washi tape on modal -->
-      <div class="washi-tape tape-rose"></div>
-
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 id="share-modal-title" class="font-brush text-2xl text-ink-900">分享给同学们</h2>
-          <p class="text-xs text-ink-500 mt-0.5">课堂投屏扫码进入，或复制链接发到班级群</p>
+  <!-- ==================== VIEW 2: A4 PAPER DOCUMENT STUDIO ==================== -->
+  <section id="studio-view" class="hidden animate-fade-up pb-16">
+    <div class="sticky top-16 z-20 border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button
+            id="studio-back-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            <span>返回设置</span>
+          </button>
+          <span id="studio-doc-title" class="truncate font-serifDisplay text-sm sm:text-base font-bold text-stone-900">HSK1 第一课</span>
         </div>
-        <button
-          id="close-share-btn"
-          type="button"
-          class="rounded-full p-1.5 text-ink-400 hover:bg-stone-100 hover:text-ink-900 transition"
-          aria-label="关闭"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
 
-      <!-- QR Code Display Box -->
-      <div class="rounded-xl border border-dashed border-stone-300 bg-[#fbf8f2] p-5 text-center space-y-2.5">
-        <div id="qr-container" class="flex min-h-[180px] items-center justify-center">
-          <!-- QR Code rendered here -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="studio-regen-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-jade-200 bg-jade-50/70 px-3 py-1.5 text-xs font-semibold text-jade-800 hover:bg-jade-100/80 disabled:opacity-60 transition"
+            title="按相同课次重新生成一套不重复的题目"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>换一批重出</span>
+          </button>
+
+          <label class="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-1.5 text-xs font-medium text-stone-700 cursor-pointer select-none hover:bg-stone-100/80 transition">
+            <input id="studio-pinyin-toggle" type="checkbox" checked class="rounded text-jade-600 focus:ring-jade-500" />
+            <span>显示拼音</span>
+          </label>
+
+          <button
+            id="studio-copy-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition"
+          >
+            <span>复制文本</span>
+          </button>
+
+          <button
+            id="studio-word-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition"
+          >
+            <span>导出 Word</span>
+          </button>
+
+          <button
+            id="studio-pdf-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-jade-600 px-4 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-jade-700 transition disabled:opacity-60"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>下载 PDF</span>
+          </button>
         </div>
-        <p class="text-[11px] font-medium text-ink-500">使用手机相机或微信扫一扫即可打开</p>
-      </div>
-
-      <!-- Copyable URL Row -->
-      <div class="flex items-center gap-2 rounded-full border border-stone-300/80 bg-[#faf7f1] p-1.5 pl-4">
-        <input
-          id="share-url-input"
-          type="text"
-          readonly
-          class="w-full min-w-0 bg-transparent font-clean text-xs text-ink-700 focus:outline-none"
-        />
-        <button
-          id="copy-url-btn"
-          type="button"
-          class="shrink-0 rounded-full bg-roseink-500 px-4 py-2 text-xs font-semibold text-white hover:bg-roseink-600 active:scale-95 transition"
-        >
-          复制链接
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== LEVEL PICKER POLAROID MODAL (HSK 1 / 2 / 3) ==================== -->
-  <div id="sublinks-modal-backdrop" class="fixed inset-0 z-40 hidden bg-[#2c251f]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div
-      class="polaroid-card animate-fade-float relative w-full max-w-sm rounded-sm p-6 pt-7 space-y-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="sublinks-modal-title"
-    >
-      <!-- Top sky washi tape -->
-      <div class="washi-tape tape-sky"></div>
-
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 id="sublinks-modal-title" class="font-brush text-2xl text-ink-900">选择复习级别</h2>
-          <p id="sublinks-modal-desc" class="text-xs text-ink-500 mt-0.5">点击下方对应的级别即可开始练习</p>
-        </div>
-        <button
-          id="close-sublinks-btn"
-          type="button"
-          class="rounded-full p-1.5 text-ink-400 hover:bg-stone-100 hover:text-ink-900 transition"
-          aria-label="关闭"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div id="sublinks-list" class="space-y-2.5 pt-1">
-        <!-- Populated dynamically with HSK 1 / 2 / 3 buttons -->
       </div>
     </div>
-  </div>
 
-  <!-- Floating Toast Feedback -->
+    <!-- A4 Realistic Desk Sheet -->
+    <div class="mx-auto max-w-4xl px-3 py-6 sm:px-6 sm:py-10">
+      <article
+        id="paper-sheet-container"
+        class="mx-auto w-full max-w-[820px] rounded-2xl border border-stone-200/90 bg-white px-5 py-8 sm:px-12 sm:py-12 shadow-paper"
+      ></article>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE-OVER HISTORY DRAWER ==================== -->
+  <div id="history-backdrop" class="fixed inset-0 z-40 hidden bg-stone-900/35 backdrop-blur-[1px] transition-opacity"></div>
+  <aside
+    id="history-drawer"
+    class="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[88vw] translate-x-full flex-col border-l border-stone-200 bg-white shadow-2xl transition-transform duration-200 ease-out"
+    aria-label="历史试卷库"
+  >
+    <div class="flex items-center justify-between border-b border-stone-200 px-5 py-4">
+      <div>
+        <h2 class="text-sm font-bold text-stone-900">历史试卷库</h2>
+        <p class="text-[11px] text-stone-500">点击即可重新打开排版或导出</p>
+      </div>
+      <button
+        id="close-history-btn"
+        type="button"
+        class="rounded-xl p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition"
+        title="关闭"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+    <div class="border-t border-stone-200 p-4 flex items-center justify-between bg-stone-50/70">
+      <span class="text-xs text-stone-500">本地浏览器自动保存</span>
+      <button
+        id="clear-history-btn"
+        type="button"
+        class="text-xs font-medium text-stone-500 hover:text-rose-600 transition"
+      >
+        清空记录
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Toast Pill -->
   <div
     id="toast-pill"
-    class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-2 rounded-full bg-ink-900/95 px-5 py-2.5 text-xs font-medium text-[#faf7f1] shadow-lg opacity-0 transition-all duration-200"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-2 rounded-full bg-stone-900/95 px-4 py-2 text-xs font-medium text-white shadow-lg opacity-0 transition-all duration-200"
   >
-    提示消息
+    已复制到剪贴板
   </div>
 
   <script>
-    /**
-     * =========================================================================
-     * 网站与工具清单配置区（以后新增工具，只需在下面 TOOLS 数组里复制一段粘贴即可！）
-     * =========================================================================
-     */
-    const SITE_CONFIG = {
-      brandTitle: '林老师中文教学工坊',
-      brandSubtitle: "Mr. Lin's Chinese Scrapbook Studio",
-    };
-
-    /**
-     * 每日一句库（按当天日期自动轮换更新，无需后台服务器）
-     */
-    const DAILY_NOTES = [
-      { zh: '学而时习之', py: 'xué ér shí xí zhī' },
-      { zh: '温故而知新', py: 'wēn gù ér zhī xīn' },
-      { zh: '千里之行，始于足下', py: 'qiān lǐ zhī xíng, shǐ yú zú xià' },
-      { zh: '读书百遍，其义自见', py: 'dú shū bǎi biàn, qí yì zì xiàn' },
-      { zh: '日积月累', py: 'rì jī yuè lěi' },
-      { zh: '滴水穿石', py: 'dī shuǐ chuān shí' },
-      { zh: '循序渐进', py: 'xún xù jiàn jìn' },
-      { zh: '敏而好学', py: 'mǐn ér hào xué' },
-      { zh: '学无止境', py: 'xué wú zhǐ jìng' },
-      { zh: '知行合一', py: 'zhī xíng hé yī' },
-      { zh: '海纳百川', py: 'hǎi nà bǎi chuān' },
-      { zh: '厚积薄发', py: 'hòu jī bó fā' },
-      { zh: '开卷有益', py: 'kāi juàn yǒu yì' },
-      { zh: '三人行，必有我师', py: 'sān rén xíng, bì yǒu wǒ shī' },
-      { zh: '勤能补拙', py: 'qín néng bǔ zhuō' },
-      { zh: '举一反三', py: 'jǔ yī fǎn sān' },
-      { zh: '春华秋实', py: 'chūn huá qiū shí' },
-      { zh: '持之以恒', py: 'chí zhī yǐ héng' },
-      { zh: '融会贯通', py: 'róng huì guàn tōng' },
-      { zh: '不耻下问', py: 'bù chǐ xià wèn' },
-      { zh: '字斟句酌', py: 'zì zhēn jù zhuó' },
-      { zh: '熟能生巧', py: 'shú néng shēng qiǎo' },
-      { zh: '步步高升', py: 'bù bù gāo shēng' },
-      { zh: '妙笔生花', py: 'miào bǐ shēng huā' },
-      { zh: '精益求精', py: 'jīng yì qiú jīng' },
-      { zh: '集思广益', py: 'jí sī guǎng yì' },
-      { zh: '博采众长', py: 'bó cǎi zhòng cháng' },
-      { zh: '行万里路', py: 'xíng wàn lǐ lù' },
-      { zh: '水到渠成', py: 'shuǐ dào qú chéng' },
-      { zh: '笃学不倦', py: 'dǔ xué bù juàn' },
-      { zh: '更上一层楼', py: 'gèng shàng yī céng lóu' },
-    ];
-
-    /**
-     * 工具卡片配置：
-     * - tape: 顶部和纸胶带花色（'tape-beige' | 'tape-rose' | 'tape-sage' | 'tape-sky'）
-     * - tilt: 轻微拍立得倾角（例如 '-1.3deg' | '1.2deg' | '-0.8deg'）
-     * - doodle: 卡片右上角手绘小涂鸦（'crown' | 'halo' | 'ears' | 'sparkle'）
-     * - status: 'active'（已上线可进入） 或 'soon'（敬请期待）
-     */
-    const TOOLS = [
-      {
-        id: 'hsk-exam',
-        title: 'HSK 试卷工坊',
-        subtitle: 'HSK Practice Exam Studio',
-        description: '按 HSK 1–6 级别与课次快速生成八大题型双语排版练习卷，支持自动注音、标楷体 14pt 及一键导出 PDF / Word。',
-        url: './hsk-exam/',
-        status: 'active',
-        tape: 'tape-rose',
-        tilt: '-1.2deg',
-        doodle: 'crown',
-        accent: 'rose',
-        icon: 'exam',
-        tags: ['HSK 1–6', '标楷体排版', 'PDF / Word'],
-      },
-      {
-        id: 'hsk-review',
-        title: 'HSK 线上复习',
-        subtitle: 'HSK Online Review',
-        description: '按级别与课次巩固 HSK 核心词汇与重点句型，支持中英对照与拼音切换，方便课后随时复习与考前自测。',
-        url: './hsk-review/',
-        status: 'active',
-        tape: 'tape-sky',
-        tilt: '1.1deg',
-        doodle: 'ears',
-        accent: 'sky',
-        icon: 'review',
-        tags: ['HSK 1', 'HSK 2', 'HSK 3'],
-        subLinks: [
-          {
-            badge: 'HSK 1',
-            label: 'HSK 1 线上复习',
-            desc: '进入 HSK 1 专属词汇与句型复习',
-            url: './hsk-review/hsk1/',
-            pillClass: 'bg-[#f4d7d4] text-[#a84d4d]',
-          },
-          {
-            badge: 'HSK 2',
-            label: 'HSK 2 线上复习',
-            desc: '进入 HSK 2 专属词汇与句型复习',
-            url: './hsk-review/hsk2/',
-            pillClass: 'bg-[#d5e3f2] text-[#456d96]',
-          },
-          {
-            badge: 'HSK 3',
-            label: 'HSK 3 线上复习',
-            desc: '进入 HSK 3 专属词汇与句型复习',
-            url: './hsk-review/hsk3/',
-            pillClass: 'bg-[#d6e7d8] text-[#476b4f]',
-          },
-        ],
-      },
-      {
-        id: 'online-reading',
-        title: '线上阅读',
-        subtitle: 'Online Chinese Reading',
-        description: '精选分级中文短文与实用对话故事，支持拼音辅助与生词提示，帮助学生轻松养成每日阅读习惯。',
-        url: './reading.html',
-        status: 'active',
-        tape: 'tape-sage',
-        tilt: '-0.9deg',
-        doodle: 'halo',
-        accent: 'sage',
-        icon: 'reading',
-        tags: ['分级短文', '拼音辅助', '每日阅读'],
-      },
-    ];
-
-    /**
-     * =========================================================================
-     * 页面手账风渲染与交互逻辑
-     * =========================================================================
-     */
     (function () {
-      const ACCENT_STYLES = {
-        rose: {
-          photoBg: 'from-[#f9ecea] via-[#fdf7f5] to-[#f4e5e2]',
-          stickerBg: 'bg-[#f4d7d4] text-[#a84d4d]',
-          cta: 'text-roseink-600',
-        },
-        ochre: {
-          photoBg: 'from-[#fbf3e1] via-[#fefbf2] to-[#f4ead2]',
-          stickerBg: 'bg-[#f6e3ba] text-[#9e6b1b]',
-          cta: 'text-ochre-600',
-        },
-        sky: {
-          photoBg: 'from-[#eaf1f8] via-[#f6f9fc] to-[#e2ebf4]',
-          stickerBg: 'bg-[#d5e3f2] text-[#456d96]',
-          cta: 'text-[#456d96]',
-        },
-        sage: {
-          photoBg: 'from-[#ebf3ec] via-[#f6faf6] to-[#dfece0]',
-          stickerBg: 'bg-[#d6e7d8] text-[#476b4f]',
-          cta: 'text-sageink-700',
-        },
-      };
+      const STORAGE_KEY = 'hsk_exam_studio_history_v1';
+      const API_ENDPOINT = '/.netlify/functions/generate-exam';
 
-      const ICON_SVG = {
-        exam: `<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
-        review: `<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v10"/></svg>`,
-        reading: `<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-      };
+      // DOM References
+      const brandHomeBtn = document.getElementById('brand-home-btn');
+      const navBackBuilderBtn = document.getElementById('nav-back-builder-btn');
+      const openHistoryBtn = document.getElementById('open-history-btn');
+      const historyCountBadge = document.getElementById('history-count-badge');
 
-      // Cute hand-drawn doodle marks
-      const DOODLE_SVG = {
-        crown: `<svg class="h-7 w-9 text-ochre-400" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 25L10 10L19 18L24 7L30 18L37 11L35 25Z"/></svg>`,
-        halo: `<svg class="h-7 w-10 text-ochre-400" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="24" cy="18" rx="14" ry="5"/><path d="M24 4V8M12 7L15 10M36 7L33 10"/></svg>`,
-        ears: `<svg class="h-7 w-9 text-[#5b8db8]" viewBox="0 0 44 30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24L13 8L20 20"/><path d="M25 20L32 8L37 24"/></svg>`,
-        sparkle: `<svg class="h-7 w-9 text-roseink-500" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5L24.5 13.5L33 16L24.5 18.5L22 27L19.5 18.5L11 16L19.5 13.5Z"/><circle cx="35" cy="8" r="1.5" fill="currentColor"/></svg>`,
-      };
+      // Home Builder DOM
+      const homeView = document.getElementById('home-view');
+      const levelGrid = document.getElementById('level-grid');
+      const modeSingleBtn = document.getElementById('mode-single-btn');
+      const modeRangeBtn = document.getElementById('mode-range-btn');
+      const singleLessonPanel = document.getElementById('single-lesson-panel');
+      const rangeLessonPanel = document.getElementById('range-lesson-panel');
+      const singleDecBtn = document.getElementById('single-dec-btn');
+      const singleIncBtn = document.getElementById('single-inc-btn');
+      const singleLessonInput = document.getElementById('single-lesson-input');
+      const rangeStartInput = document.getElementById('range-start-input');
+      const rangeEndInput = document.getElementById('range-end-input');
+      const customTitleInput = document.getElementById('custom-title-input');
+      const focusNoteInput = document.getElementById('focus-note-input');
+      const builderPinyinToggle = document.getElementById('builder-pinyin-toggle');
+      const builderPinyinSub = document.getElementById('builder-pinyin-sub');
+      const builderErrorBox = document.getElementById('builder-error-box');
+      const builderErrorText = document.getElementById('builder-error-text');
+      const generateExamBtn = document.getElementById('generate-exam-btn');
+      const recentExamsSection = document.getElementById('recent-exams-section');
+      const recentExamsGrid = document.getElementById('recent-exams-grid');
+      const recentViewAllBtn = document.getElementById('recent-view-all-btn');
 
-      // DOM elements
-      const navBrandTitle = document.getElementById('nav-brand-title');
-      const navBrandSub = document.getElementById('nav-brand-sub');
-      const footerBrand = document.getElementById('footer-brand');
-      const footerYear = document.getElementById('footer-year');
-      const dailyNoteZh = document.getElementById('daily-note-zh');
-      const dailyNotePy = document.getElementById('daily-note-py');
-      const dailyNoteDate = document.getElementById('daily-note-date');
-      const toolsGrid = document.getElementById('tools-grid');
+      // Studio View DOM
+      const studioView = document.getElementById('studio-view');
+      const studioBackBtn = document.getElementById('studio-back-btn');
+      const studioDocTitle = document.getElementById('studio-doc-title');
+      const studioRegenBtn = document.getElementById('studio-regen-btn');
+      const studioPinyinToggle = document.getElementById('studio-pinyin-toggle');
+      const studioCopyBtn = document.getElementById('studio-copy-btn');
+      const studioWordBtn = document.getElementById('studio-word-btn');
+      const studioPdfBtn = document.getElementById('studio-pdf-btn');
+      const paperSheetContainer = document.getElementById('paper-sheet-container');
 
-      // Share modal elements
-      const openShareBtn = document.getElementById('open-share-btn');
-      const closeShareBtn = document.getElementById('close-share-btn');
-      const shareModalBackdrop = document.getElementById('share-modal-backdrop');
-      const shareUrlInput = document.getElementById('share-url-input');
-      const copyUrlBtn = document.getElementById('copy-url-btn');
-      const qrContainer = document.getElementById('qr-container');
-      const sublinksModalBackdrop = document.getElementById('sublinks-modal-backdrop');
-      const sublinksModalTitle = document.getElementById('sublinks-modal-title');
-      const sublinksModalDesc = document.getElementById('sublinks-modal-desc');
-      const sublinksList = document.getElementById('sublinks-list');
-      const closeSublinksBtn = document.getElementById('close-sublinks-btn');
+      // History Drawer DOM
+      const historyBackdrop = document.getElementById('history-backdrop');
+      const historyDrawer = document.getElementById('history-drawer');
+      const closeHistoryBtn = document.getElementById('close-history-btn');
+      const historyList = document.getElementById('history-list');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
       const toastPill = document.getElementById('toast-pill');
 
-      // State
+      // App State
+      let selectedLevel = 1;
+      let lessonMode = 'single';
+      let titleManuallyEdited = false;
+      let currentExam = null;
+      let historyItems = [];
+      let isGenerating = false;
       let toastTimer = null;
+      let clearConfirmTimer = null;
+      let awaitingClearConfirm = false;
 
-      function showToast(msg) {
+      const zhWordSegmenter =
+        typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+          ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+          : null;
+
+      function showToast(message) {
         clearTimeout(toastTimer);
-        toastPill.textContent = msg;
+        toastPill.textContent = message;
         toastPill.classList.remove('opacity-0', 'translate-y-2');
         toastPill.classList.add('opacity-100', 'translate-y-0');
         toastTimer = setTimeout(() => {
           toastPill.classList.remove('opacity-100', 'translate-y-0');
           toastPill.classList.add('opacity-0', 'translate-y-2');
-        }, 2300);
+        }, 2600);
+      }
+
+      function showBuilderError(message) {
+        builderErrorText.textContent = message;
+        builderErrorBox.classList.remove('hidden');
+      }
+
+      function hideBuilderError() {
+        builderErrorBox.classList.add('hidden');
+        builderErrorText.textContent = '';
       }
 
       function escapeHtml(str) {
@@ -706,7 +600,406 @@
           .replace(/'/g, '&#39;');
       }
 
-      function copyTextSafe(text) {
+      function intToChineseLesson(n) {
+        const digits = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+        const num = Math.max(1, Math.min(20, parseInt(n, 10) || 1));
+        if (num < 10) return digits[num];
+        if (num === 10) return '十';
+        if (num < 20) return '十' + digits[num - 10];
+        return '二十';
+      }
+
+      function isHanChar(ch) {
+        return /[\u4e00-\u9fff]/.test(ch);
+      }
+
+      function shouldShowPinyinByDefault(level) {
+        const lvl = Number(level || 1);
+        return lvl >= 1 && lvl <= 3;
+      }
+
+      function buildCharPinyinList(text) {
+        const chars = Array.from(text);
+        try {
+          if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+            const arr = window.pinyinPro.pinyin(text, {
+              type: 'array',
+              toneType: 'symbol',
+              nonZh: 'spaced',
+            });
+            if (Array.isArray(arr) && arr.length === chars.length) {
+              return arr;
+            }
+            const hanOnly = chars.filter(isHanChar).join('');
+            const hanPy = window.pinyinPro.pinyin(hanOnly, {
+              type: 'array',
+              toneType: 'symbol',
+            });
+            let idx = 0;
+            return chars.map((ch) => (isHanChar(ch) ? (hanPy[idx++] || '') : ''));
+          }
+        } catch (err) {
+          console.warn('Pinyin alignment fallback:', err);
+        }
+        return chars.map(() => '');
+      }
+
+      function segmentWithWordGaps(text) {
+        if (zhWordSegmenter) {
+          return Array.from(zhWordSegmenter.segment(text)).map((s) => s.segment);
+        }
+        return Array.from(text);
+      }
+
+      function annotateText(text, showPinyin, mode) {
+        if (!text) return '';
+        const str = String(text);
+        const charPinyins = showPinyin ? buildCharPinyinList(str) : null;
+        const segments = segmentWithWordGaps(str);
+
+        let charOffset = 0;
+        let out = '';
+
+        for (let sIdx = 0; sIdx < segments.length; sIdx++) {
+          const seg = segments[sIdx];
+          const segChars = Array.from(seg);
+          const segHasHan = segChars.some(isHanChar);
+
+          for (let cIdx = 0; cIdx < segChars.length; cIdx++) {
+            const ch = segChars[cIdx];
+            const py = charPinyins ? charPinyins[charOffset] : '';
+            charOffset++;
+
+            if (showPinyin && isHanChar(ch) && py) {
+              if (mode === 'word') {
+                out += `<ruby><rb>${escapeHtml(ch)}</rb><rp>(</rp><rt style="font-size:10pt;font-family:Arial,sans-serif;color:#334155;">${escapeHtml(py)}</rt><rp>)</rp></ruby>`;
+              } else {
+                out += `<span class="py-unit"><span class="py-rt">${escapeHtml(py)}</span><span class="py-hz">${escapeHtml(ch)}</span></span>`;
+              }
+            } else {
+              out += escapeHtml(ch);
+            }
+          }
+
+          if (segHasHan && sIdx < segments.length - 1) {
+            const nextSeg = segments[sIdx + 1];
+            const nextHasHan = Array.from(nextSeg).some(isHanChar);
+            if (nextHasHan) {
+              if (mode === 'word') {
+                out += '<span style="font-size:5pt;">&nbsp;</span>';
+              } else {
+                out += '<span class="word-gap"></span>';
+              }
+            }
+          }
+        }
+
+        return out;
+      }
+
+      function plainTextWithPinyin(text, showPinyin) {
+        if (!showPinyin) return text;
+        try {
+          if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+            const py = window.pinyinPro.pinyin(text, { toneType: 'symbol' });
+            return `${text}（${py}）`;
+          }
+        } catch (_) {}
+        return text;
+      }
+
+      function computeAutoTitle() {
+        if (lessonMode === 'single') {
+          const n = Math.max(1, Math.min(20, parseInt(singleLessonInput.value, 10) || 1));
+          return `HSK${selectedLevel} 第${intToChineseLesson(n)}课`;
+        }
+        let s = Math.max(1, Math.min(20, parseInt(rangeStartInput.value, 10) || 1));
+        let e = Math.max(1, Math.min(20, parseInt(rangeEndInput.value, 10) || s));
+        if (e < s) e = s;
+        return s === e ? `HSK${selectedLevel} 第${intToChineseLesson(s)}课` : `HSK${selectedLevel} 第${s}—${e}课`;
+      }
+
+      function syncAutoTitle() {
+        if (!titleManuallyEdited) {
+          customTitleInput.value = computeAutoTitle();
+        }
+      }
+
+      /**
+       * Call Netlify Function to generate a fresh HSK exam via Gemini API
+       */
+      async function requestGeneratedExam({ level, startLesson, endLesson, title, showPinyin, focusNote, avoidExamples }) {
+        if (window.location.protocol === 'file:') {
+          throw new Error('当前是从本地硬盘直接双击打开的 HTML 文件，无法访问 Netlify 后端函数。请部署到 Netlify 后通过网址访问，或在本地运行 netlify dev。');
+        }
+
+        const response = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            level,
+            startLesson,
+            endLesson,
+            focusNote: focusNote || '',
+            avoidExamples: avoidExamples || [],
+          }),
+        });
+
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload.error || `后端接口返回错误（HTTP ${response.status}）`);
+        }
+
+        if (!payload.exam) {
+          throw new Error('后端未返回有效的试卷数据，请重试。');
+        }
+
+        return {
+          ...payload.exam,
+          id: 'exam_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          createdAt: Date.now(),
+          level,
+          startLesson,
+          endLesson,
+          focusNote: focusNote || '',
+          title: (title || '').trim() || computeAutoTitle(),
+          showPinyin: Boolean(showPinyin),
+        };
+      }
+
+      function extractAvoidExamples(exam) {
+        if (!exam) return [];
+        const samples = [];
+        if (Array.isArray(exam.mc)) {
+          exam.mc.slice(0, 4).forEach((item) => {
+            if (Array.isArray(item) && item[0]) samples.push(item[0]);
+          });
+        }
+        if (Array.isArray(exam.reading)) {
+          exam.reading.forEach((b) => {
+            if (b && b.passage) samples.push(b.passage.slice(0, 45));
+          });
+        }
+        if (Array.isArray(exam.translations) && exam.translations[0]) {
+          samples.push(exam.translations[0]);
+        }
+        return samples;
+      }
+
+      function buildA4SheetHtml(exam, showPinyin, mode) {
+        const py = (t) => annotateText(t, showPinyin, mode);
+        const pyAlways = (t) => annotateText(t, true, mode);
+        const bodyLineHeight = '1.15';
+        let qNum = 1;
+
+        return `
+          <div style="font-family: 'DFKai-SB', '标楷体', 'BiauKai', 'Kaiti SC', 'STKaiti', 'KaiTi', 'LXGW WenKai', serif; font-size: 14pt; line-height: ${bodyLineHeight}; letter-spacing: 0.05em; color: #0f172a; background: #ffffff;">
+            <div style="text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 12px; margin-bottom: 18px;">
+              <h1 style="font-size: 20pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">${escapeHtml(exam.title)}</h1>
+              <div style="font-size: 13pt; color: #334155; line-height: 1.15;">姓名：________________   班级：________________</div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">一、${pyAlways('选择题')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Multiple Choice</span></h2>
+              ${(exam.mc || []).map(([q, opts]) => {
+                const num = qNum++;
+                const o = opts || [];
+                return `
+                  <div style="margin-bottom: 8px; page-break-inside: avoid; break-inside: avoid;">
+                    <div style="margin-bottom: 3px;">${num}. ${py(q)}</div>
+                    <div style="padding-left: 20px; color: #1e293b;">
+                      A. ${py(o[0] || '')}  B. ${py(o[1] || '')}  C. ${py(o[2] || '')}  D. ${py(o[3] || '')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">二、${pyAlways('对或错')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">True or False (√ / ×)</span></h2>
+              ${(exam.tf || []).map(([stmt, check]) => {
+                const num = qNum++;
+                return `
+                  <div style="margin-bottom: 8px; page-break-inside: avoid; break-inside: avoid;">
+                    <div style="margin-bottom: 3px;">${num}. ${py(stmt)}</div>
+                    <div style="padding-left: 20px;">★ ${py(check)} （  ）</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">三、${pyAlways('对话配对')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Dialogue Matching</span></h2>
+              <div style="border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; margin-bottom: 8px; page-break-inside: avoid; break-inside: avoid;">
+                ${(exam.matchingOptions || []).map(([letter, text]) => `
+                  <div style="margin-bottom: 4px;"><strong>${escapeHtml(letter)}.</strong> ${py(text)}</div>
+                `).join('')}
+              </div>
+              ${(exam.matching || []).map((item) => {
+                const q = Array.isArray(item) ? item[0] : item;
+                const num = qNum++;
+                return `<div style="margin-bottom: 6px; page-break-inside: avoid; break-inside: avoid;">${num}. ${py(q)} （  ）</div>`;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">四、${pyAlways('选词填空')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Fill in the Blanks</span></h2>
+              <div style="border: 1px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; margin-bottom: 8px; font-weight: 600;">
+                ${(exam.wordBank || []).map((w) => py(w)).join('  ')}
+              </div>
+              ${(exam.fillBlank || []).map((q) => {
+                const text = Array.isArray(q) ? q[0] : q;
+                const num = qNum++;
+                return `<div style="margin-bottom: 6px; page-break-inside: avoid; break-inside: avoid;">${num}. ${py(text)}</div>`;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">五、${pyAlways('阅读理解')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Reading Comprehension</span></h2>
+              ${(exam.reading || []).map((block, bIdx) => `
+                <div style="margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid;">
+                  <div style="margin-bottom: 6px;"><strong>（${bIdx === 0 ? '一' : '二'}）</strong>${py(block.passage)}</div>
+                  ${(block.questions || []).map(([q, opts]) => {
+                    const num = qNum++;
+                    const o = opts || [];
+                    return `
+                      <div style="padding-left: 16px; margin-bottom: 6px;">
+                        <div style="margin-bottom: 3px;">${num}. ${py(q)}</div>
+                        <div style="padding-left: 16px; color: #1e293b;">A. ${py(o[0] || '')}  B. ${py(o[1] || '')}  C. ${py(o[2] || '')}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">六、${pyAlways('连词成句')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Sentence Ordering</span></h2>
+              ${(exam.ordering || []).map((tiles) => {
+                const text = Array.isArray(tiles) ? tiles[0] : tiles;
+                const num = qNum++;
+                return `
+                  <div style="margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid;">
+                    <div>${num}. ${py(text)}</div>
+                    <div style="border-bottom: 1px solid #64748b; height: 24px; margin-left: 18px;"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 16px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">七、${pyAlways('翻译题')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Translation</span></h2>
+              ${(exam.translations || []).map((eng) => {
+                const text = Array.isArray(eng) ? eng[0] : eng;
+                const num = qNum++;
+                return `
+                  <div style="margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; line-height: 1.15; letter-spacing: 0;">
+                    <div>${num}. ${escapeHtml(text)}</div>
+                    <div style="border-bottom: 1px solid #64748b; height: 24px; margin-left: 18px;"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-bottom: 8px;">
+              <h2 style="font-size: 15pt; font-weight: 700; margin: 0 0 8px 0; line-height: 1.15;">八、${pyAlways('回答问题')} <span style="font-size: 12.5pt; font-weight: 400; color: #475569; font-family: Arial, Calibri, sans-serif; letter-spacing: 0;">Answer Questions</span></h2>
+              ${(exam.openQuestions || []).map((q) => {
+                const text = Array.isArray(q) ? q[0] : q;
+                const num = qNum++;
+                return `
+                  <div style="margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid;">
+                    <div>${num}. ${py(text)}</div>
+                    <div style="border-bottom: 1px solid #64748b; height: 24px; margin-left: 18px;"></div>
+                    <div style="border-bottom: 1px solid #64748b; height: 24px; margin-left: 18px;"></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function buildExamPlainText(exam, showPinyin) {
+        const py = (t) => plainTextWithPinyin(t, showPinyin);
+        const lines = [];
+        let qNum = 1;
+
+        lines.push(exam.title);
+        lines.push('姓名：______________    班级：______________');
+        lines.push('');
+
+        lines.push('一、选择题 (xuǎn zé tí) — Multiple Choice');
+        (exam.mc || []).forEach(([q, opts]) => {
+          const o = opts || [];
+          lines.push(`${qNum++}. ${py(q)}`);
+          lines.push(`   A. ${py(o[0] || '')}    B. ${py(o[1] || '')}    C. ${py(o[2] || '')}    D. ${py(o[3] || '')}`);
+        });
+        lines.push('');
+
+        lines.push('二、对或错 (duì huò cuò) — True or False (√ / ×)');
+        (exam.tf || []).forEach(([stmt, check]) => {
+          lines.push(`${qNum++}. ${py(stmt)}`);
+          lines.push(`   ★ ${py(check)} （  ）`);
+        });
+        lines.push('');
+
+        lines.push('三、对话配对 (duì huà pèi duì) — Dialogue Matching');
+        (exam.matchingOptions || []).forEach(([letter, text]) => {
+          lines.push(`   ${letter}. ${py(text)}`);
+        });
+        (exam.matching || []).forEach((item) => {
+          const q = Array.isArray(item) ? item[0] : item;
+          lines.push(`${qNum++}. ${py(q)} （  ）`);
+        });
+        lines.push('');
+
+        lines.push('四、选词填空 (xuǎn cí tián kòng) — Fill in the Blanks');
+        lines.push(`   ${(exam.wordBank || []).map((w) => py(w)).join('  ')}`);
+        (exam.fillBlank || []).forEach((q) => {
+          const text = Array.isArray(q) ? q[0] : q;
+          lines.push(`${qNum++}. ${py(text)}`);
+        });
+        lines.push('');
+
+        lines.push('五、阅读理解 (yuè dú lǐ jiě) — Reading Comprehension');
+        (exam.reading || []).forEach((block, bIdx) => {
+          lines.push(`（${bIdx === 0 ? '一' : '二'}）${py(block.passage)}`);
+          (block.questions || []).forEach(([q, opts]) => {
+            const o = opts || [];
+            lines.push(`   ${qNum++}. ${py(q)}`);
+            lines.push(`      A. ${py(o[0] || '')} B. ${py(o[1] || '')} C. ${py(o[2] || '')}`);
+          });
+        });
+        lines.push('');
+
+        lines.push('六、连词成句 (lián cí chéng jù) — Sentence Ordering');
+        (exam.ordering || []).forEach((tiles) => {
+          const text = Array.isArray(tiles) ? tiles[0] : tiles;
+          lines.push(`${qNum++}. ${py(text)}`);
+          lines.push('   __________________________________________________');
+        });
+        lines.push('');
+
+        lines.push('七、翻译题 (fān yì tí) — Translation');
+        (exam.translations || []).forEach((eng) => {
+          const text = Array.isArray(eng) ? eng[0] : eng;
+          lines.push(`${qNum++}. ${text}`);
+          lines.push('   __________________________________________________');
+        });
+        lines.push('');
+
+        lines.push('八、回答问题 (huí dá wèn tí) — Answer Questions');
+        (exam.openQuestions || []).forEach((q) => {
+          const text = Array.isArray(q) ? q[0] : q;
+          lines.push(`${qNum++}. ${py(text)}`);
+          lines.push('   __________________________________________________');
+          lines.push('   __________________________________________________');
+        });
+
+        return lines.join('\n');
+      }
+
+      function copyTextToClipboard(text) {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
@@ -722,220 +1015,520 @@
           console.warn('Copy failed:', err);
         }
         document.body.removeChild(ta);
-        showToast(ok ? '已复制网站链接，可以直接发给学生啦' : '复制失败，请手动复制地址栏网址');
+        showToast(ok ? '已复制完整试卷文本' : '复制失败，请手动选中复制');
       }
 
-      function renderDailyNote() {
-        const now = new Date();
-        const startOfYear = new Date(now.getFullYear(), 0, 0);
-        const dayOfYear = Math.floor((now - startOfYear) / 86400000);
-        const note = DAILY_NOTES[dayOfYear % DAILY_NOTES.length];
-        if (dailyNoteZh) dailyNoteZh.textContent = note.zh;
-        if (dailyNotePy) dailyNotePy.textContent = note.py;
-        if (dailyNoteDate) {
-          dailyNoteDate.textContent = `♥ ${now.getMonth() + 1}月${now.getDate()}日`;
+      async function exportExamToPdf(exam, showPinyin, triggerBtn) {
+        if (!exam) return;
+        const filename = `${exam.title.replace(/\s+/g, '_')}.pdf`;
+
+        if (typeof window.html2pdf !== 'function') {
+          showToast('PDF 组件加载中，请稍后重试或选择导出 Word');
+          return;
         }
-      }
 
-      function renderTools() {
-        toolsGrid.innerHTML = '';
-
-        TOOLS.forEach((tool) => {
-          const isActive = tool.status === 'active';
-          const hasSubLinks = isActive && Array.isArray(tool.subLinks) && tool.subLinks.length > 0;
-          const accent = ACCENT_STYLES[tool.accent] || ACCENT_STYLES.rose;
-          const iconSvg = ICON_SVG[tool.icon] || ICON_SVG.exam;
-          const doodleSvg = DOODLE_SVG[tool.doodle] || DOODLE_SVG.crown;
-
-          const card = document.createElement(isActive && !hasSubLinks ? 'a' : 'button');
-          if (isActive && !hasSubLinks) {
-            card.href = tool.url;
-          } else if (hasSubLinks) {
-            card.type = 'button';
-            card.addEventListener('click', () => {
-              openSublinksModal(tool);
-            });
-          } else {
-            card.type = 'button';
-            card.addEventListener('click', () => {
-              showToast(`「${tool.title}」正在手账筹备中，敬请期待`);
-            });
-          }
-
-          card.style.transform = `rotate(${tool.tilt || '0deg'})`;
-          card.className = `polaroid-card group relative flex flex-col justify-between rounded-sm p-3.5 pb-5 text-left ${
-            isActive ? 'cursor-pointer' : 'opacity-90 cursor-pointer'
-          }`;
-
-          card.innerHTML = `
-            <!-- Translucent Washi Tape at Top Center -->
-            <div class="washi-tape ${escapeHtml(tool.tape || 'tape-beige')}"></div>
-
-            <div>
-              <!-- Polaroid Photo Area (Soft Watercolor Wash + Sticker Icon + Hand-drawn Doodle) -->
-              <div class="relative mb-4 rounded-[2px] bg-gradient-to-br ${accent.photoBg} p-4 pb-5 border border-stone-200/50">
-                <!-- Top Row: Status Stamp & Doodle -->
-                <div class="flex items-start justify-between gap-2 mb-3">
-                  ${
-                    isActive
-                      ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-sageink-700 border border-sageink-100 shadow-2xs">
-                           <span class="h-1.5 w-1.5 rounded-full bg-sageink-600"></span>已上线
-                         </span>`
-                      : `<span class="inline-flex items-center rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-ink-400 border border-stone-200/80">
-                           筹备中
-                         </span>`
-                  }
-                  <div class="opacity-85 transition group-hover:scale-110 group-hover:rotate-6">
-                    ${doodleSvg}
-                  </div>
-                </div>
-
-                <!-- Center Sticker Icon & Handwritten Title -->
-                <div class="flex items-center gap-3.5">
-                  <div class="sticker-badge flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl ${accent.stickerBg} p-2.5 transition group-hover:-rotate-6">
-                    ${iconSvg}
-                  </div>
-                  <div class="min-w-0">
-                    <h2 class="font-brush text-2xl text-ink-900 leading-tight tracking-wide group-hover:text-roseink-600 transition">
-                      ${escapeHtml(tool.title)}
-                    </h2>
-                    <p class="font-hand text-[15px] text-ink-500 leading-none mt-1 truncate">
-                      ${escapeHtml(tool.subtitle)}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Polaroid White Margin Description -->
-              <p class="px-1 text-[13.5px] leading-relaxed text-ink-700">
-                ${escapeHtml(tool.description)}
-              </p>
-            </div>
-
-            <!-- Bottom Tags & Action Caption -->
-            <div class="mt-5 pt-3 border-t border-dashed border-stone-200 px-1 flex items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1.5">
-                ${(tool.tags || [])
-                  .map(
-                    (tag) =>
-                      `<span class="rounded-md bg-[#f5f1e9] px-2 py-0.5 text-[11px] text-ink-700"># ${escapeHtml(tag)}</span>`
-                  )
-                  .join('')}
-              </div>
-              ${
-                isActive
-                  ? `<span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold ${accent.cta} group-hover:translate-x-1 transition">
-                       <span>${hasSubLinks ? '选择级别' : '打开'}</span>
-                       <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                       </svg>
-                     </span>`
-                  : `<span class="shrink-0 font-hand text-sm text-ink-400">Soon...</span>`
-              }
-            </div>
-          `;
-
-          toolsGrid.appendChild(card);
-        });
-      }
-
-      function openShareModal() {
-        const currentUrl =
-          window.location.href && window.location.href.startsWith('http')
-            ? window.location.href
-            : 'https://teachingtools-6lb5.netlify.app/';
-
-        shareUrlInput.value = currentUrl;
-        qrContainer.innerHTML = '';
+        const originalHtml = triggerBtn.innerHTML;
+        triggerBtn.disabled = true;
+        triggerBtn.innerHTML = '<span>正在生成 PDF...</span>';
 
         try {
-          if (typeof window.QRCode === 'function') {
-            new window.QRCode(qrContainer, {
-              text: currentUrl,
-              width: 176,
-              height: 176,
-              colorDark: '#38302a',
-              colorLight: '#ffffff',
-              correctLevel: window.QRCode.CorrectLevel.M,
-            });
-          } else {
-            qrContainer.innerHTML =
-              '<p class="text-xs text-ink-500">二维码组件暂未加载，请直接点击下方「复制链接」分享</p>';
+          if (document.fonts && document.fonts.ready) {
+            await Promise.race([
+              document.fonts.ready,
+              new Promise((resolve) => setTimeout(resolve, 1200)),
+            ]);
+          }
+
+          const contentEl = document.createElement('div');
+          contentEl.style.width = '100%';
+          contentEl.style.background = '#ffffff';
+          contentEl.style.color = '#0f172a';
+          contentEl.style.padding = '4px 8px';
+          contentEl.innerHTML = buildA4SheetHtml(exam, showPinyin, 'html');
+
+          await window
+            .html2pdf()
+            .set({
+              margin: [12, 12, 12, 12],
+              filename,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                scrollX: 0,
+                scrollY: 0,
+                backgroundColor: '#ffffff',
+                logging: false,
+              },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: ['css', 'legacy'] },
+            })
+            .from(contentEl)
+            .save();
+          showToast(`已导出 ${filename}`);
+        } catch (err) {
+          console.error('PDF export error:', err);
+          showToast('PDF 导出异常，请尝试导出 Word 文档');
+        } finally {
+          triggerBtn.disabled = false;
+          triggerBtn.innerHTML = originalHtml;
+        }
+      }
+
+      function exportExamToWord(exam, showPinyin) {
+        if (!exam) return;
+        const filename = `${exam.title.replace(/\s+/g, '_')}.doc`;
+        const bodyHtml = buildA4SheetHtml(exam, showPinyin, 'word');
+
+        const docHtml = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:w="urn:schemas-microsoft-com:office:word"
+                xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta charset="utf-8" />
+            <title>${escapeHtml(exam.title)}</title>
+            <style>
+              @page { size: A4; margin: 1.8cm 1.8cm 1.8cm 1.8cm; }
+              body { font-family: "DFKai-SB", "标楷体", "BiauKai", "KaiTi", serif; font-size: 14pt; line-height: 115%; color: #0f172a; }
+              div, p, h1, h2 { line-height: 115%; }
+              ruby { ruby-align: center; }
+              rt { font-size: 10pt; font-family: Arial, sans-serif; color: #334155; }
+            </style>
+          </head>
+          <body>${bodyHtml}</body>
+          </html>
+        `;
+
+        try {
+          const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast(`已导出 ${filename}`);
+        } catch (err) {
+          console.error('Word export error:', err);
+          showToast('Word 导出失败，请重试');
+        }
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) historyItems = parsed;
           }
         } catch (err) {
-          console.warn('QR error:', err);
-          qrContainer.innerHTML =
-            '<p class="text-xs text-ink-500">请直接复制下方链接分享给学生</p>';
+          console.warn('History load fallback:', err);
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems.slice(0, 30)));
+        } catch (err) {
+          console.warn('History save fallback:', err);
+        }
+      }
+
+      function formatShortTime(ts) {
+        const d = new Date(ts || Date.now());
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${m}-${day} ${hh}:${mm}`;
+      }
+
+      function renderLevelGrid() {
+        levelGrid.innerHTML = '';
+        for (let lvl = 1; lvl <= 6; lvl++) {
+          const isSelected = lvl === selectedLevel;
+          const hasPinyin = shouldShowPinyinByDefault(lvl);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `flex flex-col items-center justify-center rounded-2xl border py-3 px-2 transition active:scale-[0.98] ${
+            isSelected
+              ? 'border-jade-600 bg-jade-50/90 text-jade-800 shadow-xs ring-2 ring-jade-600/15'
+              : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50/70'
+          }`;
+          btn.innerHTML = `
+            <span class="text-sm font-bold tracking-tight">HSK ${lvl}</span>
+            <span class="mt-0.5 text-[10px] ${isSelected ? 'text-jade-700 font-medium' : 'text-stone-400'}">${hasPinyin ? '带拼音' : '纯汉字'}</span>
+          `;
+          btn.addEventListener('click', () => {
+            selectedLevel = lvl;
+            builderPinyinToggle.checked = shouldShowPinyinByDefault(lvl);
+            updatePinyinHints();
+            renderLevelGrid();
+            syncAutoTitle();
+          });
+          levelGrid.appendChild(btn);
+        }
+      }
+
+      function updatePinyinHints() {
+        builderPinyinSub.textContent = builderPinyinToggle.checked
+          ? '已开启：汉字上方显示声调拼音'
+          : '已关闭：纯汉字排版（保留题型标题拼音）';
+      }
+
+      function renderLessonMode() {
+        const isSingle = lessonMode === 'single';
+        modeSingleBtn.className = isSingle
+          ? 'rounded-lg bg-white px-3.5 py-1.5 text-stone-900 shadow-2xs font-semibold transition'
+          : 'rounded-lg px-3.5 py-1.5 text-stone-500 hover:text-stone-800 transition';
+        modeRangeBtn.className = !isSingle
+          ? 'rounded-lg bg-white px-3.5 py-1.5 text-stone-900 shadow-2xs font-semibold transition'
+          : 'rounded-lg px-3.5 py-1.5 text-stone-500 hover:text-stone-800 transition';
+
+        singleLessonPanel.classList.toggle('hidden', !isSingle);
+        rangeLessonPanel.classList.toggle('hidden', isSingle);
+        syncAutoTitle();
+      }
+
+      function renderHistoryUI() {
+        historyCountBadge.textContent = String(historyItems.length);
+
+        if (historyItems.length === 0) {
+          recentExamsSection.classList.add('hidden');
+        } else {
+          recentExamsSection.classList.remove('hidden');
+          recentExamsGrid.innerHTML = '';
+          historyItems.slice(0, 3).forEach((item) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'group rounded-2xl border border-stone-200/80 bg-white/90 p-3.5 text-left hover:border-jade-500/60 hover:shadow-sm transition';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-600">HSK ${item.level}</span>
+                <span class="text-[10px] text-stone-400">${formatShortTime(item.createdAt)}</span>
+              </div>
+              <div class="mt-2 truncate font-serifDisplay text-sm font-bold text-stone-900 group-hover:text-jade-700 transition">${escapeHtml(item.title)}</div>
+              <div class="mt-1 text-[11px] text-stone-500">${item.showPinyin ? '带声调拼音' : '纯汉字排版'}</div>
+            `;
+            card.addEventListener('click', () => openExamInStudio(item));
+            recentExamsGrid.appendChild(card);
+          });
         }
 
-        shareModalBackdrop.classList.remove('hidden');
-      }
-
-      function closeShareModal() {
-        shareModalBackdrop.classList.add('hidden');
-      }
-
-      function openSublinksModal(tool) {
-        sublinksModalTitle.textContent = tool.title;
-        sublinksModalDesc.textContent = '请选择要进入的复习级别：';
-        sublinksList.innerHTML = '';
-
-        (tool.subLinks || []).forEach((item) => {
-          const link = document.createElement('a');
-          link.href = item.url;
-          link.className = 'group flex items-center justify-between gap-3 rounded-xl border border-stone-200/90 bg-[#fbf8f2] px-4 py-3 hover:border-roseink-500/50 hover:bg-white hover:shadow-xs transition';
-          link.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold ${escapeHtml(item.pillClass || 'bg-stone-100 text-ink-700')}">
-                ${escapeHtml(item.badge)}
-              </span>
-              <div class="min-w-0">
-                <div class="text-sm font-bold text-ink-900 group-hover:text-roseink-600 transition">${escapeHtml(item.label)}</div>
-                <div class="text-[11px] text-ink-500 truncate">${escapeHtml(item.desc || '')}</div>
-              </div>
+        historyList.innerHTML = '';
+        if (historyItems.length === 0) {
+          historyList.innerHTML = `
+            <div class="flex flex-col items-center justify-center py-14 text-center text-stone-400 space-y-2">
+              <svg class="h-10 w-10 text-stone-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+              <p class="text-xs">暂无历史试卷记录</p>
             </div>
-            <svg class="h-4 w-4 shrink-0 text-ink-400 group-hover:text-roseink-500 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          `;
+          return;
+        }
+
+        historyItems.forEach((item) => {
+          const isCurrent = currentExam && currentExam.id === item.id;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 rounded-2xl border p-3 transition ${
+            isCurrent
+              ? 'border-jade-500/60 bg-jade-50/50'
+              : 'border-stone-200/80 bg-white hover:border-stone-300'
+          }`;
+
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'min-w-0 flex-1 text-left';
+          infoBtn.innerHTML = `
+            <div class="truncate text-sm font-semibold text-stone-900">${escapeHtml(item.title)}</div>
+            <div class="mt-0.5 flex items-center gap-2 text-[11px] text-stone-500">
+              <span>HSK ${item.level}</span>
+              <span>·</span>
+              <span>${item.showPinyin ? '带拼音' : '无拼音'}</span>
+              <span>·</span>
+              <span>${formatShortTime(item.createdAt)}</span>
+            </div>
+          `;
+          infoBtn.addEventListener('click', () => {
+            openExamInStudio(item);
+            closeHistoryDrawer();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'shrink-0 rounded-lg p-1.5 text-stone-400 hover:bg-rose-50 hover:text-rose-600 transition';
+          delBtn.title = '删除记录';
+          delBtn.innerHTML = `
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
             </svg>
           `;
-          sublinksList.appendChild(link);
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            historyItems = historyItems.filter((h) => h.id !== item.id);
+            saveHistory();
+            renderHistoryUI();
+            showToast('已删除该条记录');
+          });
+
+          row.appendChild(infoBtn);
+          row.appendChild(delBtn);
+          historyList.appendChild(row);
         });
-
-        sublinksModalBackdrop.classList.remove('hidden');
       }
 
-      function closeSublinksModal() {
-        sublinksModalBackdrop.classList.add('hidden');
+      function showHomeView() {
+        studioView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        navBackBuilderBtn.classList.add('hidden');
+        navBackBuilderBtn.classList.remove('inline-flex');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      // Event Listeners
-      openShareBtn.addEventListener('click', openShareModal);
-      closeShareBtn.addEventListener('click', closeShareModal);
-      shareModalBackdrop.addEventListener('click', (e) => {
-        if (e.target === shareModalBackdrop) closeShareModal();
+      function openExamInStudio(exam) {
+        if (!exam) return;
+        currentExam = exam;
+        studioDocTitle.textContent = exam.title;
+        studioPinyinToggle.checked = Boolean(exam.showPinyin);
+        paperSheetContainer.innerHTML = buildA4SheetHtml(exam, Boolean(exam.showPinyin), 'html');
+
+        homeView.classList.add('hidden');
+        studioView.classList.remove('hidden');
+        navBackBuilderBtn.classList.remove('hidden');
+        navBackBuilderBtn.classList.add('inline-flex');
+        renderHistoryUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openHistoryDrawer() {
+        historyBackdrop.classList.remove('hidden');
+        historyDrawer.classList.remove('translate-x-full');
+      }
+
+      function closeHistoryDrawer() {
+        historyBackdrop.classList.add('hidden');
+        historyDrawer.classList.add('translate-x-full');
+      }
+
+      function setBuilderLoading(loading) {
+        isGenerating = loading;
+        generateExamBtn.disabled = loading;
+        if (loading) {
+          generateExamBtn.innerHTML = `
+            <svg class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+            </svg>
+            <span>AI 正在按课次控词出题中...</span>
+          `;
+        } else {
+          generateExamBtn.innerHTML = `
+            <span>AI 实时生成排版试卷</span>
+            <svg class="h-5 w-5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          `;
+        }
+      }
+
+      // ==================== EVENT LISTENERS ====================
+
+      brandHomeBtn.addEventListener('click', showHomeView);
+      navBackBuilderBtn.addEventListener('click', showHomeView);
+      studioBackBtn.addEventListener('click', showHomeView);
+
+      openHistoryBtn.addEventListener('click', openHistoryDrawer);
+      recentViewAllBtn.addEventListener('click', openHistoryDrawer);
+      closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
+      historyBackdrop.addEventListener('click', closeHistoryDrawer);
+
+      modeSingleBtn.addEventListener('click', () => {
+        lessonMode = 'single';
+        titleManuallyEdited = false;
+        renderLessonMode();
       });
-      closeSublinksBtn.addEventListener('click', closeSublinksModal);
-      sublinksModalBackdrop.addEventListener('click', (e) => {
-        if (e.target === sublinksModalBackdrop) closeSublinksModal();
+
+      modeRangeBtn.addEventListener('click', () => {
+        lessonMode = 'range';
+        titleManuallyEdited = false;
+        renderLessonMode();
       });
-      copyUrlBtn.addEventListener('click', () => {
-        copyTextSafe(shareUrlInput.value);
+
+      singleDecBtn.addEventListener('click', () => {
+        const val = Math.max(1, (parseInt(singleLessonInput.value, 10) || 1) - 1);
+        singleLessonInput.value = String(val);
+        titleManuallyEdited = false;
+        syncAutoTitle();
       });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeShareModal();
-          closeSublinksModal();
+
+      singleIncBtn.addEventListener('click', () => {
+        const val = Math.min(20, (parseInt(singleLessonInput.value, 10) || 1) + 1);
+        singleLessonInput.value = String(val);
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      singleLessonInput.addEventListener('input', () => {
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      rangeStartInput.addEventListener('input', () => {
+        const s = parseInt(rangeStartInput.value, 10) || 1;
+        const e = parseInt(rangeEndInput.value, 10) || 1;
+        if (e < s) rangeEndInput.value = String(s);
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      rangeEndInput.addEventListener('input', () => {
+        titleManuallyEdited = false;
+        syncAutoTitle();
+      });
+
+      customTitleInput.addEventListener('input', () => {
+        titleManuallyEdited = customTitleInput.value.trim().length > 0;
+      });
+
+      builderPinyinToggle.addEventListener('change', updatePinyinHints);
+
+      // Generate Exam Action (Live API)
+      generateExamBtn.addEventListener('click', async () => {
+        if (isGenerating) return;
+        hideBuilderError();
+
+        let startLesson = 1;
+        let endLesson = 1;
+
+        if (lessonMode === 'single') {
+          startLesson = Math.max(1, Math.min(20, parseInt(singleLessonInput.value, 10) || 1));
+          endLesson = startLesson;
+        } else {
+          startLesson = Math.max(1, Math.min(20, parseInt(rangeStartInput.value, 10) || 1));
+          endLesson = Math.max(startLesson, Math.min(20, parseInt(rangeEndInput.value, 10) || startLesson));
+        }
+
+        // If user recently generated this exact scope, pass a few stems to avoid repetition
+        const sameScopeLatest = historyItems.find(
+          (h) => h.level === selectedLevel && h.startLesson === startLesson && h.endLesson === endLesson
+        );
+
+        setBuilderLoading(true);
+        try {
+          const exam = await requestGeneratedExam({
+            level: selectedLevel,
+            startLesson,
+            endLesson,
+            title: customTitleInput.value,
+            showPinyin: builderPinyinToggle.checked,
+            focusNote: focusNoteInput.value.trim(),
+            avoidExamples: extractAvoidExamples(sameScopeLatest),
+          });
+
+          historyItems.unshift(exam);
+          saveHistory();
+          openExamInStudio(exam);
+          showToast(`已实时生成 ${exam.title}`);
+        } catch (err) {
+          console.error('Generate exam failed:', err);
+          showBuilderError(err.message || '网络请求失败，请检查 Netlify 部署与 API Key 配置。');
+        } finally {
+          setBuilderLoading(false);
         }
       });
 
-      // Init
-      navBrandTitle.textContent = SITE_CONFIG.brandTitle;
-      navBrandSub.textContent = SITE_CONFIG.brandSubtitle;
-      footerBrand.textContent = SITE_CONFIG.brandTitle;
-      footerYear.textContent = String(new Date().getFullYear());
+      // Regenerate fresh Version B in Studio
+      studioRegenBtn.addEventListener('click', async () => {
+        if (!currentExam || isGenerating) return;
+        isGenerating = true;
+        const originalHtml = studioRegenBtn.innerHTML;
+        studioRegenBtn.disabled = true;
+        studioRegenBtn.innerHTML = '<span>正在重出...</span>';
 
-      renderDailyNote();
-      renderTools();
+        try {
+          const freshExam = await requestGeneratedExam({
+            level: currentExam.level,
+            startLesson: currentExam.startLesson || 1,
+            endLesson: currentExam.endLesson || currentExam.startLesson || 1,
+            title: currentExam.title,
+            showPinyin: studioPinyinToggle.checked,
+            focusNote: currentExam.focusNote || '',
+            avoidExamples: extractAvoidExamples(currentExam),
+          });
+
+          historyItems.unshift(freshExam);
+          saveHistory();
+          openExamInStudio(freshExam);
+          showToast('已重新生成一套全新题目');
+        } catch (err) {
+          console.error('Regenerate failed:', err);
+          showToast(err.message || '重新生成失败，请稍后重试');
+        } finally {
+          isGenerating = false;
+          studioRegenBtn.disabled = false;
+          studioRegenBtn.innerHTML = originalHtml;
+        }
+      });
+
+      studioPinyinToggle.addEventListener('change', () => {
+        if (!currentExam) return;
+        currentExam.showPinyin = studioPinyinToggle.checked;
+        paperSheetContainer.innerHTML = buildA4SheetHtml(currentExam, currentExam.showPinyin, 'html');
+        saveHistory();
+        renderHistoryUI();
+      });
+
+      studioCopyBtn.addEventListener('click', () => {
+        if (!currentExam) return;
+        copyTextToClipboard(buildExamPlainText(currentExam, studioPinyinToggle.checked));
+      });
+
+      studioWordBtn.addEventListener('click', () => {
+        if (!currentExam) return;
+        exportExamToWord(currentExam, studioPinyinToggle.checked);
+      });
+
+      studioPdfBtn.addEventListener('click', () => {
+        if (!currentExam) return;
+        exportExamToPdf(currentExam, studioPinyinToggle.checked, studioPdfBtn);
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        if (historyItems.length === 0) return;
+        if (!awaitingClearConfirm) {
+          awaitingClearConfirm = true;
+          clearHistoryBtn.textContent = '再点一次确认清空';
+          clearHistoryBtn.classList.add('text-rose-600', 'font-semibold');
+          clearConfirmTimer = setTimeout(() => {
+            awaitingClearConfirm = false;
+            clearHistoryBtn.textContent = '清空记录';
+            clearHistoryBtn.classList.remove('text-rose-600', 'font-semibold');
+          }, 3000);
+          return;
+        }
+        clearTimeout(clearConfirmTimer);
+        awaitingClearConfirm = false;
+        clearHistoryBtn.textContent = '清空记录';
+        clearHistoryBtn.classList.remove('text-rose-600', 'font-semibold');
+        historyItems = [];
+        saveHistory();
+        renderHistoryUI();
+        showToast('已清空历史试卷库');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeHistoryDrawer();
+      });
+
+      // Initialize App
+      loadHistory();
+      renderLevelGrid();
+      renderLessonMode();
+      updatePinyinHints();
+      renderHistoryUI();
     })();
   </script>
 </body>
