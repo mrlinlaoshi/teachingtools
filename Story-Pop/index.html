@@ -318,43 +318,190 @@
     }
 
     /* =========================================================
-       Daily Proverb Card
+       Daily Saying Card — Direction 2: Pop-Comic Speech-Bubble Sticker
     ========================================================= */
     .proverb-card {
-      background-color: var(--surface);
+      position: relative;
+      margin-top: 0.85rem;
+      background-color: #FFF8D6;
+      background-image:
+        radial-gradient(rgba(20, 20, 26, 0.085) 1.45px, transparent 1.45px),
+        linear-gradient(135deg, #FFF9DB 0%, #FFF3B0 55%, #FFE787 100%);
+      background-size: 12px 12px, 100% 100%;
       border: var(--border-w) solid var(--border-color);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
-      padding: 1.15rem 1.35rem;
+      padding: 1.75rem 1.5rem 1.2rem;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 1.15rem;
+      text-align: center;
+      gap: 0.75rem;
+      overflow: visible;
+    }
+
+    /* Tilted Top Pop-Comic Sticker Ribbon */
+    .daily-sticker {
+      position: absolute;
+      top: -1rem;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.6deg);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 0.22rem 1rem;
+      border-radius: 999px;
+      border: var(--border-w) solid var(--border-color);
+      background-color: var(--coral);
+      color: #FFFFFF;
+      box-shadow: 3px 3px 0 var(--border-color);
+      white-space: nowrap;
+      z-index: 2;
+      transition: transform 160ms var(--ease);
+    }
+
+    .proverb-card:hover .daily-sticker {
+      transform: translateX(-50%) rotate(0deg);
+    }
+
+    /* Subtle Comic Starburst Corner Accents */
+    .daily-spark {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .daily-spark.is-left {
+      top: 0.85rem;
+      left: 1.15rem;
+    }
+
+    .daily-spark.is-right {
+      bottom: 0.9rem;
+      right: 1.2rem;
+    }
+
+    /* Pure White Comic Speech Bubble holding Chinese + Pinyin */
+    .daily-speech-bubble {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: min(680px, 100%);
+      background-color: #FFFFFF;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: 1.25rem;
+      box-shadow: 4px 4px 0 var(--border-color);
+      padding: 0.72rem 1.75rem 0.65rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .daily-speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -14px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 14px solid var(--border-color);
+    }
+
+    .daily-speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -10px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 11px solid #FFFFFF;
     }
 
     .proverb-zh-row {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
-      row-gap: 0.45rem;
+      justify-content: center;
+      row-gap: 0.4rem;
       column-gap: 0.14rem;
-      font-size: 1.5rem;
+      font-size: 1.7rem;
       line-height: 2.15;
       font-weight: 800;
       color: var(--ink);
     }
 
-    .proverb-pill {
+    /* English Capsule Pill Below the Speech Bubble */
+    .daily-en-capsule {
+      display: inline-block;
+      max-width: min(660px, 100%);
+      background-color: #E0F2FE;
+      border: 2px solid var(--border-color);
+      border-radius: 999px;
+      box-shadow: 2.5px 2.5px 0 var(--border-color);
+      padding: 0.28rem 1.15rem;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .daily-lit-note {
+      margin: -0.25rem 0 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Centered Bottom Controls & Status Row */
+    .daily-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      margin-top: 0.1rem;
+    }
+
+    .daily-action-btn {
       display: inline-flex;
       align-items: center;
-      font-family: var(--font-display);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.1rem 0.6rem;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.34rem 0.82rem;
       border-radius: 999px;
       border: 2px solid var(--border-color);
-      background-color: var(--sunny);
+      background-color: var(--surface);
       color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 2.5px 2.5px 0 var(--border-color);
+      cursor: pointer;
+      transition: transform 150ms var(--ease), box-shadow 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .daily-action-btn:hover {
+      background-color: var(--sunny);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--border-color);
+    }
+
+    .daily-action-btn.is-sky:hover {
+      background-color: var(--sky);
+    }
+
+    .daily-action-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--border-color);
     }
 
     .proverb-back-btn {
@@ -362,12 +509,13 @@
       align-items: center;
       font-family: var(--font-display);
       font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.1rem 0.65rem;
+      font-weight: 800;
+      padding: 0.24rem 0.72rem;
       border-radius: 999px;
       border: 2px solid var(--border-color);
       background-color: var(--coral);
       color: #FFFFFF;
+      box-shadow: 2px 2px 0 var(--border-color);
       cursor: pointer;
       transition: background-color 150ms var(--ease), transform 150ms var(--ease);
     }
@@ -375,6 +523,26 @@
     .proverb-back-btn:hover {
       background-color: var(--coral-hover);
       transform: translateY(-1px);
+    }
+
+    @media (max-width: 640px) {
+      .proverb-card {
+        padding: 1.65rem 0.95rem 1.05rem;
+      }
+      .daily-spark {
+        display: none;
+      }
+      .daily-speech-bubble {
+        padding: 0.65rem 1.1rem 0.58rem;
+      }
+      .proverb-zh-row {
+        font-size: 1.42rem;
+      }
+      .daily-en-capsule {
+        border-radius: var(--radius-md);
+        font-size: 0.94rem;
+        padding: 0.35rem 0.85rem;
+      }
     }
 
     /* =========================================================
@@ -404,39 +572,202 @@
       box-shadow: var(--shadow-btn-active);
     }
 
+    .book-card-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-card-wrap .book-card {
+      flex: 1;
+      width: 100%;
+    }
+
+    .card-delete-btn {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      border: 2px solid var(--border-color);
+      background-color: var(--coral);
+      color: #FFFFFF;
+      box-shadow: 2px 2px 0 var(--border-color);
+      cursor: pointer;
+      transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), background-color 140ms var(--ease);
+    }
+
+    .card-delete-btn:hover {
+      background-color: var(--coral-hover);
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--border-color);
+    }
+
+    .card-delete-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--border-color);
+    }
+
     .book-cover-frame {
       width: 100%;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 16 / 9;
       border-bottom: var(--border-w) solid var(--border-color);
       background-color: var(--surface-soft);
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .book-cover-frame svg,
+    .book-cover-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
     .book-cover-frame img {
       width: 100%;
       height: 100%;
       display: block;
-      object-fit: cover;
+      object-fit: contain;
+      background-color: var(--surface-soft);
     }
 
-    .reader-thumb-frame {
-      width: 148px;
-      aspect-ratio: 16 / 10;
+    /* Wider Workspace when in Split-Screen Reader */
+    #mainWorkspace.is-reader-wide {
+      max-width: 1440px;
+    }
+
+    /* Split-Screen Reader Layout: Larger Left Image + Right Story Content */
+    .reader-split {
+      display: grid;
+      grid-template-columns: minmax(420px, 55%) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .reader-media-col {
+      position: sticky;
+      top: 5.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .reader-cover-stage {
+      position: relative;
+      width: 100%;
       border: var(--border-w) solid var(--border-color);
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-btn);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
       background-color: var(--surface-soft);
-      flex-shrink: 0;
     }
 
-    .reader-thumb-frame svg,
-    .reader-thumb-frame img {
+    .reader-cover-stage svg {
       width: 100%;
-      height: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
       display: block;
-      object-fit: cover;
+    }
+
+    .reader-cover-stage img {
+      width: 100%;
+      height: auto;
+      max-height: 78vh;
+      object-fit: contain;
+      display: block;
+      background-color: var(--surface-soft);
+      cursor: zoom-in;
+      transition: transform 180ms var(--ease);
+    }
+
+    .reader-cover-stage img:hover {
+      transform: scale(1.01);
+    }
+
+    .reader-zoom-hint {
+      position: absolute;
+      right: 0.6rem;
+      bottom: 0.6rem;
+      pointer-events: none;
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.16rem 0.58rem;
+      border-radius: 999px;
+      border: 2px solid var(--border-color);
+      background-color: rgba(255, 253, 242, 0.92);
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--border-color);
+    }
+
+    /* Fullscreen Image Lightbox */
+    .image-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background-color: rgba(20, 20, 26, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      cursor: zoom-out;
+    }
+
+    .image-lightbox.is-open {
+      display: flex;
+    }
+
+    .image-lightbox img {
+      max-width: min(96vw, 1520px);
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--sunny);
+      box-shadow: 6px 6px 0 var(--sunny);
+      background-color: var(--surface);
+    }
+
+    .lightbox-close-btn {
+      position: fixed;
+      top: 1.1rem;
+      right: 1.25rem;
+      z-index: 92;
+    }
+
+    .reader-content-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1180px) {
+      .reader-split {
+        grid-template-columns: minmax(340px, 50%) minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .reader-split {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      .reader-media-col {
+        position: static;
+      }
     }
 
     /* =========================================================
@@ -458,6 +789,122 @@
       font-size: 1.95rem;
       line-height: 2.4;
       row-gap: 1.5rem;
+    }
+
+    /* Dialogue & Narration Structured Rows */
+    .story-passage.is-dialogue {
+      max-width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      row-gap: 0.9rem;
+    }
+
+    .dialogue-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background-color: var(--surface);
+      box-shadow: 2.5px 2.5px 0 var(--border-color);
+    }
+
+    .dialogue-row.is-narration {
+      background-color: var(--surface-soft);
+      border-style: dashed;
+      box-shadow: none;
+    }
+
+    .dialogue-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      row-gap: 1.05rem;
+      column-gap: 0.14rem;
+    }
+
+    .story-passage.is-large .dialogue-tokens {
+      row-gap: 1.4rem;
+    }
+
+    .speaker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      align-self: flex-start;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1.25;
+      padding: 0.14rem 0.68rem;
+      border-radius: 999px;
+      border: 2px solid var(--border-color);
+      background-color: var(--sunny);
+      color: var(--ink);
+    }
+
+    .speaker-badge .speaker-sub {
+      font-family: var(--font-body);
+      font-size: 0.76rem;
+      font-weight: 700;
+      opacity: 0.82;
+    }
+
+    .speaker-badge.spk-lin { background-color: #CCFBF1; color: #115E59; }
+    .speaker-badge.spk-bao { background-color: #FFD23F; color: #14141A; }
+    .speaker-badge.spk-xiaomei { background-color: #FCE7F3; color: #9D174D; }
+    .speaker-badge.spk-josh { background-color: #DBEAFE; color: #1E40AF; }
+    .speaker-badge.spk-jeff { background-color: #E0E7FF; color: #3730A3; }
+    .speaker-badge.spk-xiaoen { background-color: #DCFCE7; color: #166534; }
+    .speaker-badge.spk-xiaotao { background-color: #FFEDD5; color: #9A3412; }
+    .speaker-badge.spk-tangyuan { background-color: #FEF3C7; color: #92400E; }
+    .speaker-badge.spk-erha { background-color: #F3E8FF; color: #6B21A8; }
+    .speaker-badge.spk-narration { background-color: #FFFFFF; color: var(--ink-muted); border-style: dashed; }
+
+    /* Batch JSON Upload Dropzone & Preview */
+    .json-upload-zone {
+      border: 2.5px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .json-upload-zone.is-dragover {
+      background-color: var(--surface-soft);
+      border-color: var(--pinyin-blue);
+    }
+
+    .import-preview-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .import-tag {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.08rem 0.5rem;
+      border-radius: 999px;
+      border: 1.8px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .import-tag.is-new {
+      background-color: #CCFBF1;
+      color: #0F766E;
+    }
+
+    .import-tag.is-update {
+      background-color: var(--sunny);
+      color: var(--ink);
     }
 
     .word-token {
@@ -700,40 +1147,56 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-7">
+  <main id="mainWorkspace" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-7">
     <!-- ==================== BOOKSHELF VIEW ==================== -->
     <section id="libraryView">
-      <!-- Bilingual Daily Proverb Card -->
-      <div class="proverb-card mb-6" aria-label="Daily Proverb">
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span class="font-display text-sm font-extrabold text-pinyin">每日俗语 · Daily Proverb</span>
-            <span id="proverbDatePill" class="proverb-pill">Today's pick</span>
-            <button id="proverbBackTodayBtn" type="button" class="proverb-back-btn hidden">Back to today</button>
-          </div>
-          <div id="proverbZh" class="proverb-zh-row"></div>
-          <p id="proverbEn" class="text-base font-extrabold mt-1"></p>
-          <p id="proverbLit" class="text-sm font-semibold text-muted mt-0.5"></p>
+      <!-- Bilingual Daily Saying Card — Direction 2: Pop-Comic Speech-Bubble Sticker -->
+      <div class="proverb-card mb-6" aria-label="Daily Saying">
+        <!-- Tilted Pop-Comic Top Sticker -->
+        <div class="daily-sticker">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#FFD23F" stroke="#14141A" stroke-width="2.2" aria-hidden="true">
+            <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon>
+          </svg>
+          <span>每日一句 · Daily Saying</span>
         </div>
 
-        <!-- Right-side Listen & Shuffle Comic Icon Buttons -->
-        <div class="flex flex-col sm:flex-row items-center gap-2 shrink-0">
-          <button id="proverbListenBtn" type="button" class="ui-icon-btn" title="Listen to proverb" aria-label="Listen to proverb">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <!-- Subtle Decorative Pop-Comic Sparkles -->
+        <svg class="daily-spark is-left" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2 L16.2 10.5 L25 12.5 L16.2 14.5 L14 23 L11.8 14.5 L3 12.5 L11.8 10.5 Z" fill="#38BDF8" stroke="#14141A" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <svg class="daily-spark is-right" width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2 L16.2 10.5 L25 12.5 L16.2 14.5 L14 23 L11.8 14.5 L3 12.5 L11.8 10.5 Z" fill="#FF6B6B" stroke="#14141A" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+
+        <!-- Center Hero: White Comic Speech Bubble -->
+        <div class="daily-speech-bubble">
+          <div id="proverbZh" class="proverb-zh-row"></div>
+        </div>
+
+        <!-- English Meaning Capsule + Literal Note -->
+        <p id="proverbEn" class="daily-en-capsule"></p>
+        <p id="proverbLit" class="daily-lit-note"></p>
+
+        <!-- Centered Controls & Status Bar -->
+        <div class="daily-controls-bar">
+          <button id="proverbListenBtn" type="button" class="daily-action-btn" title="Listen to daily saying" aria-label="Listen to daily saying">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
             </svg>
+            <span>Listen</span>
           </button>
-          <button id="proverbShuffleBtn" type="button" class="ui-icon-btn" title="Shuffle proverb" aria-label="Shuffle proverb">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="proverbShuffleBtn" type="button" class="daily-action-btn is-sky" title="Shuffle daily saying" aria-label="Shuffle daily saying">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="16 3 21 3 21 8"></polyline>
               <line x1="4" y1="20" x2="21" y2="3"></line>
               <polyline points="21 16 21 21 16 21"></polyline>
               <line x1="15" y1="15" x2="21" y2="21"></line>
               <line x1="4" y1="4" x2="9" y2="9"></line>
             </svg>
+            <span>Shuffle</span>
           </button>
+          <button id="proverbBackTodayBtn" type="button" class="proverb-back-btn hidden">Back to today</button>
         </div>
       </div>
 
@@ -801,45 +1264,57 @@
         </div>
       </div>
 
-      <!-- Reader Sheet -->
-      <article class="mt-6 ui-panel p-5 sm:p-8 space-y-6">
-        <!-- Story Header with Cover Thumbnail -->
-        <div class="flex flex-col sm:flex-row items-start gap-5 border-b-2 divider-line pb-5">
-          <div id="readerThumb" class="reader-thumb-frame"></div>
-          <div class="min-w-0 flex-1">
-            <h1 id="readerTitle" class="font-display text-2xl sm:text-3xl font-extrabold leading-tight"></h1>
-            <p id="readerTitlePinyin" class="font-display text-base font-bold text-pinyin mt-0.5"></p>
-            <p id="readerTitleEn" class="font-display text-lg font-bold mt-0.5"></p>
-            <p id="readerMeta" class="text-sm font-semibold text-muted mt-1.5"></p>
-            <p id="readerCreatorNote" class="text-sm text-muted mt-1.5 hidden"></p>
-          </div>
-        </div>
+      <!-- Reader Split Sheet: Left Cover Image & Media | Right Story Content -->
+      <article class="mt-6 ui-panel p-5 sm:p-7">
+        <div class="reader-split">
+          <!-- Left Column: Story Image + Audio & Teacher Media Controls -->
+          <aside class="reader-media-col">
+            <div id="readerThumb" class="reader-cover-stage"></div>
 
-        <!-- Persistent Audio Bar (Supabase Cloud MP3 / IndexedDB MP3; Upload/Delete Teacher-Only) -->
-        <div id="readerAudioBar" class="ui-soft-box p-4 space-y-3 hidden">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <div id="audioSpeedGroup" class="ui-segmented hidden" role="group" aria-label="Audio playback speed">
-                <button type="button" class="ui-seg-btn speed-toggle-btn" data-speed="0.8">0.8x</button>
-                <button type="button" class="ui-seg-btn speed-toggle-btn is-active" data-speed="1.0">1.0x</button>
+            <!-- Persistent Audio & Teacher Media Bar (Hidden for students if no MP3) -->
+            <div id="readerAudioBar" class="ui-soft-box p-3.5 space-y-3 hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="audioStatusHint" class="text-xs sm:text-sm font-bold text-muted">Story audio narration</span>
+                <div id="audioSpeedGroup" class="ui-segmented hidden" role="group" aria-label="Audio playback speed">
+                  <button type="button" class="ui-seg-btn speed-toggle-btn" data-speed="0.8">0.8x</button>
+                  <button type="button" class="ui-seg-btn speed-toggle-btn is-active" data-speed="1.0">1.0x</button>
+                </div>
               </div>
-              <label id="uploadMp3Label" class="ui-btn ui-btn-surface cursor-pointer hidden">
-                <span id="uploadMp3BtnLabel">Upload / Replace MP3</span>
-                <input id="readerMp3Input" type="file" accept="audio/*" class="hidden" />
-              </label>
-              <button id="removeMp3Btn" type="button" class="ui-btn ui-btn-coral hidden">
-                <span>Remove MP3</span>
-              </button>
+              <audio id="storyAudio" controls class="w-full hidden"></audio>
+              <div id="teacherMediaControls" class="flex flex-wrap items-center gap-2 pt-1 hidden">
+                <label id="uploadCoverLabel" class="ui-btn ui-btn-sunny cursor-pointer py-1.5 px-3 text-xs sm:text-sm hidden">
+                  <span id="uploadCoverBtnLabel">Upload / Replace Cover</span>
+                  <input id="readerCoverInput" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="removeCoverBtn" type="button" class="ui-btn ui-btn-coral py-1.5 px-3 text-xs sm:text-sm hidden">
+                  <span>Remove Cover</span>
+                </button>
+                <label id="uploadMp3Label" class="ui-btn ui-btn-surface cursor-pointer py-1.5 px-3 text-xs sm:text-sm hidden">
+                  <span id="uploadMp3BtnLabel">Upload / Replace MP3</span>
+                  <input id="readerMp3Input" type="file" accept="audio/*" class="hidden" />
+                </label>
+                <button id="removeMp3Btn" type="button" class="ui-btn ui-btn-coral py-1.5 px-3 text-xs sm:text-sm hidden">
+                  <span>Remove MP3</span>
+                </button>
+              </div>
             </div>
-            <span id="audioStatusHint" class="text-sm font-bold text-muted">Story audio narration</span>
-          </div>
-          <audio id="storyAudio" controls class="w-full hidden"></audio>
-        </div>
+          </aside>
 
-        <!-- Interactive Tokenized Passage -->
-        <div class="pt-1">
-          <p class="text-sm font-bold text-muted mb-4">Click any Chinese phrase for its English definition, HSK level, and pronunciation.</p>
-          <div id="storyTokensContainer" class="story-passage"></div>
+          <!-- Right Column: Story Title & Interactive Passage -->
+          <div class="reader-content-col">
+            <header class="border-b-2 divider-line pb-4">
+              <h1 id="readerTitle" class="font-display text-2xl sm:text-3xl font-extrabold leading-tight"></h1>
+              <p id="readerTitlePinyin" class="font-display text-base font-bold text-pinyin mt-0.5"></p>
+              <p id="readerTitleEn" class="font-display text-lg font-bold mt-0.5"></p>
+              <p id="readerMeta" class="text-sm font-semibold text-muted mt-1.5"></p>
+              <p id="readerCreatorNote" class="text-sm text-muted mt-1.5 hidden"></p>
+            </header>
+
+            <div>
+              <p class="text-sm font-bold text-muted mb-4">Click any Chinese phrase for its English definition, HSK level, and pronunciation.</p>
+              <div id="storyTokensContainer" class="story-passage"></div>
+            </div>
+          </div>
         </div>
       </article>
     </section>
@@ -977,7 +1452,7 @@
       <div id="teacherWorkbenchView" class="hidden mt-4">
         <div class="ui-segmented mb-5" role="tablist">
           <button type="button" class="ui-seg-btn teacher-tab-btn is-active" data-tab="review" role="tab">Review queue</button>
-          <button type="button" class="ui-seg-btn teacher-tab-btn" data-tab="import" role="tab">Import AI JSON</button>
+          <button type="button" class="ui-seg-btn teacher-tab-btn" data-tab="import" role="tab">Upload JSON</button>
           <button type="button" class="ui-seg-btn teacher-tab-btn" data-tab="cloud" role="tab">Cloud sync (Supabase)</button>
           <button type="button" class="ui-seg-btn teacher-tab-btn" data-tab="backup" role="tab">Library backup</button>
         </div>
@@ -985,36 +1460,37 @@
         <!-- Tab 1: Review Queue -->
         <div id="teacherReviewTab" class="space-y-4"></div>
 
-        <!-- Tab 2: Import AI JSON -->
+        <!-- Tab 2: Upload Story JSON (Clean Upload-Only Dropzone, Single or Batch Array) -->
         <div id="teacherImportTab" class="hidden space-y-4">
-          <div class="ui-soft-box p-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-display text-base font-bold">External AI prompt template</h3>
-              <button id="copyPromptBtn" type="button" class="ui-btn ui-btn-surface py-1.5">Copy AI prompt template</button>
+          <form id="jsonImportForm" class="space-y-4">
+            <!-- Upload one or multiple .json files -->
+            <div id="jsonUploadZone" class="json-upload-zone space-y-3">
+              <p class="font-display text-lg font-extrabold">Drop story JSON file(s) here</p>
+              <p class="text-sm font-semibold text-muted max-w-lg mx-auto">
+                Supports a single story or a full season array, plus multi-file selection. Stories merge safely by ID to Supabase Cloud without deleting existing books.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                <label class="ui-btn ui-btn-sunny cursor-pointer">
+                  <span>Choose JSON file(s)</span>
+                  <input id="jsonFileUploadInput" type="file" accept=".json,application/json" multiple class="hidden" />
+                </label>
+                <button id="clearUploadedJsonBtn" type="button" class="ui-btn ui-btn-surface hidden">Clear files</button>
+              </div>
+              <p id="jsonFilesSummary" class="text-sm font-bold text-teal hidden"></p>
             </div>
-            <pre id="aiPromptTemplate" class="p-3 ui-panel text-sm whitespace-pre-wrap overflow-x-auto">Split the following Chinese story into natural words/phrases and return a single strict JSON object with no extra text. Use this exact schema:
-{
-  "id": "hsk2-custom-01",
-  "title": { "zhCN": "去公园", "zhTW": "去公園", "pinyin": "qù gōngyuán", "en": "Going to the Park" },
-  "author": "Teacher Lin",
-  "hskLevel": 2,
-  "tokens": [
-    { "zhCN": "今天", "zhTW": "今天", "pinyin": "jīntiān", "en": "today", "hsk": 1 },
-    { "zhCN": "天气", "zhTW": "天氣", "pinyin": "tiānqì", "en": "weather", "hsk": 1 },
-    { "zhCN": "。", "zhTW": "。", "pinyin": "", "en": "", "hsk": 0 }
-  ]
-}
-Rules: Use tone-marked phrase-grouped Pinyin. Set "hsk" to legacy HSK 1 through 6, "over" for words beyond HSK 6, or 0 for punctuation.</pre>
-          </div>
 
-          <form id="jsonImportForm" class="space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="jsonPasteArea" class="text-sm font-bold">Paste story JSON</label>
-              <button id="loadSampleJsonBtn" type="button" class="ui-btn ui-btn-surface py-1.5">Load sample JSON</button>
+            <!-- Live Preview & Validation Panel -->
+            <div id="importPreviewBox" class="hidden ui-soft-box p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="importPreviewHeader" class="font-display text-base font-extrabold"></span>
+                <span id="importPreviewSub" class="text-xs font-bold text-teal"></span>
+              </div>
+              <div id="importPreviewList" class="import-preview-list"></div>
             </div>
-            <textarea id="jsonPasteArea" rows="6" placeholder='{ "id": "hsk2-custom-01", "title": { ... }, "hskLevel": 2, "tokens": [ ... ] }' class="ui-input font-mono"></textarea>
+            <div id="importErrorBox" class="hidden p-3 rounded-xl border-2 divider-line bg-red-50 text-sm font-bold text-coral"></div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Single-story optional media uploads -->
+            <div id="singleMediaUploadGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="importCoverInput" class="block text-sm font-bold mb-1">Optional cover artwork (auto-compressed WebP)</label>
                 <input id="importCoverInput" type="file" accept="image/*" class="ui-input" />
@@ -1026,9 +1502,12 @@ Rules: Use tone-marked phrase-grouped Pinyin. Set "hsk" to legacy HSK 1 through 
                 <p id="importMp3Info" class="text-sm font-bold text-teal mt-1"></p>
               </div>
             </div>
+            <p id="batchMediaHint" class="hidden text-xs sm:text-sm font-semibold text-muted ui-soft-box px-3.5 py-2.5">
+              Batch mode: stories publish immediately with default comic covers. You can unlock Teacher studio inside any story's reader page later to upload or remove covers and MP3 audio.
+            </p>
 
             <div class="flex justify-end">
-              <button id="publishJsonBtn" type="submit" class="ui-btn ui-btn-sky">Publish story</button>
+              <button id="publishJsonBtn" type="submit" class="ui-btn ui-btn-sky" disabled>Publish story</button>
             </div>
           </form>
         </div>
@@ -1086,6 +1565,31 @@ Rules: Use tone-marked phrase-grouped Pinyin. Set "hsk" to legacy HSK 1 through 
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- ==================== DELETE STORY CONFIRMATION MODAL ==================== -->
+  <div id="deleteBookModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteBookModalTitle">
+    <div class="modal-panel" style="width: min(460px, 100%);">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b-2 divider-line">
+        <h2 id="deleteBookModalTitle" class="font-display text-xl font-extrabold text-coral">Delete story?</h2>
+        <button type="button" class="close-modal-btn ui-btn ui-btn-surface py-1 px-2.5" data-target="deleteBookModal">Close</button>
+      </div>
+      <div class="py-4 space-y-2">
+        <p id="deleteBookTargetTitle" class="font-display text-lg font-extrabold"></p>
+        <p id="deleteBookTargetMeta" class="text-sm font-semibold text-muted"></p>
+        <p id="deleteBookWarnText" class="text-sm font-bold text-coral pt-1"></p>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2 border-t-2 divider-line">
+        <button type="button" class="close-modal-btn ui-btn ui-btn-surface" data-target="deleteBookModal">Cancel</button>
+        <button id="confirmDeleteBookBtn" type="button" class="ui-btn ui-btn-coral">Yes, delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Illustration Lightbox -->
+  <div id="imageLightbox" class="image-lightbox" role="dialog" aria-modal="true" aria-label="Full-size illustration">
+    <button id="closeLightboxBtn" type="button" class="lightbox-close-btn ui-btn ui-btn-sunny">Close</button>
+    <img id="lightboxImg" alt="Full-size story illustration" />
   </div>
 
   <!-- Toast Notification -->
@@ -1672,27 +2176,6 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         }
       ];
 
-      const SAMPLE_IMPORT_JSON = {
-        id: "hsk2-red-umbrella",
-        title: { zhCN: "下雨天的红伞", zhTW: "下雨天的紅傘", pinyin: "Xiàyǔtiān de hóng sǎn", en: "The Red Umbrella on a Rainy Day" },
-        author: "Teacher Lin",
-        hskLevel: 2,
-        tokens: [
-          { zhCN: "今天", zhTW: "今天", pinyin: "jīntiān", en: "today", hsk: 1 },
-          { zhCN: "下雨", zhTW: "下雨", pinyin: "xiàyǔ", en: "to rain", hsk: 1 },
-          { zhCN: "了", zhTW: "了", pinyin: "le", en: "change of state", hsk: 1 },
-          { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
-          { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "I / me", hsk: 1 },
-          { zhCN: "带着", zhTW: "帶著", pinyin: "dài zhe", en: "carrying", hsk: 3 },
-          { zhCN: "一把", zhTW: "一把", pinyin: "yì bǎ", en: "one (umbrella)", hsk: 3 },
-          { zhCN: "红色的", zhTW: "紅色的", pinyin: "hóngsè de", en: "red", hsk: 2 },
-          { zhCN: "雨伞", zhTW: "雨傘", pinyin: "yǔsǎn", en: "umbrella", hsk: "over" },
-          { zhCN: "去", zhTW: "去", pinyin: "qù", en: "to go", hsk: 1 },
-          { zhCN: "书店", zhTW: "書店", pinyin: "shūdiàn", en: "bookstore", hsk: 2 },
-          { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 }
-        ]
-      };
-
       const REVISION_PRESETS = [
         "Check Pinyin tones",
         "Add 1-2 more sentences",
@@ -1817,6 +2300,10 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         pendingImportCoverDataUrl: "",
         pendingImportCoverBlob: null,
         pendingImportMp3File: null,
+        pendingImportBatch: [],
+        pendingImportStats: { punctFixed: 0, dialogueLines: 0 },
+        uploadedJsonFiles: [],
+        pendingDeleteBookId: null,
         ttsSpeed: 1.0,
         books: [],
         submissions: [],
@@ -2051,14 +2538,11 @@ create policy "Public delete story-media" on storage.objects for delete using (b
       ========================================================= */
       function renderDailyProverb() {
         const item = DAILY_PROVERBS[state.proverbIndex] || DAILY_PROVERBS[0];
-        const pill = document.getElementById("proverbDatePill");
         const backBtn = document.getElementById("proverbBackTodayBtn");
 
         if (state.isProverbShuffled) {
-          pill.textContent = "Shuffled";
           backBtn.classList.remove("hidden");
         } else {
-          pill.textContent = "Today's pick";
           backBtn.classList.add("hidden");
         }
 
@@ -2122,7 +2606,7 @@ create policy "Public delete story-media" on storage.objects for delete using (b
             const img = new Image();
             img.onerror = () => reject(new Error("Could not decode image."));
             img.onload = () => {
-              const maxSide = 960;
+              const maxSide = 1440;
               let w = img.width;
               let h = img.height;
               if (w > maxSide || h > maxSide) {
@@ -2139,7 +2623,7 @@ create policy "Public delete story-media" on storage.objects for delete using (b
               canvas.height = h;
               canvas.getContext("2d").drawImage(img, 0, 0, w, h);
 
-              let dataUrl = canvas.toDataURL("image/webp", 0.78);
+              let dataUrl = canvas.toDataURL("image/webp", 0.82);
               let mime = "image/webp";
               if (!dataUrl.startsWith("data:image/webp")) {
                 dataUrl = canvas.toDataURL("image/jpeg", 0.8);
@@ -2160,13 +2644,195 @@ create policy "Public delete story-media" on storage.objects for delete using (b
                   });
                 },
                 mime,
-                0.78
+                0.82
               );
             };
             img.src = e.target.result;
           };
           reader.readAsDataURL(file);
         });
+      }
+
+      const PUNCT_ONLY_RE = /^[\s，。！？、：「」『』“”‘’；（）《》〈〉【】〔〕—…·～~,.!?;:()\[\]{}"'`\-–—]+$/;
+      const VALID_COVER_KEYS = ["morningClassroom", "parkKite", "kittyPainting", "puppyQiuqiu", "studentDefault"];
+      const CYCLE_COVER_KEYS = ["morningClassroom", "parkKite", "kittyPainting", "puppyQiuqiu"];
+      const SPEAKER_STYLE_IDS = new Set(["lin", "bao", "xiaomei", "josh", "jeff", "xiaoen", "xiaotao", "tangyuan", "erha"]);
+
+      function isPunctuationText(txt) {
+        if (!txt) return true;
+        return PUNCT_ONLY_RE.test(String(txt));
+      }
+
+      function countStoryWords(tokens) {
+        if (!Array.isArray(tokens)) return 0;
+        return tokens.filter((t) => {
+          if (!t || t.kind === "lineBreak") return false;
+          if (t.hsk === 0 || t.hsk === "0") return false;
+          const txt = t.zhCN || t.zhTW || "";
+          return !isPunctuationText(txt);
+        }).length;
+      }
+
+      function sanitizeMediaUrl(url) {
+        if (typeof url !== "string") return "";
+        const trimmed = url.trim();
+        if (!trimmed) return "";
+        if (/^(https?:\/\/|data:)/i.test(trimmed)) return trimmed;
+        return "";
+      }
+
+      function normalizeHskValue(rawHsk, fallbackLevel) {
+        if (rawHsk === 0 || rawHsk === "0") return 0;
+        if (typeof rawHsk === "string" && rawHsk.trim().toLowerCase() === "over") return "over";
+        const num = Number(rawHsk);
+        if (Number.isInteger(num) && num >= 1 && num <= 6) return num;
+        return fallbackLevel || 1;
+      }
+
+      function normalizeTokenItem(tok, fallbackLevel, stats) {
+        if (!tok || typeof tok !== "object") return null;
+        if (tok.kind === "lineBreak") {
+          return {
+            kind: "lineBreak",
+            lineType: tok.lineType === "narration" ? "narration" : "dialogue",
+            speaker: tok.speaker || null,
+            hsk: 0
+          };
+        }
+        const zhCN = String(tok.zhCN ?? tok.zhTW ?? "").trim();
+        const zhTW = String(tok.zhTW ?? tok.zhCN ?? "").trim();
+        if (!zhCN && !zhTW) return null;
+
+        const pinyin = String(tok.pinyin ?? tok.py ?? "").trim();
+        const en = String(tok.en ?? "").trim();
+        const looksLikePunct = isPunctuationText(zhCN) || (tok.hsk === 0) || (!pinyin && !en && !/[\u4e00-\u9fffA-Za-z0-9]/.test(zhCN));
+
+        if (looksLikePunct) {
+          if (tok.hsk !== 0 && stats) stats.punctFixed += 1;
+          return { zhCN, zhTW, pinyin: "", en: "", hsk: 0 };
+        }
+
+        return {
+          zhCN,
+          zhTW,
+          pinyin,
+          en: en || zhCN,
+          hsk: normalizeHskValue(tok.hsk, fallbackLevel)
+        };
+      }
+
+      function normalizeSpeakerObj(rawSpeaker) {
+        if (!rawSpeaker) return null;
+        if (typeof rawSpeaker === "string") {
+          const clean = rawSpeaker.trim();
+          return clean ? { id: "", zhCN: clean, zhTW: clean, en: "" } : null;
+        }
+        if (typeof rawSpeaker === "object") {
+          const zhCN = String(rawSpeaker.zhCN || rawSpeaker.name || rawSpeaker.zhTW || rawSpeaker.en || "").trim();
+          const zhTW = String(rawSpeaker.zhTW || zhCN).trim();
+          const en = String(rawSpeaker.en || "").trim();
+          const id = String(rawSpeaker.id || "").trim().toLowerCase();
+          if (!zhCN && !en) return null;
+          return { id, zhCN: zhCN || en, zhTW: zhTW || zhCN || en, en };
+        }
+        return null;
+      }
+
+      function normalizeImportedStory(raw, index, stats) {
+        if (!raw || typeof raw !== "object") {
+          throw new Error(`Item #${index + 1} is not a valid JSON object.`);
+        }
+        const titleObj = typeof raw.title === "string"
+          ? { zhCN: raw.title, zhTW: raw.title, pinyin: "", en: "" }
+          : raw.title;
+        if (!titleObj || (!titleObj.zhCN && !titleObj.zhTW && !titleObj.en)) {
+          throw new Error(`Story #${index + 1} is missing a valid "title".`);
+        }
+
+        const hasLines = Array.isArray(raw.lines) && raw.lines.length > 0;
+        const hasTokens = Array.isArray(raw.tokens) && raw.tokens.length > 0;
+        if (!hasLines && !hasTokens) {
+          throw new Error(`Story "${titleObj.zhCN || titleObj.en || `#${index + 1}`}" must include a non-empty "tokens" or "lines" array.`);
+        }
+
+        const hskLevel = Math.min(6, Math.max(1, Number(raw.hskLevel || raw.hsk_level) || 1));
+        const bookId = String(raw.id || `import-${Date.now()}-${index + 1}`).trim();
+        const existingBook = state.books.find((b) => b.id === bookId);
+
+        let normalizedTokens = [];
+        let dialogueLineCount = 0;
+
+        if (hasLines) {
+          for (const line of raw.lines) {
+            if (!line || !Array.isArray(line.tokens)) continue;
+            const speaker = normalizeSpeakerObj(line.speaker);
+            const lineType = line.type === "narration" || !speaker ? "narration" : "dialogue";
+            normalizedTokens.push({
+              kind: "lineBreak",
+              lineType,
+              speaker: lineType === "dialogue" ? speaker : null,
+              hsk: 0
+            });
+            dialogueLineCount += 1;
+            for (const tok of line.tokens) {
+              const norm = normalizeTokenItem(tok, hskLevel, stats);
+              if (norm) normalizedTokens.push(norm);
+            }
+          }
+          if (stats) stats.dialogueLines += dialogueLineCount;
+        } else {
+          for (const tok of raw.tokens) {
+            const norm = normalizeTokenItem(tok, hskLevel, stats);
+            if (norm) normalizedTokens.push(norm);
+          }
+        }
+
+        if (normalizedTokens.length === 0) {
+          throw new Error(`Story "${titleObj.zhCN || bookId}" produced 0 readable tokens.`);
+        }
+
+        const incomingCover = sanitizeMediaUrl(raw.coverImage || raw.cover_image || "");
+        const incomingAudio = sanitizeMediaUrl(raw.audioUrl || raw.audio_url || "");
+        const preferredSvgKey = VALID_COVER_KEYS.includes(raw.coverSvgKey)
+          ? raw.coverSvgKey
+          : existingBook && VALID_COVER_KEYS.includes(existingBook.coverSvgKey)
+          ? existingBook.coverSvgKey
+          : CYCLE_COVER_KEYS[(Number(raw.lesson || index) || index) % CYCLE_COVER_KEYS.length];
+
+        return {
+          book: {
+            id: bookId,
+            type: raw.type === "student" ? "student" : "official",
+            hskLevel,
+            author: String(raw.author || existingBook?.author || "Teacher Lin").trim(),
+            creatorNote: String(raw.creatorNote || raw.creator_note || existingBook?.creatorNote || "").trim(),
+            audioUrl: incomingAudio || existingBook?.audioUrl || "",
+            title: {
+              zhCN: String(titleObj.zhCN || titleObj.zhTW || titleObj.en || "Untitled Story").trim(),
+              zhTW: String(titleObj.zhTW || titleObj.zhCN || titleObj.en || "Untitled Story").trim(),
+              pinyin: String(titleObj.pinyin || "").trim(),
+              en: String(titleObj.en || "").trim()
+            },
+            coverImage: incomingCover || existingBook?.coverImage || "",
+            coverSvgKey: preferredSvgKey,
+            tokens: normalizedTokens
+          },
+          isUpdate: Boolean(existingBook),
+          dialogueLineCount,
+          wordCount: countStoryWords(normalizedTokens),
+          season: raw.season || null,
+          lesson: raw.lesson || null
+        };
+      }
+
+      function extractStoriesFromParsedJson(parsed) {
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed.books)) return parsed.books;
+          if (Array.isArray(parsed.stories)) return parsed.stories;
+          return [parsed];
+        }
+        throw new Error("JSON must be a story object { ... } or an array [ { ... } ].");
       }
 
       function renderCoverMarkup(book) {
@@ -2214,22 +2880,28 @@ create policy "Public delete story-media" on storage.objects for delete using (b
           .map((book) => {
             const zhTitle = book.title[state.script] || book.title.zhCN || book.title.zhTW;
             const enTitle = book.title.en || "";
-            const wordCount = book.tokens.filter((t) => t.hsk !== 0).length;
+            const wordCount = countStoryWords(book.tokens);
             const levelLabel = book.type === "student" ? `Student gallery · HSK ${book.hskLevel}` : `HSK ${book.hskLevel}`;
             const metaLine = `${book.author || "Teacher Lin"} · ${wordCount} words`;
+            const deleteBtnHtml = state.teacherUnlocked
+              ? `<button type="button" class="card-delete-btn" data-delete-id="${escapeHtml(book.id)}" title="Delete story" aria-label="Delete ${escapeHtml(zhTitle)}">Delete</button>`
+              : "";
 
             return `
-              <button type="button" class="book-card" data-book-id="${escapeHtml(book.id)}">
-                <div class="book-cover-frame">${renderCoverMarkup(book)}</div>
-                <div class="p-4 flex-1 flex flex-col justify-between">
-                  <div>
-                    <p class="font-display text-xs font-extrabold uppercase tracking-wide text-teal">${escapeHtml(levelLabel)}</p>
-                    <h2 class="font-display text-xl font-extrabold leading-snug mt-0.5">${escapeHtml(zhTitle)}</h2>
-                    ${enTitle ? `<p class="text-base font-bold text-pinyin mt-0.5">${escapeHtml(enTitle)}</p>` : ""}
+              <div class="book-card-wrap">
+                ${deleteBtnHtml}
+                <button type="button" class="book-card" data-book-id="${escapeHtml(book.id)}">
+                  <div class="book-cover-frame">${renderCoverMarkup(book)}</div>
+                  <div class="p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                      <p class="font-display text-xs font-extrabold uppercase tracking-wide text-teal">${escapeHtml(levelLabel)}</p>
+                      <h2 class="font-display text-xl font-extrabold leading-snug mt-0.5">${escapeHtml(zhTitle)}</h2>
+                      ${enTitle ? `<p class="text-base font-bold text-pinyin mt-0.5">${escapeHtml(enTitle)}</p>` : ""}
+                    </div>
+                    <p class="text-sm font-bold text-muted mt-3 pt-2.5 border-t-2 divider-line">${escapeHtml(metaLine)}</p>
                   </div>
-                  <p class="text-sm font-bold text-muted mt-3 pt-2.5 border-t-2 divider-line">${escapeHtml(metaLine)}</p>
-                </div>
-              </button>
+                </button>
+              </div>
             `;
           })
           .join("");
@@ -2237,14 +2909,24 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         grid.querySelectorAll(".book-card").forEach((card) => {
           card.addEventListener("click", () => openReader(card.dataset.bookId));
         });
+
+        grid.querySelectorAll(".card-delete-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            promptDeleteBook(btn.dataset.deleteId);
+          });
+        });
       }
 
       /* =========================================================
          11. Interactive Reader & Persistent Audio Bar
       ========================================================= */
       const readerAudioBar = document.getElementById("readerAudioBar");
+      const teacherMediaControls = document.getElementById("teacherMediaControls");
       const audioSpeedGroup = document.getElementById("audioSpeedGroup");
       const uploadMp3Label = document.getElementById("uploadMp3Label");
+      const uploadCoverLabel = document.getElementById("uploadCoverLabel");
+      const removeCoverBtn = document.getElementById("removeCoverBtn");
       const audioEl = document.getElementById("storyAudio");
       const statusHint = document.getElementById("audioStatusHint");
       const removeMp3Btn = document.getElementById("removeMp3Btn");
@@ -2258,6 +2940,7 @@ create policy "Public delete story-media" on storage.objects for delete using (b
 
         document.getElementById("libraryView").classList.add("hidden");
         document.getElementById("readerView").classList.remove("hidden");
+        document.getElementById("mainWorkspace").classList.add("is-reader-wide");
         window.scrollTo({ top: 0, behavior: "smooth" });
 
         renderActiveBook();
@@ -2268,18 +2951,38 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         stopAudioAndTts();
         revokeActiveObjectUrl();
         closeWordPopover();
+        closeImageLightbox();
         state.activeBookId = null;
         state.activeBookHasAudio = false;
         state.activeAudioSource = "";
         document.getElementById("readerView").classList.add("hidden");
         document.getElementById("libraryView").classList.remove("hidden");
+        document.getElementById("mainWorkspace").classList.remove("is-reader-wide");
+      }
+
+      function openImageLightbox(imgUrl, altText) {
+        if (!imgUrl) return;
+        const lb = document.getElementById("imageLightbox");
+        const lbImg = document.getElementById("lightboxImg");
+        lbImg.src = imgUrl;
+        lbImg.alt = altText || "Full-size story illustration";
+        lb.classList.add("is-open");
+      }
+
+      function closeImageLightbox() {
+        document.getElementById("imageLightbox").classList.remove("is-open");
       }
 
       function renderActiveBook() {
         const book = state.books.find((b) => b.id === state.activeBookId);
         if (!book) return;
 
-        document.getElementById("readerThumb").innerHTML = renderCoverMarkup(book);
+        const thumbEl = document.getElementById("readerThumb");
+        thumbEl.innerHTML = renderCoverMarkup(book) + (book.coverImage ? `<span class="reader-zoom-hint">Click to zoom</span>` : "");
+        const thumbImg = thumbEl.querySelector("img");
+        if (thumbImg && book.coverImage) {
+          thumbImg.addEventListener("click", () => openImageLightbox(book.coverImage, book.title.en || book.title.zhCN));
+        }
         document.getElementById("readerTitle").textContent = book.title[state.script] || book.title.zhCN || book.title.zhTW;
 
         const pinyinEl = document.getElementById("readerTitlePinyin");
@@ -2305,20 +3008,72 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         container.classList.toggle("hide-pinyin", !state.showPinyin);
         container.classList.toggle("is-large", state.fontSize === "large");
 
-        container.innerHTML = book.tokens
-          .map((tok, idx) => {
-            const text = tok[state.script] || tok.zhCN || tok.zhTW || "";
-            const isPunct = tok.hsk === 0 || !tok.en;
-            if (isPunct) {
-              return `<span class="word-token is-punct">${escapeHtml(text)}</span>`;
+        const renderTokenHtml = (tok, idx) => {
+          const text = tok[state.script] || tok.zhCN || tok.zhTW || "";
+          const isPunct = tok.hsk === 0 || tok.hsk === "0" || !tok.en || isPunctuationText(text);
+          if (isPunct) {
+            return `<span class="word-token is-punct">${escapeHtml(text)}</span>`;
+          }
+          return `
+            <button type="button" class="word-token" data-token-idx="${idx}">
+              <ruby>${escapeHtml(text)}<rt>${escapeHtml(tok.pinyin || "")}</rt></ruby>
+            </button>
+          `;
+        };
+
+        const hasDialogueMarkers = Array.isArray(book.tokens) && book.tokens.some((t) => t && t.kind === "lineBreak");
+        container.classList.toggle("is-dialogue", hasDialogueMarkers);
+
+        if (hasDialogueMarkers) {
+          const groups = [];
+          let currentGroup = null;
+          book.tokens.forEach((tok, idx) => {
+            if (!tok) return;
+            if (tok.kind === "lineBreak") {
+              currentGroup = {
+                lineType: tok.lineType === "narration" ? "narration" : "dialogue",
+                speaker: tok.speaker || null,
+                items: []
+              };
+              groups.push(currentGroup);
+            } else {
+              if (!currentGroup) {
+                currentGroup = { lineType: "narration", speaker: null, items: [] };
+                groups.push(currentGroup);
+              }
+              currentGroup.items.push({ tok, idx });
             }
-            return `
-              <button type="button" class="word-token" data-token-idx="${idx}">
-                <ruby>${escapeHtml(text)}<rt>${escapeHtml(tok.pinyin || "")}</rt></ruby>
-              </button>
-            `;
-          })
-          .join("");
+          });
+
+          container.innerHTML = groups
+            .filter((g) => g.items.length > 0)
+            .map((g) => {
+              const tokensHtml = g.items.map((item) => renderTokenHtml(item.tok, item.idx)).join("");
+              if (g.lineType === "narration" || !g.speaker) {
+                const narrLabel = state.script === "zhTW" ? "旁白" : "旁白";
+                return `
+                  <div class="dialogue-row is-narration">
+                    <span class="speaker-badge spk-narration">${narrLabel} <span class="speaker-sub">· Narration</span></span>
+                    <div class="dialogue-tokens">${tokensHtml}</div>
+                  </div>
+                `;
+              }
+              const spkName = g.speaker[state.script] || g.speaker.zhCN || g.speaker.zhTW || g.speaker.en || "Speaker";
+              const spkEn = g.speaker.en && g.speaker.en.toLowerCase() !== spkName.toLowerCase() ? g.speaker.en : "";
+              const spkCls = g.speaker.id && SPEAKER_STYLE_IDS.has(g.speaker.id) ? `spk-${g.speaker.id}` : "";
+              return `
+                <div class="dialogue-row">
+                  <span class="speaker-badge ${spkCls}">${escapeHtml(spkName)}${spkEn ? ` <span class="speaker-sub">· ${escapeHtml(spkEn)}</span>` : ""}</span>
+                  <div class="dialogue-tokens">${tokensHtml}</div>
+                </div>
+              `;
+            })
+            .join("");
+        } else {
+          container.innerHTML = (book.tokens || [])
+            .map((tok, idx) => renderTokenHtml(tok, idx))
+            .join("");
+        }
 
         container.querySelectorAll("button.word-token").forEach((btn) => {
           btn.addEventListener("click", (e) => {
@@ -2332,11 +3087,16 @@ create policy "Public delete story-media" on storage.objects for delete using (b
       function updateReaderAudioUI() {
         const hasAudio = state.activeBookHasAudio;
         const isTeacher = state.teacherUnlocked;
+        const activeBook = state.books.find((b) => b.id === state.activeBookId);
+        const hasCustomCover = Boolean(activeBook && activeBook.coverImage);
 
         readerAudioBar.classList.toggle("hidden", !hasAudio && !isTeacher);
         audioEl.classList.toggle("hidden", !hasAudio);
         audioSpeedGroup.classList.toggle("hidden", !hasAudio);
+        teacherMediaControls.classList.toggle("hidden", !isTeacher);
         uploadMp3Label.classList.toggle("hidden", !isTeacher);
+        uploadCoverLabel.classList.toggle("hidden", !isTeacher);
+        removeCoverBtn.classList.toggle("hidden", !(isTeacher && hasCustomCover));
         removeMp3Btn.classList.toggle("hidden", !(isTeacher && hasAudio));
 
         if (hasAudio) {
@@ -2349,7 +3109,7 @@ create policy "Public delete story-media" on storage.objects for delete using (b
             statusHint.textContent = "Story audio narration";
           }
         } else if (isTeacher) {
-          statusHint.textContent = "Teacher mode: upload an MP3 narration for this story.";
+          statusHint.textContent = "Teacher media controls (Cover & MP3)";
         } else {
           statusHint.textContent = "";
         }
@@ -2450,6 +3210,67 @@ create policy "Public delete story-media" on storage.objects for delete using (b
           showToast("MP3 removed.");
         } catch (err) {
           showToast("Could not remove MP3: " + err.message);
+        }
+      });
+
+      document.getElementById("readerCoverInput").addEventListener("change", async (e) => {
+        if (!state.teacherUnlocked) {
+          e.target.value = "";
+          return;
+        }
+        const file = e.target.files[0];
+        if (!file || !state.activeBookId) return;
+        const book = state.books.find((b) => b.id === state.activeBookId);
+        if (!book) return;
+
+        const labelEl = document.getElementById("uploadCoverBtnLabel");
+        labelEl.textContent = "Saving cover...";
+        try {
+          const res = await compressImageFile(file);
+          let coverUrl = res.dataUrl;
+          if (state.cloudLive && state.supabase && res.blob) {
+            coverUrl = await uploadFileToSupabase("covers", `${book.id}.webp`, res.blob, res.mime || "image/webp");
+            book.coverImage = coverUrl;
+            const { error } = await state.supabase.from("books").upsert(mapAppBookToDb(book));
+            if (error) throw error;
+            showToast(`Cover updated & synced (${res.compressedKB} KB WebP)!`);
+          } else {
+            book.coverImage = coverUrl;
+            persistLocalData();
+            showToast(`Cover updated locally (${res.compressedKB} KB WebP)!`);
+          }
+          renderActiveBook();
+          renderLibrary();
+          updateReaderAudioUI();
+        } catch (err) {
+          showToast("Cover update failed: " + (err.message || "Unknown error"));
+        } finally {
+          labelEl.textContent = "Upload / Replace Cover";
+          e.target.value = "";
+        }
+      });
+
+      removeCoverBtn.addEventListener("click", async () => {
+        if (!state.teacherUnlocked || !state.activeBookId) return;
+        const book = state.books.find((b) => b.id === state.activeBookId);
+        if (!book || !book.coverImage) return;
+
+        removeCoverBtn.disabled = true;
+        try {
+          if (state.cloudLive && state.supabase) {
+            const { error } = await state.supabase.from("books").update({ cover_image: "" }).eq("id", book.id);
+            if (error) throw error;
+          }
+          book.coverImage = "";
+          if (!state.cloudLive) persistLocalData();
+          renderActiveBook();
+          renderLibrary();
+          updateReaderAudioUI();
+          showToast("Story cover removed.");
+        } catch (err) {
+          showToast("Could not remove cover: " + (err.message || "Unknown error"));
+        } finally {
+          removeCoverBtn.disabled = false;
         }
       });
 
@@ -2688,10 +3509,57 @@ create policy "Public delete story-media" on storage.objects for delete using (b
           lockBtn.classList.add("hidden");
           topLabel.textContent = "Teacher studio";
         }
+        renderLibrary();
         if (state.activeBookId) {
           updateReaderAudioUI();
         }
       }
+
+      function promptDeleteBook(bookId) {
+        if (!state.teacherUnlocked) return;
+        const book = state.books.find((b) => b.id === bookId);
+        if (!book) return;
+        state.pendingDeleteBookId = bookId;
+        const zhTitle = book.title[state.script] || book.title.zhCN || book.title.zhTW;
+        document.getElementById("deleteBookTargetTitle").textContent = `${zhTitle}${book.title.en ? ` · ${book.title.en}` : ""}`;
+        document.getElementById("deleteBookTargetMeta").textContent = `ID: ${book.id} · HSK ${book.hskLevel} · By ${book.author || "Teacher Lin"}`;
+        document.getElementById("deleteBookWarnText").textContent = state.cloudLive
+          ? "This will permanently remove this story from Supabase Cloud for all students."
+          : "This will remove this story and its local MP3 from this browser.";
+        openModal("deleteBookModal");
+      }
+
+      document.getElementById("confirmDeleteBookBtn").addEventListener("click", async () => {
+        if (!state.teacherUnlocked || !state.pendingDeleteBookId) return;
+        const bookId = state.pendingDeleteBookId;
+        const book = state.books.find((b) => b.id === bookId);
+        if (!book) {
+          closeModal("deleteBookModal");
+          return;
+        }
+        const btn = document.getElementById("confirmDeleteBookBtn");
+        btn.disabled = true;
+        btn.textContent = "Deleting...";
+        try {
+          if (state.cloudLive && state.supabase) {
+            const { error } = await state.supabase.from("books").delete().eq("id", bookId);
+            if (error) throw error;
+          }
+          await deleteLocalMp3(bookId);
+          state.books = state.books.filter((b) => b.id !== bookId);
+          if (!state.cloudLive) persistLocalData();
+          if (state.activeBookId === bookId) closeReader();
+          renderLibrary();
+          closeModal("deleteBookModal");
+          showToast(`Deleted "${book.title.zhCN || book.title.en || bookId}".`);
+        } catch (err) {
+          showToast("Delete failed: " + (err.message || "Unknown error"));
+        } finally {
+          state.pendingDeleteBookId = null;
+          btn.disabled = false;
+          btn.textContent = "Yes, delete";
+        }
+      });
 
       document.getElementById("pinForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -2882,17 +3750,199 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         document.body.removeChild(ta);
       }
 
-      document.getElementById("copyPromptBtn").addEventListener("click", () => {
-        copyTextToClipboard(document.getElementById("aiPromptTemplate").textContent, "AI prompt template copied.");
-      });
-
       document.getElementById("copySqlBtn").addEventListener("click", () => {
         copyTextToClipboard(SUPABASE_SQL_SETUP, "Supabase SQL setup script copied.");
       });
 
-      document.getElementById("loadSampleJsonBtn").addEventListener("click", () => {
-        document.getElementById("jsonPasteArea").value = JSON.stringify(SAMPLE_IMPORT_JSON, null, 2);
-        showToast("Sample JSON loaded.");
+      const jsonFileUploadInput = document.getElementById("jsonFileUploadInput");
+      const jsonUploadZone = document.getElementById("jsonUploadZone");
+      const clearUploadedJsonBtn = document.getElementById("clearUploadedJsonBtn");
+      const jsonFilesSummary = document.getElementById("jsonFilesSummary");
+      const importPreviewBox = document.getElementById("importPreviewBox");
+      const importPreviewHeader = document.getElementById("importPreviewHeader");
+      const importPreviewSub = document.getElementById("importPreviewSub");
+      const importPreviewList = document.getElementById("importPreviewList");
+      const importErrorBox = document.getElementById("importErrorBox");
+      const singleMediaUploadGrid = document.getElementById("singleMediaUploadGrid");
+      const batchMediaHint = document.getElementById("batchMediaHint");
+      const publishJsonBtn = document.getElementById("publishJsonBtn");
+
+      function resetImportPreviewState() {
+        state.pendingImportBatch = [];
+        state.pendingImportStats = { punctFixed: 0, dialogueLines: 0 };
+        importPreviewBox.classList.add("hidden");
+        importErrorBox.classList.add("hidden");
+        importErrorBox.textContent = "";
+        singleMediaUploadGrid.classList.add("hidden");
+        batchMediaHint.classList.add("hidden");
+        publishJsonBtn.disabled = true;
+        publishJsonBtn.textContent = "Publish story";
+      }
+
+      function renderImportPreview(items, stats, errorMsg) {
+        if (errorMsg) {
+          state.pendingImportBatch = [];
+          importPreviewBox.classList.add("hidden");
+          importErrorBox.textContent = errorMsg;
+          importErrorBox.classList.remove("hidden");
+          singleMediaUploadGrid.classList.add("hidden");
+          batchMediaHint.classList.add("hidden");
+          publishJsonBtn.disabled = true;
+          publishJsonBtn.textContent = "Publish story";
+          return;
+        }
+
+        importErrorBox.classList.add("hidden");
+        importErrorBox.textContent = "";
+
+        if (!items || items.length === 0) {
+          resetImportPreviewState();
+          return;
+        }
+
+        state.pendingImportBatch = items;
+        state.pendingImportStats = stats;
+
+        const newCount = items.filter((it) => !it.isUpdate).length;
+        const updateCount = items.filter((it) => it.isUpdate).length;
+        importPreviewHeader.textContent = `Detected ${items.length} ${items.length === 1 ? "story" : "stories"} (${newCount} new, ${updateCount} update${updateCount === 1 ? "" : "s"})`;
+
+        const notes = [];
+        if (stats.dialogueLines > 0) notes.push(`${stats.dialogueLines} dialogue lines`);
+        if (stats.punctFixed > 0) notes.push(`${stats.punctFixed} punctuation auto-fixed`);
+        importPreviewSub.textContent = notes.length ? `Auto-normalized: ${notes.join(" · ")}` : "Ready to upsert safely by ID";
+
+        importPreviewList.innerHTML = items
+          .map((it) => {
+            const b = it.book;
+            const badge = it.isUpdate
+              ? `<span class="import-tag is-update">UPDATE</span>`
+              : `<span class="import-tag is-new">NEW</span>`;
+            const detail = it.dialogueLineCount > 0
+              ? `HSK ${b.hskLevel} · ${it.dialogueLineCount} lines · ${it.wordCount} words`
+              : `HSK ${b.hskLevel} · ${it.wordCount} words`;
+            const srcLabel = it.sourceFile ? ` · ${escapeHtml(it.sourceFile)}` : "";
+            return `
+              <div class="ui-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div class="min-w-0 flex items-center gap-2">
+                  ${badge}
+                  <span class="font-display font-extrabold truncate">${escapeHtml(b.title.zhCN)}</span>
+                  ${b.title.en ? `<span class="text-pinyin font-bold truncate hidden sm:inline">· ${escapeHtml(b.title.en)}</span>` : ""}
+                </div>
+                <div class="text-xs font-bold text-muted shrink-0">${escapeHtml(b.id)} · ${escapeHtml(detail)}${srcLabel}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        importPreviewBox.classList.remove("hidden");
+
+        const isBatch = items.length > 1;
+        singleMediaUploadGrid.classList.toggle("hidden", isBatch);
+        batchMediaHint.classList.toggle("hidden", !isBatch);
+        publishJsonBtn.disabled = false;
+        publishJsonBtn.textContent = isBatch ? `Publish ${items.length} stories` : "Publish story";
+      }
+
+      function parseAndPreviewSources() {
+        const stats = { punctFixed: 0, dialogueLines: 0 };
+        const collected = [];
+        const seenIds = new Map();
+
+        try {
+          if (state.uploadedJsonFiles.length === 0) {
+            resetImportPreviewState();
+            return;
+          }
+          for (const fObj of state.uploadedJsonFiles) {
+            let parsed;
+            try {
+              parsed = JSON.parse(fObj.text);
+            } catch (syntaxErr) {
+              throw new Error(`Invalid JSON in "${fObj.name}": ${syntaxErr.message}`);
+            }
+            const rawList = extractStoriesFromParsedJson(parsed);
+            rawList.forEach((rawItem, idx) => {
+              const norm = normalizeImportedStory(rawItem, collected.length + idx, stats);
+              norm.sourceFile = fObj.name;
+              if (seenIds.has(norm.book.id)) {
+                collected[seenIds.get(norm.book.id)] = norm;
+              } else {
+                seenIds.set(norm.book.id, collected.length);
+                collected.push(norm);
+              }
+            });
+          }
+          renderImportPreview(collected, stats, "");
+        } catch (err) {
+          renderImportPreview([], stats, err.message || "Could not parse JSON.");
+        }
+      }
+
+      async function handleSelectedJsonFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && (/\.json$/i.test(f.name) || f.type === "application/json"));
+        if (files.length === 0) {
+          showToast("Please select one or more .json files.");
+          return;
+        }
+        try {
+          const loaded = await Promise.all(
+            files.map(
+              (file) =>
+                new Promise((resolve, reject) => {
+                  const reader = new FileReader();
+                  reader.onload = (ev) => resolve({ name: file.name, size: file.size, text: String(ev.target.result || "") });
+                  reader.onerror = () => reject(new Error(`Could not read "${file.name}".`));
+                  reader.readAsText(file, "UTF-8");
+                })
+            )
+          );
+          state.uploadedJsonFiles = loaded;
+          jsonFilesSummary.textContent = `Loaded ${loaded.length} file${loaded.length === 1 ? "" : "s"}: ${loaded.map((f) => f.name).join(", ")}`;
+          jsonFilesSummary.classList.remove("hidden");
+          clearUploadedJsonBtn.classList.remove("hidden");
+          parseAndPreviewSources();
+        } catch (err) {
+          renderImportPreview([], { punctFixed: 0, dialogueLines: 0 }, err.message);
+        }
+      }
+
+      jsonFileUploadInput.addEventListener("change", async (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          await handleSelectedJsonFiles(e.target.files);
+        }
+        e.target.value = "";
+      });
+
+      clearUploadedJsonBtn.addEventListener("click", () => {
+        state.uploadedJsonFiles = [];
+        jsonFilesSummary.textContent = "";
+        jsonFilesSummary.classList.add("hidden");
+        clearUploadedJsonBtn.classList.add("hidden");
+        parseAndPreviewSources();
+      });
+
+      ["dragenter", "dragover"].forEach((evName) => {
+        jsonUploadZone.addEventListener(evName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          jsonUploadZone.classList.add("is-dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evName) => {
+        jsonUploadZone.addEventListener(evName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          jsonUploadZone.classList.remove("is-dragover");
+        });
+      });
+
+      jsonUploadZone.addEventListener("drop", async (e) => {
+        const dtFiles = e.dataTransfer && e.dataTransfer.files;
+        if (dtFiles && dtFiles.length > 0) {
+          await handleSelectedJsonFiles(dtFiles);
+        }
       });
 
       document.getElementById("importCoverInput").addEventListener("change", async (e) => {
@@ -2928,76 +3978,104 @@ create policy "Public delete story-media" on storage.objects for delete using (b
 
       document.getElementById("jsonImportForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const raw = document.getElementById("jsonPasteArea").value.trim();
-        if (!raw) {
-          showToast("Please paste story JSON first.");
+        if (state.pendingImportBatch.length === 0) {
+          parseAndPreviewSources();
+        }
+        if (state.pendingImportBatch.length === 0) {
+          showToast("Please choose a valid .json file first.");
           return;
         }
-        const btn = document.getElementById("publishJsonBtn");
-        btn.disabled = true;
-        btn.textContent = "Publishing...";
+
+        const batch = state.pendingImportBatch.slice();
+        const isSingle = batch.length === 1;
+        publishJsonBtn.disabled = true;
+        publishJsonBtn.textContent = isSingle ? "Publishing..." : `Publishing ${batch.length} stories...`;
 
         try {
-          const parsed = JSON.parse(raw);
-          if (!parsed.title || !Array.isArray(parsed.tokens)) {
-            throw new Error("JSON must include 'title' and a 'tokens' array.");
+          const booksToUpsert = [];
+
+          for (const item of batch) {
+            const book = JSON.parse(JSON.stringify(item.book));
+            if (isSingle) {
+              if (state.cloudLive && state.supabase) {
+                if (state.pendingImportCoverBlob) {
+                  book.coverImage = await uploadFileToSupabase("covers", `${book.id}.webp`, state.pendingImportCoverBlob, "image/webp");
+                }
+                if (state.pendingImportMp3File) {
+                  book.audioUrl = await uploadFileToSupabase(
+                    "audio",
+                    `${book.id}-${state.pendingImportMp3File.name}`,
+                    state.pendingImportMp3File,
+                    state.pendingImportMp3File.type || "audio/mpeg"
+                  );
+                }
+              } else {
+                if (state.pendingImportCoverDataUrl) {
+                  book.coverImage = state.pendingImportCoverDataUrl;
+                }
+                if (state.pendingImportMp3File) {
+                  await saveLocalMp3(book.id, state.pendingImportMp3File);
+                }
+              }
+            }
+            booksToUpsert.push(book);
           }
 
-          const bookId = parsed.id || "import-" + Date.now();
-          let coverUrl = state.pendingImportCoverDataUrl || "";
-          let audioUrl = "";
-
           if (state.cloudLive && state.supabase) {
-            if (state.pendingImportCoverBlob) {
-              coverUrl = await uploadFileToSupabase("covers", `${bookId}.webp`, state.pendingImportCoverBlob, "image/webp");
-            }
-            if (state.pendingImportMp3File) {
-              audioUrl = await uploadFileToSupabase("audio", `${bookId}-${state.pendingImportMp3File.name}`, state.pendingImportMp3File, state.pendingImportMp3File.type || "audio/mpeg");
-            }
-          } else if (state.pendingImportMp3File) {
-            await saveLocalMp3(bookId, state.pendingImportMp3File);
-          }
-
-          const newBook = {
-            id: bookId,
-            type: "official",
-            hskLevel: Number(parsed.hskLevel) || 2,
-            author: parsed.author || "Teacher Lin",
-            creatorNote: "",
-            audioUrl,
-            title: {
-              zhCN: parsed.title.zhCN || parsed.title.zhTW || "Untitled Story",
-              zhTW: parsed.title.zhTW || parsed.title.zhCN || "Untitled Story",
-              pinyin: parsed.title.pinyin || "",
-              en: parsed.title.en || ""
-            },
-            coverImage: coverUrl,
-            coverSvgKey: "parkKite",
-            tokens: parsed.tokens
-          };
-
-          if (state.cloudLive && state.supabase) {
-            const { error } = await state.supabase.from("books").upsert(mapAppBookToDb(newBook));
+            const dbRows = booksToUpsert.map(mapAppBookToDb);
+            const { error } = await state.supabase.from("books").upsert(dbRows);
             if (error) throw error;
           }
 
-          state.books.unshift(newBook);
+          let addedCount = 0;
+          let updatedCount = 0;
+          const newBooksToAdd = [];
+
+          for (const book of booksToUpsert) {
+            const existingIdx = state.books.findIndex((b) => b.id === book.id);
+            if (existingIdx >= 0) {
+              state.books[existingIdx] = book;
+              updatedCount += 1;
+            } else {
+              newBooksToAdd.push(book);
+              addedCount += 1;
+            }
+          }
+
+          if (newBooksToAdd.length > 0) {
+            state.books = [...newBooksToAdd, ...state.books];
+          }
+
           if (!state.cloudLive) persistLocalData();
           renderLibrary();
 
           e.target.reset();
+          state.uploadedJsonFiles = [];
           state.pendingImportCoverDataUrl = "";
           state.pendingImportCoverBlob = null;
           state.pendingImportMp3File = null;
+          jsonFilesSummary.textContent = "";
+          jsonFilesSummary.classList.add("hidden");
+          clearUploadedJsonBtn.classList.add("hidden");
           document.getElementById("importCompressInfo").textContent = "";
           document.getElementById("importMp3Info").textContent = "";
+          resetImportPreviewState();
           closeModal("teacherModal");
-          showToast(`Published "${newBook.title.en || newBook.title.zhCN}".`);
+
+          const targetLabel = state.cloudLive ? "Supabase Cloud" : "Local Library";
+          if (booksToUpsert.length === 1) {
+            const singleTitle = booksToUpsert[0].title.en || booksToUpsert[0].title.zhCN;
+            showToast(`${updatedCount ? "Updated" : "Published"} "${singleTitle}" in ${targetLabel}.`);
+          } else {
+            showToast(`Synced ${booksToUpsert.length} stories to ${targetLabel} (${addedCount} new, ${updatedCount} updated).`);
+          }
         } catch (err) {
-          showToast("Publish failed: " + err.message);
+          showToast("Publish failed: " + (err.message || "Unknown error"));
         } finally {
-          btn.disabled = false;
-          btn.textContent = "Publish story";
+          publishJsonBtn.disabled = state.pendingImportBatch.length === 0;
+          publishJsonBtn.textContent = state.pendingImportBatch.length > 1
+            ? `Publish ${state.pendingImportBatch.length} stories`
+            : "Publish story";
         }
       });
 
@@ -3213,7 +4291,15 @@ create policy "Public delete story-media" on storage.objects for delete using (b
           closeWordPopover();
           closeModal("submitModal");
           closeModal("teacherModal");
+          closeModal("deleteBookModal");
+          closeImageLightbox();
         }
+      });
+
+      document.getElementById("imageLightbox").addEventListener("click", closeImageLightbox);
+      document.getElementById("closeLightboxBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeImageLightbox();
       });
 
       // Boot
