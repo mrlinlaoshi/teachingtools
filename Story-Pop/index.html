@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Story Pop · HSK Reading Library</title>
+  <!-- Google Fonts: Baloo 2 (Crisp Brand & Headings) + Nunito (Body & UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client v2 (Gracefully optional when offline or unconfigured) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* =========================================================
+       Story Pop Design Tokens — Bright Comic Book / Pop-Manga
+    ========================================================= */
+    :root {
+      --bg-canvas: #FFFDF2;
+      --bg-dot: #E5DEC4;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF8D6;
+      --ink: #14141A;
+      --ink-muted: #4A4A5A;
+      --border-color: #14141A;
+      --border-w: 2.5px;
+
+      /* Semantic Accents */
+      --sunny: #FFD23F;
+      --sky: #38BDF8;
+      --sky-hover: #56CBF9;
+      --coral: #FF6B6B;
+      --coral-hover: #F05252;
+      --teal: #0D9488;
+      --teal-hover: #0F766E;
+      --pinyin-blue: #2563EB;
+
+      /* Hard Offset Comic Shadows */
+      --shadow-card: 4px 4px 0 #14141A;
+      --shadow-card-hover: 6px 6px 0 #14141A;
+      --shadow-btn: 3px 3px 0 #14141A;
+      --shadow-btn-hover: 5px 5px 0 #14141A;
+      --shadow-btn-active: 1px 1px 0 #14141A;
+
+      --radius-lg: 1rem;
+      --radius-md: 0.8rem;
+      --radius-sm: 0.6rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --font-display: "Baloo 2", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-body: "Nunito", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-dot) 1.35px, transparent 1.35px);
+      background-size: 16px 16px;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--sky);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       Sticky Single-Line Header
+    ========================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-canvas);
+      border-bottom: var(--border-w) solid var(--border-color);
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.55rem;
+      line-height: 1;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-shadow: none;
+    }
+
+    .brand-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.72rem;
+      background-color: var(--sunny);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: 2px 2px 0 var(--border-color);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       Comic Buttons
+    ========================================================= */
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.46rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-btn);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 150ms var(--ease), box-shadow 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .ui-btn:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: var(--shadow-btn-hover);
+    }
+
+    .ui-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: var(--shadow-btn-active);
+    }
+
+    .ui-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .ui-btn-sky {
+      background-color: var(--sky);
+      color: var(--ink);
+    }
+
+    .ui-btn-sky:hover {
+      background-color: var(--sky-hover);
+    }
+
+    .ui-btn-ink {
+      background-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .ui-btn-ink:hover {
+      background-color: #2A2A36;
+    }
+
+    .ui-btn-surface {
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .ui-btn-surface:hover {
+      background-color: var(--surface-soft);
+    }
+
+    .ui-btn-sunny {
+      background-color: var(--sunny);
+      color: var(--ink);
+    }
+
+    .ui-btn-sunny:hover {
+      background-color: #FFE066;
+    }
+
+    .ui-btn-coral {
+      background-color: var(--coral);
+      color: #FFFFFF;
+    }
+
+    .ui-btn-coral:hover {
+      background-color: var(--coral-hover);
+    }
+
+    .ui-btn-teal {
+      background-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .ui-btn-teal:hover {
+      background-color: var(--teal-hover);
+    }
+
+    .ui-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.55rem;
+      height: 2.55rem;
+      border-radius: var(--radius-sm);
+      border: var(--border-w) solid var(--border-color);
+      background-color: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-btn);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 150ms var(--ease), box-shadow 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    .ui-icon-btn:hover {
+      background-color: var(--sunny);
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: var(--shadow-btn-hover);
+    }
+
+    .ui-icon-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: var(--shadow-btn-active);
+    }
+
+    /* =========================================================
+       Connected Segmented Controls
+    ========================================================= */
+    .ui-segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-btn);
+      overflow: hidden;
+    }
+
+    .ui-seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--ink);
+      background-color: transparent;
+      border: 0;
+      border-right: 2px solid var(--border-color);
+      padding: 0.4rem 0.72rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease);
+    }
+
+    .ui-seg-btn:last-child {
+      border-right: 0;
+    }
+
+    .ui-seg-btn:hover {
+      background-color: var(--surface-soft);
+    }
+
+    .ui-seg-btn.is-active {
+      background-color: var(--sunny);
+      color: var(--ink);
+    }
+
+    /* =========================================================
+       Inputs, Panels & Cards
+    ========================================================= */
+    .ui-input {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.85rem;
+      box-shadow: var(--shadow-btn);
+      outline: none;
+      transition: background-color 150ms var(--ease);
+    }
+
+    .ui-input:focus {
+      background-color: var(--surface-soft);
+    }
+
+    .ui-panel {
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .ui-soft-box {
+      background-color: var(--surface-soft);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    /* =========================================================
+       Daily Proverb Card
+    ========================================================= */
+    .proverb-card {
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.15rem;
+    }
+
+    .proverb-zh-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      row-gap: 0.45rem;
+      column-gap: 0.14rem;
+      font-size: 1.5rem;
+      line-height: 2.15;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .proverb-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.1rem 0.6rem;
+      border-radius: 999px;
+      border: 2px solid var(--border-color);
+      background-color: var(--sunny);
+      color: var(--ink);
+    }
+
+    .proverb-back-btn {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.1rem 0.65rem;
+      border-radius: 999px;
+      border: 2px solid var(--border-color);
+      background-color: var(--coral);
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .proverb-back-btn:hover {
+      background-color: var(--coral-hover);
+      transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       Book Cards & Covers
+    ========================================================= */
+    .book-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 160ms var(--ease), box-shadow 160ms var(--ease), background-color 160ms var(--ease);
+    }
+
+    .book-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-card-hover);
+      background-color: var(--surface-soft);
+    }
+
+    .book-card:active {
+      transform: translate(1px, 1px);
+      box-shadow: var(--shadow-btn-active);
+    }
+
+    .book-cover-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-bottom: var(--border-w) solid var(--border-color);
+      background-color: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .book-cover-frame svg,
+    .book-cover-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .reader-thumb-frame {
+      width: 148px;
+      aspect-ratio: 16 / 10;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-btn);
+      overflow: hidden;
+      background-color: var(--surface-soft);
+      flex-shrink: 0;
+    }
+
+    .reader-thumb-frame svg,
+    .reader-thumb-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* =========================================================
+       Ruby Pinyin & Interactive Reading Passage
+    ========================================================= */
+    .story-passage {
+      max-width: 66ch;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      row-gap: 1.25rem;
+      column-gap: 0.16rem;
+      font-size: 1.5rem;
+      line-height: 2.35;
+      font-family: var(--font-body);
+    }
+
+    .story-passage.is-large {
+      font-size: 1.95rem;
+      line-height: 2.4;
+      row-gap: 1.5rem;
+    }
+
+    .word-token {
+      display: inline-flex;
+      align-items: flex-end;
+      padding: 0.08rem 0.34rem;
+      border-radius: 0.48rem;
+      border: 2px solid transparent;
+      background-color: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .word-token:hover {
+      background-color: var(--surface-soft);
+      border-color: var(--border-color);
+    }
+
+    .word-token.is-selected {
+      background-color: var(--sunny);
+      border-color: var(--border-color);
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--border-color);
+    }
+
+    .word-token.is-punct {
+      cursor: default;
+      padding-left: 0.04rem;
+      padding-right: 0.14rem;
+    }
+
+    .word-token.is-punct:hover {
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    ruby {
+      ruby-position: over;
+      ruby-align: center;
+    }
+
+    rt {
+      font-family: var(--font-body);
+      font-size: 0.54em;
+      font-weight: 700;
+      color: var(--pinyin-blue);
+      padding-bottom: 0.06rem;
+    }
+
+    .hide-pinyin rt {
+      visibility: hidden;
+    }
+
+    /* =========================================================
+       Floating Comic Speech-Bubble Word Popover
+    ========================================================= */
+    .speech-popover {
+      position: fixed;
+      z-index: 60;
+      width: min(310px, calc(100vw - 24px));
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      box-shadow: var(--shadow-card);
+      display: none;
+    }
+
+    .speech-popover.is-open {
+      display: block;
+    }
+
+    .speech-popover::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      background-color: var(--surface);
+      border-right: var(--border-w) solid var(--border-color);
+      border-bottom: var(--border-w) solid var(--border-color);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .speech-popover.tail-bottom::after {
+      bottom: -9px;
+    }
+
+    .speech-popover.tail-top::after {
+      top: -9px;
+      transform: translateX(-50%) rotate(225deg);
+    }
+
+    /* =========================================================
+       Modals, Pills, Presets & Toast
+    ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(20, 20, 26, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: min(780px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--bg-canvas);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 1.5rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.16rem 0.65rem;
+      border-radius: 999px;
+      border: 2px solid var(--border-color);
+      background-color: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .status-pill.is-cloud {
+      background-color: #CCFBF1;
+      color: #0F766E;
+    }
+
+    .preset-chip {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.32rem 0.68rem;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease);
+    }
+
+    .preset-chip:hover {
+      background-color: var(--surface-soft);
+    }
+
+    .preset-chip.is-picked {
+      background-color: var(--sunny);
+    }
+
+    .ui-toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 80;
+      background-color: var(--ink);
+      color: #FFFFFF;
+      border: 2px solid var(--sunny);
+      box-shadow: 4px 4px 0 var(--sunny);
+      font-size: 0.875rem;
+      font-weight: 700;
+      padding: 0.72rem 1.1rem;
+      border-radius: var(--radius-sm);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .ui-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .divider-line {
+      border-color: var(--border-color);
+    }
+
+    .text-muted { color: var(--ink-muted); }
+    .text-pinyin { color: var(--pinyin-blue); }
+    .text-teal { color: var(--teal); }
+    .text-coral { color: var(--coral); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Single-Line Compact Sticky Header -->
+  <header class="app-header">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand: Open Comic Book with Popping Stars + Story Pop -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left shrink-0">
+        <span class="brand-icon-wrap" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 2.5 L20.4 8.2 L26.5 8.8 L21.8 12.8 L23.2 18.8 L18 15.6 L12.8 18.8 L14.2 12.8 L9.5 8.8 L15.6 8.2 Z" fill="#FF6B6B" stroke="#14141A" stroke-width="1.9" stroke-linejoin="round" />
+            <circle cx="7.5" cy="9.5" r="2" fill="#38BDF8" stroke="#14141A" stroke-width="1.4" />
+            <circle cx="29" cy="11" r="1.8" fill="#FFFFFF" stroke="#14141A" stroke-width="1.4" />
+            <path d="M5 18.5 Q11.5 16.5 18 20 Q24.5 16.5 31 18.5 L31 30.5 Q24.5 28.5 18 32 Q11.5 28.5 5 30.5 Z" fill="#FFFFFF" stroke="#14141A" stroke-width="2.1" stroke-linejoin="round" />
+            <line x1="18" y1="20" x2="18" y2="32" stroke="#14141A" stroke-width="2" />
+            <line x1="8.5" y1="23" x2="14.5" y2="24" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
+            <line x1="21.5" y1="24" x2="27.5" y2="23" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-wordmark">Story Pop</span>
+      </button>
+
+      <!-- Right Controls: Teacher Studio + Sky Blue Submit Story -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button id="openTeacherBtn" type="button" class="ui-btn ui-btn-ink">
+          <span id="teacherBtnLabel">Teacher studio</span>
+        </button>
+        <button id="openSubmitBtn" type="button" class="ui-btn ui-btn-sky">
+          <span>Submit story</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-7">
+    <!-- ==================== BOOKSHELF VIEW ==================== -->
+    <section id="libraryView">
+      <!-- Bilingual Daily Proverb Card -->
+      <div class="proverb-card mb-6" aria-label="Daily Proverb">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="font-display text-sm font-extrabold text-pinyin">每日俗语 · Daily Proverb</span>
+            <span id="proverbDatePill" class="proverb-pill">Today's pick</span>
+            <button id="proverbBackTodayBtn" type="button" class="proverb-back-btn hidden">Back to today</button>
+          </div>
+          <div id="proverbZh" class="proverb-zh-row"></div>
+          <p id="proverbEn" class="text-base font-extrabold mt-1"></p>
+          <p id="proverbLit" class="text-sm font-semibold text-muted mt-0.5"></p>
+        </div>
+
+        <!-- Right-side Listen & Shuffle Comic Icon Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-2 shrink-0">
+          <button id="proverbListenBtn" type="button" class="ui-icon-btn" title="Listen to proverb" aria-label="Listen to proverb">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+          <button id="proverbShuffleBtn" type="button" class="ui-icon-btn" title="Shuffle proverb" aria-label="Shuffle proverb">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bookshelf Controls Row: HSK Filter + Global Script & Pinyin Toggles -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-5">
+        <div id="levelFilterBar" class="ui-segmented" role="tablist" aria-label="Filter stories by HSK level">
+          <button type="button" class="ui-seg-btn is-active" data-filter="all" role="tab">All books</button>
+          <button type="button" class="ui-seg-btn" data-filter="1" role="tab">HSK 1</button>
+          <button type="button" class="ui-seg-btn" data-filter="2" role="tab">HSK 2</button>
+          <button type="button" class="ui-seg-btn" data-filter="3" role="tab">HSK 3</button>
+          <button type="button" class="ui-seg-btn" data-filter="4" role="tab">HSK 4</button>
+          <button type="button" class="ui-seg-btn" data-filter="5" role="tab">HSK 5</button>
+          <button type="button" class="ui-seg-btn" data-filter="6" role="tab">HSK 6</button>
+          <button type="button" class="ui-seg-btn" data-filter="student" role="tab">Student gallery</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="ui-segmented" role="group" aria-label="Chinese script">
+            <button type="button" class="ui-seg-btn script-toggle-btn is-active" data-script="zhCN">Simplified</button>
+            <button type="button" class="ui-seg-btn script-toggle-btn" data-script="zhTW">Traditional</button>
+          </div>
+          <div class="ui-segmented" role="group" aria-label="Pinyin display">
+            <button type="button" class="ui-seg-btn pinyin-toggle-btn is-active" data-pinyin="show">Pinyin on</button>
+            <button type="button" class="ui-seg-btn pinyin-toggle-btn" data-pinyin="hide">Pinyin off</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Count Sub-bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div class="w-full sm:w-72">
+          <label for="shelfSearchInput" class="sr-only">Search stories</label>
+          <input id="shelfSearchInput" type="search" placeholder="Search title or author..." class="ui-input" />
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="shelfSyncBadge" class="status-pill">Local Demo</span>
+          <p id="bookCountText" class="text-sm font-bold text-muted"></p>
+        </div>
+      </div>
+
+      <!-- Book Grid -->
+      <div id="bookGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== INTERACTIVE READER VIEW ==================== -->
+    <section id="readerView" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b-2 divider-line">
+        <button id="backToLibraryBtn" type="button" class="ui-btn ui-btn-surface">
+          <span>Back to bookshelf</span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="ui-segmented" role="group" aria-label="Chinese script">
+            <button type="button" class="ui-seg-btn script-toggle-btn is-active" data-script="zhCN">Simplified</button>
+            <button type="button" class="ui-seg-btn script-toggle-btn" data-script="zhTW">Traditional</button>
+          </div>
+          <div class="ui-segmented" role="group" aria-label="Pinyin display">
+            <button type="button" class="ui-seg-btn pinyin-toggle-btn is-active" data-pinyin="show">Pinyin on</button>
+            <button type="button" class="ui-seg-btn pinyin-toggle-btn" data-pinyin="hide">Pinyin off</button>
+          </div>
+          <div class="ui-segmented" role="group" aria-label="Text size">
+            <button type="button" class="ui-seg-btn size-toggle-btn is-active" data-size="normal">Normal</button>
+            <button type="button" class="ui-seg-btn size-toggle-btn" data-size="large">Large</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reader Sheet -->
+      <article class="mt-6 ui-panel p-5 sm:p-8 space-y-6">
+        <!-- Story Header with Cover Thumbnail -->
+        <div class="flex flex-col sm:flex-row items-start gap-5 border-b-2 divider-line pb-5">
+          <div id="readerThumb" class="reader-thumb-frame"></div>
+          <div class="min-w-0 flex-1">
+            <h1 id="readerTitle" class="font-display text-2xl sm:text-3xl font-extrabold leading-tight"></h1>
+            <p id="readerTitlePinyin" class="font-display text-base font-bold text-pinyin mt-0.5"></p>
+            <p id="readerTitleEn" class="font-display text-lg font-bold mt-0.5"></p>
+            <p id="readerMeta" class="text-sm font-semibold text-muted mt-1.5"></p>
+            <p id="readerCreatorNote" class="text-sm text-muted mt-1.5 hidden"></p>
+          </div>
+        </div>
+
+        <!-- Persistent Audio Bar (Supabase Cloud MP3 / IndexedDB MP3 + Web Speech API) -->
+        <div class="ui-soft-box p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="ttsPlayBtn" type="button" class="ui-btn ui-btn-sky">
+                <span id="ttsPlayLabel">Browser voice preview</span>
+              </button>
+              <button id="ttsStopBtn" type="button" class="ui-btn ui-btn-coral hidden">
+                <span>Stop</span>
+              </button>
+              <div class="ui-segmented" role="group" aria-label="Voice speed">
+                <button type="button" class="ui-seg-btn speed-toggle-btn" data-speed="0.8">0.8x</button>
+                <button type="button" class="ui-seg-btn speed-toggle-btn is-active" data-speed="1.0">1.0x</button>
+              </div>
+              <label class="ui-btn ui-btn-surface cursor-pointer">
+                <span id="uploadMp3BtnLabel">Upload / Replace MP3</span>
+                <input id="readerMp3Input" type="file" accept="audio/*" class="hidden" />
+              </label>
+              <button id="removeMp3Btn" type="button" class="ui-btn ui-btn-coral hidden">
+                <span>Remove MP3</span>
+              </button>
+            </div>
+            <span id="audioStatusHint" class="text-sm font-bold text-muted">Ready for browser voice preview or MP3 upload.</span>
+          </div>
+          <audio id="storyAudio" controls class="w-full hidden"></audio>
+        </div>
+
+        <!-- Interactive Tokenized Passage -->
+        <div class="pt-1">
+          <p class="text-sm font-bold text-muted mb-4">Click any Chinese phrase for its English definition, HSK level, and pronunciation.</p>
+          <div id="storyTokensContainer" class="story-passage"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Floating Comic Speech-Bubble Word Popover -->
+  <div id="wordPopover" class="speech-popover tail-bottom" role="dialog" aria-live="polite" aria-label="Word translation">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div id="popoverWord" class="text-xl font-extrabold"></div>
+        <div id="popoverPinyin" class="font-display text-base font-bold text-pinyin"></div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="speakWordBtn" type="button" class="text-pinyin hover:opacity-80 bg-transparent border-0 p-1.5 cursor-pointer" title="Pronounce word" aria-label="Pronounce word">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button id="closePopoverBtn" type="button" class="hover:opacity-75 bg-transparent border-0 p-1 cursor-pointer font-bold text-lg leading-none" aria-label="Close translation">&times;</button>
+      </div>
+    </div>
+    <div class="mt-2.5 pt-2.5 border-t-2 divider-line">
+      <div id="popoverEn" class="text-base font-bold"></div>
+      <div id="popoverHsk" class="text-sm font-extrabold text-teal mt-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== STUDENT SUBMISSION MODAL ==================== -->
+  <div id="submitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
+    <div class="modal-panel">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b-2 divider-line">
+        <h2 id="submitModalTitle" class="font-display text-xl font-extrabold">Submit story</h2>
+        <button type="button" class="close-modal-btn ui-btn ui-btn-surface py-1.5 px-3" data-target="submitModal">Close</button>
+      </div>
+
+      <div class="mt-4 mb-5">
+        <div class="ui-segmented" role="tablist">
+          <button type="button" class="ui-seg-btn submit-tab-btn is-active" data-tab="form" role="tab">New submission</button>
+          <button type="button" class="ui-seg-btn submit-tab-btn" data-tab="status" role="tab">Submission status</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: New Submission -->
+      <form id="studentSubmitForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="subTitleZh" class="block text-sm font-bold mb-1">Story title (Chinese)</label>
+            <input id="subTitleZh" type="text" required placeholder="e.g., 下雨天的彩虹" class="ui-input" />
+          </div>
+          <div>
+            <label for="subTitleEn" class="block text-sm font-bold mb-1">Story title (English)</label>
+            <input id="subTitleEn" type="text" placeholder="e.g., Rainbow After Rain" class="ui-input" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="subAuthor" class="block text-sm font-bold mb-1">Author name / pen name</label>
+            <input id="subAuthor" type="text" required placeholder="e.g., Mia" class="ui-input" />
+          </div>
+          <div>
+            <label for="subGrade" class="block text-sm font-bold mb-1">Grade / Class</label>
+            <input id="subGrade" type="text" placeholder="e.g., Grade 6" class="ui-input" />
+          </div>
+          <div>
+            <label for="subLevel" class="block text-sm font-bold mb-1">Legacy HSK level</label>
+            <select id="subLevel" class="ui-input">
+              <option value="1" selected>HSK 1</option>
+              <option value="2">HSK 2</option>
+              <option value="3">HSK 3</option>
+              <option value="4">HSK 4</option>
+              <option value="5">HSK 5</option>
+              <option value="6">HSK 6</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="subContent" class="block text-sm font-bold mb-1">Chinese story text</label>
+          <textarea id="subContent" rows="4" required placeholder="Write your Chinese story here..." class="ui-input"></textarea>
+        </div>
+
+        <div>
+          <label for="subNote" class="block text-sm font-bold mb-1">Creator note (Why I wrote or drew this)</label>
+          <input id="subNote" type="text" placeholder="e.g., I drew this after seeing a rainbow at school." class="ui-input" />
+        </div>
+
+        <div>
+          <label for="subImage" class="block text-sm font-bold mb-1">Artwork upload (auto-compressed WebP)</label>
+          <input id="subImage" type="file" accept="image/*" class="ui-input" />
+          <p id="subCompressInfo" class="text-sm font-bold text-teal mt-1.5"></p>
+          <div id="subImagePreviewWrap" class="hidden mt-3 border-2 divider-line rounded-xl overflow-hidden max-w-xs">
+            <img id="subImagePreview" alt="Compressed artwork preview" class="w-full h-auto block" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button id="submitStoryActionBtn" type="submit" class="ui-btn ui-btn-sky">Submit for review</button>
+        </div>
+      </form>
+
+      <!-- Tab 2: Submission Status -->
+      <div id="studentStatusPanel" class="hidden space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TEACHER STUDIO MODAL ==================== -->
+  <div id="teacherModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+    <div class="modal-panel">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 divider-line">
+        <div class="flex items-center gap-2.5">
+          <h2 id="teacherModalTitle" class="font-display text-xl font-extrabold">Teacher studio</h2>
+          <span id="teacherModePill" class="status-pill">Local Demo</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="teacherLockBtn" type="button" class="hidden ui-btn ui-btn-surface py-1.5 px-3">Lock studio</button>
+          <button type="button" class="close-modal-btn ui-btn ui-btn-surface py-1.5 px-3" data-target="teacherModal">Close</button>
+        </div>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="teacherPinView" class="py-8 max-w-sm mx-auto text-center">
+        <p class="text-base font-bold">Enter your 4-digit teacher PIN to unlock</p>
+        <p class="text-sm font-semibold text-muted mt-1">Default PIN: 1234</p>
+        <form id="pinForm" class="mt-4 flex items-center gap-2.5">
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" class="ui-input text-center tracking-widest font-bold" required />
+          <button type="submit" class="ui-btn ui-btn-sky">Unlock</button>
+        </form>
+        <p id="pinErrorMsg" class="text-sm font-bold text-coral mt-2.5 min-h-[1.25rem]"></p>
+      </div>
+
+      <!-- Unlocked Studio -->
+      <div id="teacherWorkbenchView" class="hidden mt-4">
+        <div class="ui-segmented mb-5" role="tablist">
+          <button type="button" class="ui-seg-btn teacher-tab-btn is-active" data-tab="review" role="tab">Review queue</button>
+          <button type="button" class="ui-seg-btn teacher-tab-btn" data-tab="import" role="tab">Import AI JSON</button>
+          <button type="button" class="ui-seg-btn teacher-tab-btn" data-tab="cloud" role="tab">Cloud sync (Supabase)</button>
+          <button type="button" class="ui-seg-btn teacher-tab-btn" data-tab="backup" role="tab">Library backup</button>
+        </div>
+
+        <!-- Tab 1: Review Queue -->
+        <div id="teacherReviewTab" class="space-y-4"></div>
+
+        <!-- Tab 2: Import AI JSON -->
+        <div id="teacherImportTab" class="hidden space-y-4">
+          <div class="ui-soft-box p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-base font-bold">External AI prompt template</h3>
+              <button id="copyPromptBtn" type="button" class="ui-btn ui-btn-surface py-1.5">Copy AI prompt template</button>
+            </div>
+            <pre id="aiPromptTemplate" class="p-3 ui-panel text-sm whitespace-pre-wrap overflow-x-auto">Split the following Chinese story into natural words/phrases and return a single strict JSON object with no extra text. Use this exact schema:
+{
+  "id": "hsk2-custom-01",
+  "title": { "zhCN": "去公园", "zhTW": "去公園", "pinyin": "qù gōngyuán", "en": "Going to the Park" },
+  "author": "Teacher Lin",
+  "hskLevel": 2,
+  "tokens": [
+    { "zhCN": "今天", "zhTW": "今天", "pinyin": "jīntiān", "en": "today", "hsk": 1 },
+    { "zhCN": "天气", "zhTW": "天氣", "pinyin": "tiānqì", "en": "weather", "hsk": 1 },
+    { "zhCN": "。", "zhTW": "。", "pinyin": "", "en": "", "hsk": 0 }
+  ]
+}
+Rules: Use tone-marked phrase-grouped Pinyin. Set "hsk" to legacy HSK 1 through 6, "over" for words beyond HSK 6, or 0 for punctuation.</pre>
+          </div>
+
+          <form id="jsonImportForm" class="space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="jsonPasteArea" class="text-sm font-bold">Paste story JSON</label>
+              <button id="loadSampleJsonBtn" type="button" class="ui-btn ui-btn-surface py-1.5">Load sample JSON</button>
+            </div>
+            <textarea id="jsonPasteArea" rows="6" placeholder='{ "id": "hsk2-custom-01", "title": { ... }, "hskLevel": 2, "tokens": [ ... ] }' class="ui-input font-mono"></textarea>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="importCoverInput" class="block text-sm font-bold mb-1">Optional cover artwork (auto-compressed WebP)</label>
+                <input id="importCoverInput" type="file" accept="image/*" class="ui-input" />
+                <p id="importCompressInfo" class="text-sm font-bold text-teal mt-1"></p>
+              </div>
+              <div>
+                <label for="importMp3Input" class="block text-sm font-bold mb-1">Optional MP3 narration (auto-saved)</label>
+                <input id="importMp3Input" type="file" accept="audio/*" class="ui-input" />
+                <p id="importMp3Info" class="text-sm font-bold text-teal mt-1"></p>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="publishJsonBtn" type="submit" class="ui-btn ui-btn-sky">Publish story</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tab 3: Cloud Sync (Supabase) -->
+        <div id="teacherCloudTab" class="hidden space-y-4">
+          <div class="ui-soft-box p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-base font-bold">Supabase Cloud Connection</h3>
+              <button id="copySqlBtn" type="button" class="ui-btn ui-btn-sunny py-1.5">Copy Supabase SQL setup</button>
+            </div>
+            <p class="text-sm text-muted">
+              Connect a free Supabase project so every MP3, story, and student submission syncs live across all students' devices. To auto-connect for everyone on Vercel/Netlify/GitHub Pages, paste your URL and Anon Key into <code>SUPABASE_CONFIG</code> at the top of the script.
+            </p>
+            <div class="space-y-3">
+              <div>
+                <label for="sbUrlInput" class="block text-sm font-bold mb-1">Supabase Project URL</label>
+                <input id="sbUrlInput" type="url" placeholder="https://your-project-id.supabase.co" class="ui-input" />
+              </div>
+              <div>
+                <label for="sbKeyInput" class="block text-sm font-bold mb-1">Supabase Anon Public Key</label>
+                <input id="sbKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="ui-input" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button id="sbConnectBtn" type="button" class="ui-btn ui-btn-sky">Connect &amp; Sync</button>
+              <button id="sbDisconnectBtn" type="button" class="ui-btn ui-btn-surface hidden">Disconnect</button>
+              <button id="sbSeedBtn" type="button" class="ui-btn ui-btn-teal hidden">Push sample books to cloud</button>
+            </div>
+            <p id="sbStatusText" class="text-sm font-bold text-muted"></p>
+          </div>
+        </div>
+
+        <!-- Tab 4: Library Backup -->
+        <div id="teacherBackupTab" class="hidden space-y-4">
+          <div class="ui-soft-box p-4 space-y-3.5">
+            <h3 class="font-display text-base font-bold">Manage local library data</h3>
+            <p class="text-sm text-muted">Export your books and student submissions as a JSON backup, import a saved backup file, or reset local demo data to the 4 starter books.</p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="exportAllBtn" type="button" class="ui-btn ui-btn-sky">Export library JSON</button>
+              <label class="ui-btn ui-btn-surface cursor-pointer">
+                <span>Import backup JSON</span>
+                <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="resetDemoTriggerBtn" type="button" class="ui-btn ui-btn-coral">Reset local demo data</button>
+            </div>
+            <div id="resetConfirmBox" class="hidden pt-3 border-t-2 divider-line flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-bold text-coral">Erase local books, local MP3s, and local submissions?</span>
+              <div class="flex items-center gap-2">
+                <button id="confirmResetBtn" type="button" class="ui-btn ui-btn-coral py-1.5">Yes, reset</button>
+                <button id="cancelResetBtn" type="button" class="ui-btn ui-btn-surface py-1.5">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="ui-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         DEPLOY CONFIG: Paste your Supabase URL & Anon Key here
+         before deploying to Vercel / Netlify / GitHub Pages so
+         all students automatically connect to Cloud Live mode!
+      ========================================================= */
+      const SUPABASE_CONFIG = {
+        url: "https://acgsqaucieimhygmfwss.supabase.co",
+        anonKey: "sb_publishable_k7Gpv85RXKYIXinl2j63Ng_oIKeTcS-"
+      };
+
+      const SUPABASE_SQL_SETUP = `-- Run this once in your Supabase SQL Editor
+create table if not exists public.books (
+  id text primary key,
+  type text not null default 'official',
+  hsk_level integer not null default 1,
+  author text not null default 'Teacher Lin',
+  creator_note text default '',
+  title jsonb not null,
+  cover_image text default '',
+  cover_svg_key text default 'studentDefault',
+  audio_url text default '',
+  tokens jsonb not null default '[]'::jsonb,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.submissions (
+  id text primary key,
+  title_zh text not null,
+  title_en text default '',
+  author text not null,
+  hsk_level integer not null default 1,
+  content text not null,
+  creator_note text default '',
+  cover_image text default '',
+  status text not null default 'Pending review',
+  feedback text default '',
+  created_at timestamptz default now()
+);
+
+alter table public.books enable row level security;
+alter table public.submissions enable row level security;
+
+drop policy if exists "Public access books" on public.books;
+create policy "Public access books" on public.books for all using (true) with check (true);
+
+drop policy if exists "Public access submissions" on public.submissions;
+create policy "Public access submissions" on public.submissions for all using (true) with check (true);
+
+insert into storage.buckets (id, name, public)
+values ('story-media', 'story-media', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public read story-media" on storage.objects;
+create policy "Public read story-media" on storage.objects for select using (bucket_id = 'story-media');
+
+drop policy if exists "Public write story-media" on storage.objects;
+create policy "Public write story-media" on storage.objects for insert with check (bucket_id = 'story-media');
+
+drop policy if exists "Public update story-media" on storage.objects;
+create policy "Public update story-media" on storage.objects for update using (bucket_id = 'story-media');
+
+drop policy if exists "Public delete story-media" on storage.objects;
+create policy "Public delete story-media" on storage.objects for delete using (bucket_id = 'story-media');`;
+
+      /* =========================================================
+         1. 20 Curated Chinese Proverbs / Sayings
+      ========================================================= */
+      const DAILY_PROVERBS = [
+        {
+          en: "When in Rome, do as the Romans do.",
+          lit: "Literal: Enter a village, follow its customs.",
+          tokens: [
+            { zhCN: "入乡", zhTW: "入鄉", py: "rùxiāng" },
+            { zhCN: "随俗", zhTW: "隨俗", py: "suísú" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "A journey of a thousand miles begins with a single step.",
+          lit: "Literal: A thousand-mile walk starts beneath your feet.",
+          tokens: [
+            { zhCN: "千里之行", zhTW: "千里之行", py: "qiānlǐ zhī xíng" },
+            { zhCN: "，", zhTW: "，", py: "" },
+            { zhCN: "始于", zhTW: "始於", py: "shǐyú" },
+            { zhCN: "足下", zhTW: "足下", py: "zúxià" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "You are never too old to learn.",
+          lit: "Literal: Live until old, learn until old.",
+          tokens: [
+            { zhCN: "活到老", zhTW: "活到老", py: "huó dào lǎo" },
+            { zhCN: "，", zhTW: "，", py: "" },
+            { zhCN: "学到老", zhTW: "學到老", py: "xué dào lǎo" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Kill two birds with one stone.",
+          lit: "Literal: One action, two gains.",
+          tokens: [
+            { zhCN: "一举", zhTW: "一舉", py: "yìjǔ" },
+            { zhCN: "两得", zhTW: "兩得", py: "liǎngdé" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Food is the first necessity of the people.",
+          lit: "Literal: People regard food as heaven.",
+          tokens: [
+            { zhCN: "民", zhTW: "民", py: "mín" },
+            { zhCN: "以食", zhTW: "以食", py: "yǐ shí" },
+            { zhCN: "为天", zhTW: "為天", py: "wéi tiān" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Two heads are better than one.",
+          lit: "Literal: Three cobblers combined equal one Zhuge Liang.",
+          tokens: [
+            { zhCN: "三个", zhTW: "三個", py: "sān gè" },
+            { zhCN: "臭皮匠", zhTW: "臭皮匠", py: "chòupíjiàng" },
+            { zhCN: "，", zhTW: "，", py: "" },
+            { zhCN: "顶个", zhTW: "頂個", py: "dǐng gè" },
+            { zhCN: "诸葛亮", zhTW: "諸葛亮", py: "Zhūgě Liàng" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "The palest ink is better than the best memory.",
+          lit: "Literal: A good memory is not as reliable as a worn-out pen.",
+          tokens: [
+            { zhCN: "好记性", zhTW: "好記性", py: "hǎo jìxing" },
+            { zhCN: "不如", zhTW: "不如", py: "bùrú" },
+            { zhCN: "烂笔头", zhTW: "爛筆頭", py: "làn bǐtóu" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "A fall into the pit, a gain in your wit.",
+          lit: "Literal: Suffer one setback, grow one bit wiser.",
+          tokens: [
+            { zhCN: "吃一堑", zhTW: "吃一塹", py: "chī yí qiàn" },
+            { zhCN: "，", zhTW: "，", py: "" },
+            { zhCN: "长一智", zhTW: "長一智", py: "zhǎng yí zhì" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Practice makes perfect.",
+          lit: "Literal: Familiarity creates skill.",
+          tokens: [
+            { zhCN: "熟能", zhTW: "熟能", py: "shú néng" },
+            { zhCN: "生巧", zhTW: "生巧", py: "shēng qiǎo" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Seeing is believing.",
+          lit: "Literal: Hearing a hundred times is not as good as seeing once.",
+          tokens: [
+            { zhCN: "百闻", zhTW: "百聞", py: "bǎiwén" },
+            { zhCN: "不如", zhTW: "不如", py: "bùrú" },
+            { zhCN: "一见", zhTW: "一見", py: "yíjiàn" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Never forget where your blessings come from.",
+          lit: "Literal: When drinking water, think of its source.",
+          tokens: [
+            { zhCN: "饮水", zhTW: "飲水", py: "yǐnshuǐ" },
+            { zhCN: "思源", zhTW: "思源", py: "sīyuán" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Casting pearls before swine (talking to the wrong audience).",
+          lit: "Literal: Playing the lute to a cow.",
+          tokens: [
+            { zhCN: "对牛", zhTW: "對牛", py: "duì niú" },
+            { zhCN: "弹琴", zhTW: "彈琴", py: "tánqín" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "To ruin something by adding unnecessary extras.",
+          lit: "Literal: Drawing a snake and adding feet to it.",
+          tokens: [
+            { zhCN: "画蛇", zhTW: "畫蛇", py: "huà shé" },
+            { zhCN: "添足", zhTW: "添足", py: "tiānzú" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "A blessing in disguise.",
+          lit: "Literal: The old man on the frontier lost his horse.",
+          tokens: [
+            { zhCN: "塞翁", zhTW: "塞翁", py: "Sàiwēng" },
+            { zhCN: "失马", zhTW: "失馬", py: "shīmǎ" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Constant dripping wears away a stone.",
+          lit: "Literal: Dripping water pierces through rock.",
+          tokens: [
+            { zhCN: "水滴", zhTW: "水滴", py: "shuǐdī" },
+            { zhCN: "石穿", zhTW: "石穿", py: "shíchuān" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Empty talk without real-world practice.",
+          lit: "Literal: Discussing military tactics only on paper.",
+          tokens: [
+            { zhCN: "纸上", zhTW: "紙上", py: "zhǐshàng" },
+            { zhCN: "谈兵", zhTW: "談兵", py: "tánbīng" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "A person with a very narrow view of the world.",
+          lit: "Literal: A frog at the bottom of a well.",
+          tokens: [
+            { zhCN: "井底", zhTW: "井底", py: "jǐngdǐ" },
+            { zhCN: "之蛙", zhTW: "之蛙", py: "zhī wā" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Borrowing someone else's power to bully others.",
+          lit: "Literal: A fox borrowing a tiger's ferocity.",
+          tokens: [
+            { zhCN: "狐假", zhTW: "狐假", py: "hújiǎ" },
+            { zhCN: "虎威", zhTW: "虎威", py: "hǔwēi" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Waiting passively for luck instead of working hard.",
+          lit: "Literal: Guarding a tree stump waiting for a rabbit.",
+          tokens: [
+            { zhCN: "守株", zhTW: "守株", py: "shǒuzhū" },
+            { zhCN: "待兔", zhTW: "待兔", py: "dàitù" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        },
+        {
+          en: "Showing off your skills in front of a true master.",
+          lit: "Literal: Wielding an axe at master carpenter Lu Ban's door.",
+          tokens: [
+            { zhCN: "班门", zhTW: "班門", py: "Bānmén" },
+            { zhCN: "弄斧", zhTW: "弄斧", py: "nòngfǔ" },
+            { zhCN: "。", zhTW: "。", py: "" }
+          ]
+        }
+      ];
+
+      /* =========================================================
+         2. Bespoke Comic Inline SVG Covers
+      ========================================================= */
+      const COVERS = {
+        morningClassroom: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><pattern id="htBlue" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#93C5FD"/></pattern></defs>
+          <rect width="320" height="200" fill="#DBEAFE"/>
+          <rect width="320" height="200" fill="url(#htBlue)" opacity="0.6"/>
+          <circle cx="272" cy="38" r="24" fill="#FFD23F" stroke="#14141A" stroke-width="3"/>
+          <rect x="28" y="32" width="166" height="88" rx="8" fill="#0D9488" stroke="#14141A" stroke-width="3.5"/>
+          <line x1="48" y1="58" x2="116" y2="58" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="78" x2="152" y2="78" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/>
+          <line x1="48" y1="98" x2="96" y2="98" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+          <rect y="144" width="320" height="56" fill="#FFF8D6" stroke="#14141A" stroke-width="3"/>
+          <circle cx="105" cy="128" r="20" fill="#FDE68A" stroke="#14141A" stroke-width="3"/>
+          <path d="M85 126 Q105 98 125 126 Z" fill="#14141A"/>
+          <circle cx="98" cy="130" r="2.5" fill="#14141A"/>
+          <circle cx="112" cy="130" r="2.5" fill="#14141A"/>
+          <path d="M99 138 Q105 144 111 138" fill="none" stroke="#14141A" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="85" y="148" width="40" height="36" rx="8" fill="#38BDF8" stroke="#14141A" stroke-width="3"/>
+          <circle cx="212" cy="128" r="20" fill="#FDE68A" stroke="#14141A" stroke-width="3"/>
+          <path d="M192 124 Q212 100 232 124 Z" fill="#FF6B6B" stroke="#14141A" stroke-width="2.5"/>
+          <circle cx="205" cy="130" r="2.5" fill="#14141A"/>
+          <circle cx="219" cy="130" r="2.5" fill="#14141A"/>
+          <path d="M206 138 Q212 144 218 138" fill="none" stroke="#14141A" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="192" y="148" width="40" height="36" rx="8" fill="#FF6B6B" stroke="#14141A" stroke-width="3"/>
+          <rect x="136" y="76" width="66" height="30" rx="12" fill="#FFFFFF" stroke="#14141A" stroke-width="3"/>
+          <polygon points="150,106 142,118 162,106" fill="#FFFFFF" stroke="#14141A" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="156" cy="91" r="3" fill="#14141A"/>
+          <circle cx="169" cy="91" r="3" fill="#14141A"/>
+          <circle cx="182" cy="91" r="3" fill="#14141A"/>
+        </svg>`,
+
+        parkKite: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><pattern id="htSun" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#FDE047"/></pattern></defs>
+          <rect width="320" height="200" fill="#E0F2FE"/>
+          <rect width="320" height="120" fill="url(#htSun)" opacity="0.45"/>
+          <circle cx="48" cy="40" r="22" fill="#FFD23F" stroke="#14141A" stroke-width="3"/>
+          <path d="M98 46 Q106 30 124 36 Q138 24 152 38 Q166 40 162 54 L96 54 Z" fill="#FFFFFF" stroke="#14141A" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M126 162 Q178 130 226 68" fill="none" stroke="#14141A" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <polygon points="234,30 264,58 230,90 202,60" fill="#FF6B6B" stroke="#14141A" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="234,30 264,58 232,60" fill="#FFD23F" stroke="#14141A" stroke-width="2.5"/>
+          <path d="M230 90 Q242 108 262 106 Q278 104 286 122" fill="none" stroke="#14141A" stroke-width="3" stroke-linecap="round"/>
+          <path d="M0 132 Q100 100 205 130 T320 120 L320 200 L0 200 Z" fill="#22C55E" stroke="#14141A" stroke-width="3.5"/>
+          <rect x="40" y="102" width="16" height="44" fill="#B45309" stroke="#14141A" stroke-width="3"/>
+          <circle cx="48" cy="86" r="28" fill="#0D9488" stroke="#14141A" stroke-width="3.5"/>
+          <polygon points="108,156 236,156 254,186 90,186" fill="#FFFFFF" stroke="#14141A" stroke-width="3"/>
+          <line x1="148" y1="156" x2="136" y2="186" stroke="#38BDF8" stroke-width="4"/>
+          <line x1="196" y1="156" x2="208" y2="186" stroke="#38BDF8" stroke-width="4"/>
+          <circle cx="172" cy="166" r="10" fill="#FF6B6B" stroke="#14141A" stroke-width="2.5"/>
+        </svg>`,
+
+        kittyPainting: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><pattern id="htPink" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#FCA5A5"/></pattern></defs>
+          <rect width="320" height="200" fill="#FFF8D6"/>
+          <rect width="320" height="200" fill="url(#htPink)" opacity="0.35"/>
+          <rect y="148" width="320" height="52" fill="#E0E7FF" stroke="#14141A" stroke-width="3"/>
+          <line x1="210" y1="44" x2="182" y2="178" stroke="#14141A" stroke-width="5" stroke-linecap="round"/>
+          <line x1="230" y1="44" x2="258" y2="178" stroke="#14141A" stroke-width="5" stroke-linecap="round"/>
+          <rect x="166" y="48" width="108" height="82" rx="6" fill="#FFFFFF" stroke="#14141A" stroke-width="3.5"/>
+          <path d="M180 112 Q204 78 226 98 T260 80" fill="none" stroke="#0D9488" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="198" cy="72" r="10" fill="#FFD23F" stroke="#14141A" stroke-width="2.5"/>
+          <polygon points="74,90 90,62 104,90" fill="#FF922B" stroke="#14141A" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="116,90 130,62 146,90" fill="#FF922B" stroke="#14141A" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="110" cy="112" r="32" fill="#FFA94D" stroke="#14141A" stroke-width="3.5"/>
+          <circle cx="98" cy="108" r="4.5" fill="#14141A"/>
+          <circle cx="122" cy="108" r="4.5" fill="#14141A"/>
+          <circle cx="110" cy="118" r="6" fill="#38BDF8" stroke="#14141A" stroke-width="2"/>
+          <line x1="138" y1="142" x2="180" y2="112" stroke="#14141A" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="182" cy="110" r="7" fill="#38BDF8" stroke="#14141A" stroke-width="2.5"/>
+        </svg>`,
+
+        puppyQiuqiu: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <defs><pattern id="htMint" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#5EEAD4"/></pattern></defs>
+          <rect width="320" height="200" fill="#CCFBF1"/>
+          <rect width="320" height="142" fill="url(#htMint)" opacity="0.5"/>
+          <rect y="142" width="320" height="58" fill="#86EFAC" stroke="#14141A" stroke-width="3.5"/>
+          <circle cx="246" cy="144" r="20" fill="#FFD23F" stroke="#14141A" stroke-width="3.5"/>
+          <path d="M230 134 Q246 146 262 134" fill="none" stroke="#FF6B6B" stroke-width="3"/>
+          <ellipse cx="122" cy="142" rx="44" ry="26" fill="#F59E0B" stroke="#14141A" stroke-width="3.5"/>
+          <circle cx="152" cy="102" r="28" fill="#FBBF24" stroke="#14141A" stroke-width="3.5"/>
+          <ellipse cx="128" cy="106" rx="10" ry="20" fill="#B45309" stroke="#14141A" stroke-width="3"/>
+          <ellipse cx="176" cy="106" rx="10" ry="20" fill="#B45309" stroke="#14141A" stroke-width="3"/>
+          <circle cx="144" cy="98" r="4" fill="#14141A"/>
+          <circle cx="162" cy="98" r="4" fill="#14141A"/>
+          <ellipse cx="153" cy="109" rx="6" ry="4" fill="#14141A"/>
+          <path d="M78 134 Q60 116 70 102" fill="none" stroke="#14141A" stroke-width="6" stroke-linecap="round"/>
+          <rect x="98" y="156" width="14" height="22" rx="5" fill="#B45309" stroke="#14141A" stroke-width="3"/>
+          <rect x="142" y="156" width="14" height="22" rx="5" fill="#B45309" stroke="#14141A" stroke-width="3"/>
+        </svg>`,
+
+        studentDefault: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="200" fill="#FFF8D6"/>
+          <circle cx="64" cy="54" r="24" fill="#FFD23F" stroke="#14141A" stroke-width="3"/>
+          <rect x="86" y="42" width="148" height="116" rx="10" fill="#FFFFFF" stroke="#14141A" stroke-width="3.5"/>
+          <path d="M104 134 L142 90 L172 118 L198 94 L216 134 Z" fill="#0D9488" stroke="#14141A" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="192" cy="70" r="11" fill="#FF6B6B" stroke="#14141A" stroke-width="3"/>
+        </svg>`
+      };
+
+      /* =========================================================
+         3. 4 Built-In Sample Books
+      ========================================================= */
+      const DEFAULT_BOOKS = [
+        {
+          id: "hsk1-morning-friends",
+          type: "official",
+          hskLevel: 1,
+          author: "Teacher Lin",
+          creatorNote: "",
+          audioUrl: "",
+          title: { zhCN: "早安，好朋友", zhTW: "早安，好朋友", pinyin: "Zǎo'ān, hǎo péngyou", en: "Good Morning, Good Friend" },
+          coverImage: "",
+          coverSvgKey: "morningClassroom",
+          tokens: [
+            { zhCN: "今天", zhTW: "今天", pinyin: "jīntiān", en: "today", hsk: 1 },
+            { zhCN: "天气", zhTW: "天氣", pinyin: "tiānqì", en: "weather", hsk: 1 },
+            { zhCN: "很", zhTW: "很", pinyin: "hěn", en: "very", hsk: 1 },
+            { zhCN: "好", zhTW: "好", pinyin: "hǎo", en: "good / fine", hsk: 1 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "I / me", hsk: 1 },
+            { zhCN: "早上", zhTW: "早上", pinyin: "zǎoshang", en: "morning", hsk: 1 },
+            { zhCN: "八点", zhTW: "八點", pinyin: "bā diǎn", en: "eight o'clock", hsk: 1 },
+            { zhCN: "去", zhTW: "去", pinyin: "qù", en: "to go", hsk: 1 },
+            { zhCN: "学校", zhTW: "學校", pinyin: "xuéxiào", en: "school", hsk: 1 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "在", zhTW: "在", pinyin: "zài", en: "at / in", hsk: 1 },
+            { zhCN: "教室", zhTW: "教室", pinyin: "jiàoshì", en: "classroom", hsk: 2 },
+            { zhCN: "里", zhTW: "裡", pinyin: "lǐ", en: "inside", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "I / me", hsk: 1 },
+            { zhCN: "看见", zhTW: "看見", pinyin: "kànjiàn", en: "to see", hsk: 1 },
+            { zhCN: "老师", zhTW: "老師", pinyin: "lǎoshī", en: "teacher", hsk: 1 },
+            { zhCN: "和", zhTW: "和", pinyin: "hé", en: "and", hsk: 1 },
+            { zhCN: "同学", zhTW: "同學", pinyin: "tóngxué", en: "classmate", hsk: 1 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "I / me", hsk: 1 },
+            { zhCN: "说", zhTW: "說", pinyin: "shuō", en: "to say", hsk: 1 },
+            { zhCN: "：", zhTW: "：", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "“", zhTW: "「", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "老师", zhTW: "老師", pinyin: "lǎoshī", en: "teacher", hsk: 1 },
+            { zhCN: "好", zhTW: "好", pinyin: "hǎo", en: "hello / good", hsk: 1 },
+            { zhCN: "！", zhTW: "！", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "好朋友", zhTW: "好朋友", pinyin: "hǎo péngyou", en: "good friend", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "早安", zhTW: "早安", pinyin: "zǎo'ān", en: "good morning", hsk: "over" },
+            { zhCN: "！", zhTW: "！", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "”", zhTW: "」", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "大家", zhTW: "大家", pinyin: "dàjiā", en: "everyone", hsk: 2 },
+            { zhCN: "都", zhTW: "都", pinyin: "dōu", en: "all / both", hsk: 1 },
+            { zhCN: "很", zhTW: "很", pinyin: "hěn", en: "very", hsk: 1 },
+            { zhCN: "高兴", zhTW: "高興", pinyin: "gāoxìng", en: "happy", hsk: 1 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 }
+          ]
+        },
+        {
+          id: "hsk2-weekend-park",
+          type: "official",
+          hskLevel: 2,
+          author: "Teacher Lin",
+          creatorNote: "",
+          audioUrl: "",
+          title: { zhCN: "周末去公园", zhTW: "週末去公園", pinyin: "Zhōumò qù gōngyuán", en: "Weekend at the Park" },
+          coverImage: "",
+          coverSvgKey: "parkKite",
+          tokens: [
+            { zhCN: "星期六", zhTW: "星期六", pinyin: "xīngqīliù", en: "Saturday", hsk: 1 },
+            { zhCN: "上午", zhTW: "上午", pinyin: "shàngwǔ", en: "morning", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "爸爸", zhTW: "爸爸", pinyin: "bàba", en: "dad", hsk: 1 },
+            { zhCN: "、", zhTW: "、", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "妈妈", zhTW: "媽媽", pinyin: "māma", en: "mom", hsk: 1 },
+            { zhCN: "和", zhTW: "和", pinyin: "hé", en: "and", hsk: 1 },
+            { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "I / me", hsk: 1 },
+            { zhCN: "一起", zhTW: "一起", pinyin: "yìqǐ", en: "together", hsk: 2 },
+            { zhCN: "去", zhTW: "去", pinyin: "qù", en: "to go", hsk: 1 },
+            { zhCN: "公园", zhTW: "公園", pinyin: "gōngyuán", en: "park", hsk: 2 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "公园", zhTW: "公園", pinyin: "gōngyuán", en: "park", hsk: 2 },
+            { zhCN: "里", zhTW: "裡", pinyin: "lǐ", en: "inside", hsk: 1 },
+            { zhCN: "有", zhTW: "有", pinyin: "yǒu", en: "there are / have", hsk: 1 },
+            { zhCN: "很多", zhTW: "很多", pinyin: "hěnduō", en: "many", hsk: 1 },
+            { zhCN: "绿色的", zhTW: "綠色的", pinyin: "lǜsè de", en: "green", hsk: 2 },
+            { zhCN: "树", zhTW: "樹", pinyin: "shù", en: "tree", hsk: 2 },
+            { zhCN: "和", zhTW: "和", pinyin: "hé", en: "and", hsk: 1 },
+            { zhCN: "白色的", zhTW: "白色的", pinyin: "báisè de", en: "white", hsk: 2 },
+            { zhCN: "云朵", zhTW: "雲朵", pinyin: "yúnduǒ", en: "clouds", hsk: "over" },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "我们", zhTW: "我們", pinyin: "wǒmen", en: "we / us", hsk: 1 },
+            { zhCN: "在", zhTW: "在", pinyin: "zài", en: "on / at", hsk: 1 },
+            { zhCN: "草地", zhTW: "草地", pinyin: "cǎodì", en: "grass / lawn", hsk: "over" },
+            { zhCN: "上", zhTW: "上", pinyin: "shàng", en: "on top of", hsk: 1 },
+            { zhCN: "吃", zhTW: "吃", pinyin: "chī", en: "to eat", hsk: 1 },
+            { zhCN: "苹果", zhTW: "蘋果", pinyin: "píngguǒ", en: "apple", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "还", zhTW: "還", pinyin: "hái", en: "also", hsk: 2 },
+            { zhCN: "放", zhTW: "放", pinyin: "fàng", en: "to fly (a kite)", hsk: 3 },
+            { zhCN: "了", zhTW: "了", pinyin: "le", en: "completed action", hsk: 1 },
+            { zhCN: "风筝", zhTW: "風箏", pinyin: "fēngzheng", en: "kite", hsk: "over" },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "I / me", hsk: 1 },
+            { zhCN: "觉得", zhTW: "覺得", pinyin: "juéde", en: "to feel", hsk: 2 },
+            { zhCN: "非常", zhTW: "非常", pinyin: "fēicháng", en: "very / extremely", hsk: 2 },
+            { zhCN: "快乐", zhTW: "快樂", pinyin: "kuàilè", en: "happy / joyful", hsk: 2 },
+            { zhCN: "！", zhTW: "！", pinyin: "", en: "", hsk: 0 }
+          ]
+        },
+        {
+          id: "hsk3-kitty-painting",
+          type: "official",
+          hskLevel: 3,
+          author: "Teacher Lin",
+          creatorNote: "",
+          audioUrl: "",
+          title: { zhCN: "小猫的画画课", zhTW: "小貓的畫畫課", pinyin: "Xiǎomāo de huàhuà kè", en: "Kitten's Drawing Class" },
+          coverImage: "",
+          coverSvgKey: "kittyPainting",
+          tokens: [
+            { zhCN: "今天", zhTW: "今天", pinyin: "jīntiān", en: "today", hsk: 1 },
+            { zhCN: "下午", zhTW: "下午", pinyin: "xiàwǔ", en: "afternoon", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "小猫", zhTW: "小貓", pinyin: "xiǎomāo", en: "kitten", hsk: 1 },
+            { zhCN: "打算", zhTW: "打算", pinyin: "dǎsuàn", en: "to plan", hsk: 3 },
+            { zhCN: "画", zhTW: "畫", pinyin: "huà", en: "to paint / draw", hsk: 3 },
+            { zhCN: "一张", zhTW: "一張", pinyin: "yì zhāng", en: "one sheet of", hsk: 3 },
+            { zhCN: "漂亮", zhTW: "漂亮", pinyin: "piàoliang", en: "pretty", hsk: 1 },
+            { zhCN: "的", zhTW: "的", pinyin: "de", en: "possessive particle", hsk: 1 },
+            { zhCN: "风景画", zhTW: "風景畫", pinyin: "fēngjǐnghuà", en: "landscape painting", hsk: "over" },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "它", zhTW: "牠", pinyin: "tā", en: "it (animal)", hsk: 2 },
+            { zhCN: "先", zhTW: "先", pinyin: "xiān", en: "first", hsk: 3 },
+            { zhCN: "用", zhTW: "用", pinyin: "yòng", en: "to use", hsk: 3 },
+            { zhCN: "黄色", zhTW: "黃色", pinyin: "huángsè", en: "yellow", hsk: 3 },
+            { zhCN: "画了", zhTW: "畫了", pinyin: "huà le", en: "painted", hsk: 3 },
+            { zhCN: "一个", zhTW: "一個", pinyin: "yí gè", en: "one", hsk: 1 },
+            { zhCN: "大", zhTW: "大", pinyin: "dà", en: "big", hsk: 1 },
+            { zhCN: "太阳", zhTW: "太陽", pinyin: "tàiyáng", en: "sun", hsk: 3 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "再", zhTW: "再", pinyin: "zài", en: "then / again", hsk: 2 },
+            { zhCN: "用", zhTW: "用", pinyin: "yòng", en: "to use", hsk: 3 },
+            { zhCN: "绿色", zhTW: "綠色", pinyin: "lǜsè", en: "green", hsk: 3 },
+            { zhCN: "画了", zhTW: "畫了", pinyin: "huà le", en: "painted", hsk: 3 },
+            { zhCN: "高高的", zhTW: "高高的", pinyin: "gāogāo de", en: "tall / high", hsk: 2 },
+            { zhCN: "山", zhTW: "山", pinyin: "shān", en: "mountain", hsk: 3 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "小猫", zhTW: "小貓", pinyin: "xiǎomāo", en: "kitten", hsk: 1 },
+            { zhCN: "画得", zhTW: "畫得", pinyin: "huà de", en: "painted (degree)", hsk: 3 },
+            { zhCN: "太", zhTW: "太", pinyin: "tài", en: "so / too", hsk: 1 },
+            { zhCN: "认真", zhTW: "認真", pinyin: "rènzhēn", en: "careful / focused", hsk: 3 },
+            { zhCN: "了", zhTW: "了", pinyin: "le", en: "particle", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "不小心", zhTW: "不小心", pinyin: "bù xiǎoxīn", en: "accidentally", hsk: 3 },
+            { zhCN: "把", zhTW: "把", pinyin: "bǎ", en: "object marker", hsk: 3 },
+            { zhCN: "蓝色", zhTW: "藍色", pinyin: "lánsè", en: "blue", hsk: 3 },
+            { zhCN: "颜料", zhTW: "顏料", pinyin: "yánliào", en: "paint", hsk: "over" },
+            { zhCN: "涂", zhTW: "塗", pinyin: "tú", en: "to smear", hsk: "over" },
+            { zhCN: "在", zhTW: "在", pinyin: "zài", en: "on", hsk: 1 },
+            { zhCN: "鼻子", zhTW: "鼻子", pinyin: "bízi", en: "nose", hsk: 3 },
+            { zhCN: "上", zhTW: "上", pinyin: "shàng", en: "on top", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "大家都", zhTW: "大家都", pinyin: "dàjiā dōu", en: "everyone", hsk: 2 },
+            { zhCN: "笑", zhTW: "笑", pinyin: "xiào", en: "to laugh", hsk: 2 },
+            { zhCN: "了", zhTW: "了", pinyin: "le", en: "completed action", hsk: 1 },
+            { zhCN: "起来", zhTW: "起來", pinyin: "qǐlái", en: "began to", hsk: 3 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 }
+          ]
+        },
+        {
+          id: "student-puppy-qiuqiu",
+          type: "student",
+          hskLevel: 1,
+          author: "Mia, Grade 6",
+          creatorNote: "I wrote this story about my puppy Qiuqiu because he loves chasing yellow tennis balls at the park.",
+          audioUrl: "",
+          title: { zhCN: "我的小狗球球", zhTW: "我的小狗球球", pinyin: "Wǒ de xiǎogǒu Qiúqiu", en: "My Puppy Qiuqiu" },
+          coverImage: "",
+          coverSvgKey: "puppyQiuqiu",
+          tokens: [
+            { zhCN: "我家", zhTW: "我家", pinyin: "wǒ jiā", en: "my family / home", hsk: 1 },
+            { zhCN: "有", zhTW: "有", pinyin: "yǒu", en: "to have", hsk: 1 },
+            { zhCN: "一只", zhTW: "一隻", pinyin: "yì zhī", en: "one (animal)", hsk: 3 },
+            { zhCN: "小狗", zhTW: "小狗", pinyin: "xiǎogǒu", en: "puppy", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "它", zhTW: "牠", pinyin: "tā", en: "it (animal)", hsk: 2 },
+            { zhCN: "叫", zhTW: "叫", pinyin: "jiào", en: "to be called", hsk: 1 },
+            { zhCN: "球球", zhTW: "球球", pinyin: "Qiúqiu", en: "Qiuqiu (name)", hsk: 2 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "球球", zhTW: "球球", pinyin: "Qiúqiu", en: "Qiuqiu", hsk: 2 },
+            { zhCN: "的", zhTW: "的", pinyin: "de", en: "of", hsk: 1 },
+            { zhCN: "眼睛", zhTW: "眼睛", pinyin: "yǎnjing", en: "eyes", hsk: 2 },
+            { zhCN: "大大的", zhTW: "大大的", pinyin: "dàdà de", en: "big and round", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "很", zhTW: "很", pinyin: "hěn", en: "very", hsk: 1 },
+            { zhCN: "可爱", zhTW: "可愛", pinyin: "kě'ài", en: "cute", hsk: 3 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "每天", zhTW: "每天", pinyin: "měitiān", en: "every day", hsk: 2 },
+            { zhCN: "下午", zhTW: "下午", pinyin: "xiàwǔ", en: "afternoon", hsk: 1 },
+            { zhCN: "，", zhTW: "，", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "I / me", hsk: 1 },
+            { zhCN: "和", zhTW: "和", pinyin: "hé", en: "with", hsk: 1 },
+            { zhCN: "它", zhTW: "牠", pinyin: "tā", en: "it", hsk: 2 },
+            { zhCN: "去", zhTW: "去", pinyin: "qù", en: "to go", hsk: 1 },
+            { zhCN: "公园", zhTW: "公園", pinyin: "gōngyuán", en: "park", hsk: 2 },
+            { zhCN: "玩", zhTW: "玩", pinyin: "wán", en: "to play", hsk: 2 },
+            { zhCN: "黄色的", zhTW: "黃色的", pinyin: "huángsè de", en: "yellow", hsk: 3 },
+            { zhCN: "球", zhTW: "球", pinyin: "qiú", en: "ball", hsk: 2 },
+            { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+            { zhCN: "它", zhTW: "牠", pinyin: "tā", en: "it", hsk: 2 },
+            { zhCN: "是", zhTW: "是", pinyin: "shì", en: "to be", hsk: 1 },
+            { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "my", hsk: 1 },
+            { zhCN: "最好的", zhTW: "最好的", pinyin: "zuì hǎo de", en: "best", hsk: 2 },
+            { zhCN: "好朋友", zhTW: "好朋友", pinyin: "hǎo péngyou", en: "good friend", hsk: 1 },
+            { zhCN: "！", zhTW: "！", pinyin: "", en: "", hsk: 0 }
+          ]
+        }
+      ];
+
+      const SAMPLE_IMPORT_JSON = {
+        id: "hsk2-red-umbrella",
+        title: { zhCN: "下雨天的红伞", zhTW: "下雨天的紅傘", pinyin: "Xiàyǔtiān de hóng sǎn", en: "The Red Umbrella on a Rainy Day" },
+        author: "Teacher Lin",
+        hskLevel: 2,
+        tokens: [
+          { zhCN: "今天", zhTW: "今天", pinyin: "jīntiān", en: "today", hsk: 1 },
+          { zhCN: "下雨", zhTW: "下雨", pinyin: "xiàyǔ", en: "to rain", hsk: 1 },
+          { zhCN: "了", zhTW: "了", pinyin: "le", en: "change of state", hsk: 1 },
+          { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 },
+          { zhCN: "我", zhTW: "我", pinyin: "wǒ", en: "I / me", hsk: 1 },
+          { zhCN: "带着", zhTW: "帶著", pinyin: "dài zhe", en: "carrying", hsk: 3 },
+          { zhCN: "一把", zhTW: "一把", pinyin: "yì bǎ", en: "one (umbrella)", hsk: 3 },
+          { zhCN: "红色的", zhTW: "紅色的", pinyin: "hóngsè de", en: "red", hsk: 2 },
+          { zhCN: "雨伞", zhTW: "雨傘", pinyin: "yǔsǎn", en: "umbrella", hsk: "over" },
+          { zhCN: "去", zhTW: "去", pinyin: "qù", en: "to go", hsk: 1 },
+          { zhCN: "书店", zhTW: "書店", pinyin: "shūdiàn", en: "bookstore", hsk: 2 },
+          { zhCN: "。", zhTW: "。", pinyin: "", en: "", hsk: 0 }
+        ]
+      };
+
+      const REVISION_PRESETS = [
+        "Check Pinyin tones",
+        "Add 1-2 more sentences",
+        "Upload a clearer drawing",
+        "Fix a few Chinese characters"
+      ];
+
+      const STORAGE_KEY = "story_pop_cloud_v2";
+      const SB_CRED_KEY = "story_pop_supabase_creds_v1";
+      const TEACHER_PIN = "1234";
+
+      /* =========================================================
+         4. IndexedDB Helper (Persistent Local MP3 Storage)
+      ========================================================= */
+      const IDB_NAME = "StoryPopMediaDB";
+      const IDB_STORE = "mp3Audio";
+
+      function openMediaDB() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB not supported"));
+            return;
+          }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveLocalMp3(bookId, blob) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(blob, bookId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getLocalMp3(bookId) {
+        try {
+          const db = await openMediaDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, "readonly");
+            const req = tx.objectStore(IDB_STORE).get(bookId);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function deleteLocalMp3(bookId) {
+        try {
+          const db = await openMediaDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, "readwrite");
+            tx.objectStore(IDB_STORE).delete(bookId);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          return;
+        }
+      }
+
+      async function clearAllLocalMp3s() {
+        try {
+          const db = await openMediaDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, "readwrite");
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          return;
+        }
+      }
+
+      /* =========================================================
+         5. Deterministic Daily Proverb Index (Local YYYY-MM-DD)
+      ========================================================= */
+      function getTodayProverbIndex() {
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        let hash = 0;
+        for (let i = 0; i < dateStr.length; i++) {
+          hash = (hash * 31 + dateStr.charCodeAt(i)) >>> 0;
+        }
+        return hash % DAILY_PROVERBS.length;
+      }
+
+      const TODAY_PROVERB_INDEX = getTodayProverbIndex();
+
+      /* =========================================================
+         6. Application State & Supabase Client
+      ========================================================= */
+      const state = {
+        script: "zhCN",
+        showPinyin: true,
+        fontSize: "normal",
+        filter: "all",
+        searchQuery: "",
+        proverbIndex: TODAY_PROVERB_INDEX,
+        isProverbShuffled: false,
+        activeBookId: null,
+        activeObjectUrl: "",
+        activePopoverWord: "",
+        teacherUnlocked: false,
+        pendingSubImageDataUrl: "",
+        pendingSubImageBlob: null,
+        pendingImportCoverDataUrl: "",
+        pendingImportCoverBlob: null,
+        pendingImportMp3File: null,
+        ttsSpeed: 1.0,
+        books: [],
+        submissions: [],
+        supabase: null,
+        cloudLive: false,
+        sbUrl: "",
+        sbKey: ""
+      };
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById("toastBox");
+        box.textContent = msg;
+        box.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.remove("is-visible"), 2600);
+      }
+
+      function revokeActiveObjectUrl() {
+        if (state.activeObjectUrl) {
+          URL.revokeObjectURL(state.activeObjectUrl);
+          state.activeObjectUrl = "";
+        }
+      }
+
+      function loadLocalData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.script = parsed.script === "zhTW" ? "zhTW" : "zhCN";
+            state.showPinyin = typeof parsed.showPinyin === "boolean" ? parsed.showPinyin : true;
+            state.books = Array.isArray(parsed.books) && parsed.books.length ? parsed.books : JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+            state.submissions = Array.isArray(parsed.submissions) ? parsed.submissions : [];
+          } else {
+            state.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+            state.submissions = [];
+          }
+        } catch (err) {
+          state.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+          state.submissions = [];
+        }
+        syncGlobalToggleButtons();
+      }
+
+      function persistLocalData() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              script: state.script,
+              showPinyin: state.showPinyin,
+              books: state.books,
+              submissions: state.submissions
+            })
+          );
+        } catch (err) {
+          showToast("Local storage is full. Connect Supabase or export a backup.");
+        }
+      }
+
+      function updateCloudStatusUI() {
+        const shelfBadge = document.getElementById("shelfSyncBadge");
+        const teacherPill = document.getElementById("teacherModePill");
+        const disconnectBtn = document.getElementById("sbDisconnectBtn");
+        const seedBtn = document.getElementById("sbSeedBtn");
+        const statusText = document.getElementById("sbStatusText");
+
+        if (state.cloudLive) {
+          shelfBadge.textContent = "Cloud Live";
+          shelfBadge.classList.add("is-cloud");
+          teacherPill.textContent = "Cloud Live";
+          teacherPill.classList.add("is-cloud");
+          disconnectBtn.classList.remove("hidden");
+          seedBtn.classList.remove("hidden");
+          statusText.textContent = `Connected to ${state.sbUrl}. All books, MP3s, and submissions sync live.`;
+        } else {
+          shelfBadge.textContent = "Local Demo";
+          shelfBadge.classList.remove("is-cloud");
+          teacherPill.textContent = "Local Demo";
+          teacherPill.classList.remove("is-cloud");
+          disconnectBtn.classList.add("hidden");
+          seedBtn.classList.add("hidden");
+          statusText.textContent = "Running in Local Demo mode (localStorage + IndexedDB for persistent MP3s).";
+        }
+      }
+
+      /* =========================================================
+         7. Supabase Cloud Sync Engine
+      ========================================================= */
+      function mapDbBookToApp(row) {
+        return {
+          id: row.id,
+          type: row.type || "official",
+          hskLevel: Number(row.hsk_level) || 1,
+          author: row.author || "Teacher Lin",
+          creatorNote: row.creator_note || "",
+          title: row.title || { zhCN: "Untitled", zhTW: "Untitled", pinyin: "", en: "" },
+          coverImage: row.cover_image || "",
+          coverSvgKey: row.cover_svg_key || "studentDefault",
+          audioUrl: row.audio_url || "",
+          tokens: Array.isArray(row.tokens) ? row.tokens : []
+        };
+      }
+
+      function mapAppBookToDb(book) {
+        return {
+          id: book.id,
+          type: book.type || "official",
+          hsk_level: Number(book.hskLevel) || 1,
+          author: book.author || "Teacher Lin",
+          creator_note: book.creatorNote || "",
+          title: book.title,
+          cover_image: book.coverImage || "",
+          cover_svg_key: book.coverSvgKey || "studentDefault",
+          audio_url: book.audioUrl || "",
+          tokens: book.tokens || []
+        };
+      }
+
+      function mapDbSubToApp(row) {
+        return {
+          id: row.id,
+          titleZh: row.title_zh,
+          titleEn: row.title_en || "",
+          author: row.author,
+          hskLevel: Number(row.hsk_level) || 1,
+          content: row.content,
+          creatorNote: row.creator_note || "",
+          coverImage: row.cover_image || "",
+          status: row.status || "Pending review",
+          feedback: row.feedback || "",
+          createdAt: row.created_at
+            ? new Date(row.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+            : ""
+        };
+      }
+
+      async function uploadFileToSupabase(folder, fileName, fileOrBlob, contentType) {
+        if (!state.supabase) throw new Error("Supabase not connected");
+        const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `${folder}/${Date.now()}_${safeName}`;
+        const { error } = await state.supabase.storage
+          .from("story-media")
+          .upload(path, fileOrBlob, { contentType, upsert: true });
+        if (error) throw error;
+        const { data } = state.supabase.storage.from("story-media").getPublicUrl(path);
+        return data.publicUrl;
+      }
+
+      async function connectSupabase(url, anonKey, silent = false) {
+        const cleanUrl = (url || "").trim().replace(/\/+$/, "");
+        const cleanKey = (anonKey || "").trim();
+        if (!cleanUrl || !cleanKey) return false;
+
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+          if (!silent) showToast("Supabase SDK failed to load (check internet connection).");
+          return false;
+        }
+
+        try {
+          const client = window.supabase.createClient(cleanUrl, cleanKey);
+          const { data: booksData, error: booksErr } = await client
+            .from("books")
+            .select("*")
+            .order("created_at", { ascending: false });
+          if (booksErr) throw booksErr;
+
+          const { data: subsData, error: subsErr } = await client
+            .from("submissions")
+            .select("*")
+            .order("created_at", { ascending: false });
+          if (subsErr) throw subsErr;
+
+          state.supabase = client;
+          state.cloudLive = true;
+          state.sbUrl = cleanUrl;
+          state.sbKey = cleanKey;
+
+          try {
+            localStorage.setItem(SB_CRED_KEY, JSON.stringify({ url: cleanUrl, anonKey: cleanKey }));
+          } catch (e) {}
+
+          state.books = booksData && booksData.length > 0 ? booksData.map(mapDbBookToApp) : JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+          state.submissions = subsData ? subsData.map(mapDbSubToApp) : [];
+
+          updateCloudStatusUI();
+          renderLibrary();
+          if (state.teacherUnlocked) renderTeacherReviewQueue();
+          if (!silent) showToast("Connected to Supabase Cloud Live!");
+          return true;
+        } catch (err) {
+          state.supabase = null;
+          state.cloudLive = false;
+          updateCloudStatusUI();
+          if (!silent) showToast("Supabase connection failed: " + (err.message || "Check URL/Key & SQL setup."));
+          return false;
+        }
+      }
+
+      async function bootCloudIfConfigured() {
+        let url = SUPABASE_CONFIG.url;
+        let key = SUPABASE_CONFIG.anonKey;
+        if (!url || !key) {
+          try {
+            const saved = JSON.parse(localStorage.getItem(SB_CRED_KEY) || "null");
+            if (saved && saved.url && saved.anonKey) {
+              url = saved.url;
+              key = saved.anonKey;
+            }
+          } catch (e) {}
+        }
+        if (url && key) {
+          document.getElementById("sbUrlInput").value = url;
+          document.getElementById("sbKeyInput").value = key;
+          await connectSupabase(url, key, true);
+        } else {
+          updateCloudStatusUI();
+        }
+      }
+
+      /* =========================================================
+         8. Daily Proverb Card
+      ========================================================= */
+      function renderDailyProverb() {
+        const item = DAILY_PROVERBS[state.proverbIndex] || DAILY_PROVERBS[0];
+        const pill = document.getElementById("proverbDatePill");
+        const backBtn = document.getElementById("proverbBackTodayBtn");
+
+        if (state.isProverbShuffled) {
+          pill.textContent = "Shuffled";
+          backBtn.classList.remove("hidden");
+        } else {
+          pill.textContent = "Today's pick";
+          backBtn.classList.add("hidden");
+        }
+
+        const zhWrap = document.getElementById("proverbZh");
+        zhWrap.classList.toggle("hide-pinyin", !state.showPinyin);
+        zhWrap.innerHTML = item.tokens
+          .map((t) => {
+            const txt = t[state.script] || t.zhCN;
+            if (!t.py) return `<span>${escapeHtml(txt)}</span>`;
+            return `<ruby>${escapeHtml(txt)}<rt>${escapeHtml(t.py)}</rt></ruby>`;
+          })
+          .join("");
+
+        document.getElementById("proverbEn").textContent = item.en;
+        document.getElementById("proverbLit").textContent = item.lit;
+      }
+
+      document.getElementById("proverbShuffleBtn").addEventListener("click", () => {
+        if (DAILY_PROVERBS.length <= 1) return;
+        let next = state.proverbIndex;
+        while (next === state.proverbIndex) {
+          next = Math.floor(Math.random() * DAILY_PROVERBS.length);
+        }
+        state.proverbIndex = next;
+        state.isProverbShuffled = next !== TODAY_PROVERB_INDEX;
+        renderDailyProverb();
+      });
+
+      document.getElementById("proverbBackTodayBtn").addEventListener("click", () => {
+        state.proverbIndex = TODAY_PROVERB_INDEX;
+        state.isProverbShuffled = false;
+        renderDailyProverb();
+      });
+
+      document.getElementById("proverbListenBtn").addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          showToast("Browser voice is not supported here.");
+          return;
+        }
+        const item = DAILY_PROVERBS[state.proverbIndex] || DAILY_PROVERBS[0];
+        const text = item.tokens.map((t) => t[state.script] || t.zhCN).join("");
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = state.script === "zhTW" ? "zh-TW" : "zh-CN";
+        utter.rate = 0.9;
+        window.speechSynthesis.speak(utter);
+      });
+
+      /* =========================================================
+         9. Frontend WebP Compression (max 960px, quality 0.78)
+      ========================================================= */
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          if (!file || !file.type.startsWith("image/")) {
+            reject(new Error("Please select a valid image file."));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Could not read image file."));
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Could not decode image."));
+            img.onload = () => {
+              const maxSide = 960;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+
+              let dataUrl = canvas.toDataURL("image/webp", 0.78);
+              let mime = "image/webp";
+              if (!dataUrl.startsWith("data:image/webp")) {
+                dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+                mime = "image/jpeg";
+              }
+
+              canvas.toBlob(
+                (blob) => {
+                  const compressedBytes = blob ? blob.size : Math.round((dataUrl.length * 3) / 4);
+                  resolve({
+                    dataUrl,
+                    blob,
+                    mime,
+                    originalKB: Math.max(1, Math.round(file.size / 1024)),
+                    compressedKB: Math.max(1, Math.round(compressedBytes / 1024)),
+                    width: w,
+                    height: h
+                  });
+                },
+                mime,
+                0.78
+              );
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderCoverMarkup(book) {
+        if (book.coverImage) {
+          return `<img src="${escapeHtml(book.coverImage)}" alt="${escapeHtml(book.title.en || book.title.zhCN)}" />`;
+        }
+        return COVERS[book.coverSvgKey] || COVERS.studentDefault;
+      }
+
+      /* =========================================================
+         10. Bookshelf Grid
+      ========================================================= */
+      function renderLibrary() {
+        const grid = document.getElementById("bookGrid");
+        const countEl = document.getElementById("bookCountText");
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = state.books.filter((b) => {
+          const matchesFilter =
+            state.filter === "all"
+              ? true
+              : state.filter === "student"
+              ? b.type === "student"
+              : String(b.hskLevel) === String(state.filter);
+
+          if (!matchesFilter) return false;
+          if (!q) return true;
+          const hay = [b.title.zhCN, b.title.zhTW, b.title.en, b.author].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "book" : "books"}`;
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full ui-panel p-8 text-center">
+              <p class="font-display text-xl font-bold">No stories found</p>
+              <p class="text-base text-muted mt-1">Try another HSK level, clear your search, or publish a story in Teacher studio.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((book) => {
+            const zhTitle = book.title[state.script] || book.title.zhCN || book.title.zhTW;
+            const enTitle = book.title.en || "";
+            const wordCount = book.tokens.filter((t) => t.hsk !== 0).length;
+            const levelLabel = book.type === "student" ? `Student gallery · HSK ${book.hskLevel}` : `HSK ${book.hskLevel}`;
+            const metaLine = `${book.author || "Teacher Lin"} · ${wordCount} words`;
+
+            return `
+              <button type="button" class="book-card" data-book-id="${escapeHtml(book.id)}">
+                <div class="book-cover-frame">${renderCoverMarkup(book)}</div>
+                <div class="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <p class="font-display text-xs font-extrabold uppercase tracking-wide text-teal">${escapeHtml(levelLabel)}</p>
+                    <h2 class="font-display text-xl font-extrabold leading-snug mt-0.5">${escapeHtml(zhTitle)}</h2>
+                    ${enTitle ? `<p class="text-base font-bold text-pinyin mt-0.5">${escapeHtml(enTitle)}</p>` : ""}
+                  </div>
+                  <p class="text-sm font-bold text-muted mt-3 pt-2.5 border-t-2 divider-line">${escapeHtml(metaLine)}</p>
+                </div>
+              </button>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".book-card").forEach((card) => {
+          card.addEventListener("click", () => openReader(card.dataset.bookId));
+        });
+      }
+
+      /* =========================================================
+         11. Interactive Reader & Persistent Audio Bar
+      ========================================================= */
+      const audioEl = document.getElementById("storyAudio");
+      const statusHint = document.getElementById("audioStatusHint");
+      const ttsPlayLabel = document.getElementById("ttsPlayLabel");
+      const ttsStopBtn = document.getElementById("ttsStopBtn");
+      const removeMp3Btn = document.getElementById("removeMp3Btn");
+
+      async function openReader(bookId) {
+        const book = state.books.find((b) => b.id === bookId);
+        if (!book) return;
+        state.activeBookId = bookId;
+        stopAudioAndTts();
+        closeWordPopover();
+
+        document.getElementById("libraryView").classList.add("hidden");
+        document.getElementById("readerView").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        renderActiveBook();
+        await setupAudioForBook(book);
+      }
+
+      function closeReader() {
+        stopAudioAndTts();
+        revokeActiveObjectUrl();
+        closeWordPopover();
+        state.activeBookId = null;
+        document.getElementById("readerView").classList.add("hidden");
+        document.getElementById("libraryView").classList.remove("hidden");
+      }
+
+      function renderActiveBook() {
+        const book = state.books.find((b) => b.id === state.activeBookId);
+        if (!book) return;
+
+        document.getElementById("readerThumb").innerHTML = renderCoverMarkup(book);
+        document.getElementById("readerTitle").textContent = book.title[state.script] || book.title.zhCN || book.title.zhTW;
+
+        const pinyinEl = document.getElementById("readerTitlePinyin");
+        pinyinEl.textContent = book.title.pinyin || "";
+        pinyinEl.classList.toggle("hidden", !book.title.pinyin || !state.showPinyin);
+
+        document.getElementById("readerTitleEn").textContent = book.title.en || "";
+        document.getElementById("readerMeta").textContent =
+          book.type === "student"
+            ? `Student gallery · HSK ${book.hskLevel} · By ${book.author || "Student"}`
+            : `HSK ${book.hskLevel} · By ${book.author || "Teacher Lin"}`;
+
+        const noteEl = document.getElementById("readerCreatorNote");
+        if (book.creatorNote) {
+          noteEl.textContent = `Creator note: ${book.creatorNote}`;
+          noteEl.classList.remove("hidden");
+        } else {
+          noteEl.textContent = "";
+          noteEl.classList.add("hidden");
+        }
+
+        const container = document.getElementById("storyTokensContainer");
+        container.classList.toggle("hide-pinyin", !state.showPinyin);
+        container.classList.toggle("is-large", state.fontSize === "large");
+
+        container.innerHTML = book.tokens
+          .map((tok, idx) => {
+            const text = tok[state.script] || tok.zhCN || tok.zhTW || "";
+            const isPunct = tok.hsk === 0 || !tok.en;
+            if (isPunct) {
+              return `<span class="word-token is-punct">${escapeHtml(text)}</span>`;
+            }
+            return `
+              <button type="button" class="word-token" data-token-idx="${idx}">
+                <ruby>${escapeHtml(text)}<rt>${escapeHtml(tok.pinyin || "")}</rt></ruby>
+              </button>
+            `;
+          })
+          .join("");
+
+        container.querySelectorAll("button.word-token").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const tok = book.tokens[Number(btn.dataset.tokenIdx)];
+            if (tok) openWordPopover(btn, tok);
+          });
+        });
+      }
+
+      async function setupAudioForBook(book) {
+        revokeActiveObjectUrl();
+
+        if (book.audioUrl) {
+          audioEl.src = book.audioUrl;
+          audioEl.classList.remove("hidden");
+          removeMp3Btn.classList.remove("hidden");
+          statusHint.textContent = "Cloud MP3 ready to play.";
+          return;
+        }
+
+        const localBlob = await getLocalMp3(book.id);
+        if (localBlob) {
+          state.activeObjectUrl = URL.createObjectURL(localBlob);
+          audioEl.src = state.activeObjectUrl;
+          audioEl.classList.remove("hidden");
+          removeMp3Btn.classList.remove("hidden");
+          statusHint.textContent = "Saved local MP3 ready (persisted in browser).";
+          return;
+        }
+
+        audioEl.removeAttribute("src");
+        audioEl.load();
+        audioEl.classList.add("hidden");
+        removeMp3Btn.classList.add("hidden");
+        statusHint.textContent = "Ready for browser voice preview or MP3 upload.";
+      }
+
+      function stopAudioAndTts() {
+        audioEl.pause();
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        ttsPlayLabel.textContent = "Browser voice preview";
+        ttsStopBtn.classList.add("hidden");
+      }
+
+      document.getElementById("readerMp3Input").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file || !state.activeBookId) return;
+        const book = state.books.find((b) => b.id === state.activeBookId);
+        if (!book) return;
+
+        const labelEl = document.getElementById("uploadMp3BtnLabel");
+        labelEl.textContent = "Saving MP3...";
+
+        try {
+          if (state.cloudLive && state.supabase) {
+            const publicUrl = await uploadFileToSupabase("audio", `${book.id}-${file.name}`, file, file.type || "audio/mpeg");
+            book.audioUrl = publicUrl;
+            const { error } = await state.supabase.from("books").upsert(mapAppBookToDb(book));
+            if (error) throw error;
+            await setupAudioForBook(book);
+            showToast("MP3 uploaded to Supabase Cloud & synced!");
+          } else {
+            await saveLocalMp3(book.id, file);
+            await setupAudioForBook(book);
+            showToast("MP3 saved persistently in browser IndexedDB!");
+          }
+        } catch (err) {
+          showToast("MP3 save failed: " + (err.message || "Unknown error"));
+        } finally {
+          labelEl.textContent = "Upload / Replace MP3";
+          e.target.value = "";
+        }
+      });
+
+      removeMp3Btn.addEventListener("click", async () => {
+        const book = state.books.find((b) => b.id === state.activeBookId);
+        if (!book) return;
+        stopAudioAndTts();
+        try {
+          if (state.cloudLive && state.supabase && book.audioUrl) {
+            book.audioUrl = "";
+            const { error } = await state.supabase.from("books").update({ audio_url: "" }).eq("id", book.id);
+            if (error) throw error;
+          }
+          await deleteLocalMp3(book.id);
+          book.audioUrl = "";
+          await setupAudioForBook(book);
+          showToast("MP3 removed.");
+        } catch (err) {
+          showToast("Could not remove MP3: " + err.message);
+        }
+      });
+
+      document.getElementById("ttsPlayBtn").addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          showToast("Browser voice preview is not supported here.");
+          return;
+        }
+        const book = state.books.find((b) => b.id === state.activeBookId);
+        if (!book) return;
+
+        window.speechSynthesis.cancel();
+        audioEl.pause();
+
+        const fullText = book.tokens.map((t) => t[state.script] || t.zhCN || t.zhTW).join("");
+        const utter = new SpeechSynthesisUtterance(fullText);
+        utter.lang = state.script === "zhTW" ? "zh-TW" : "zh-CN";
+        utter.rate = state.ttsSpeed;
+        utter.onend = () => {
+          ttsPlayLabel.textContent = "Browser voice preview";
+          ttsStopBtn.classList.add("hidden");
+        };
+        utter.onerror = () => {
+          ttsPlayLabel.textContent = "Browser voice preview";
+          ttsStopBtn.classList.add("hidden");
+        };
+
+        ttsPlayLabel.textContent = "Playing voice...";
+        ttsStopBtn.classList.remove("hidden");
+        window.speechSynthesis.speak(utter);
+      });
+
+      ttsStopBtn.addEventListener("click", stopAudioAndTts);
+
+      document.querySelectorAll(".speed-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ttsSpeed = Number(btn.dataset.speed);
+          document.querySelectorAll(".speed-toggle-btn").forEach((b) => {
+            b.classList.toggle("is-active", Number(b.dataset.speed) === state.ttsSpeed);
+          });
+          showToast(`Voice speed set to ${state.ttsSpeed.toFixed(1)}x`);
+        });
+      });
+
+      /* =========================================================
+         12. Word Popover
+      ========================================================= */
+      function openWordPopover(targetEl, token) {
+        document.querySelectorAll(".word-token.is-selected").forEach((el) => el.classList.remove("is-selected"));
+        targetEl.classList.add("is-selected");
+
+        const displayWord = token[state.script] || token.zhCN || token.zhTW;
+        state.activePopoverWord = displayWord;
+
+        const pop = document.getElementById("wordPopover");
+        document.getElementById("popoverWord").textContent = displayWord;
+        document.getElementById("popoverPinyin").textContent = token.pinyin || "No Pinyin";
+        document.getElementById("popoverEn").textContent = token.en || "No English definition";
+        document.getElementById("popoverHsk").textContent = token.hsk === "over" ? "Over" : `HSK ${token.hsk}`;
+
+        pop.classList.add("is-open");
+
+        const rect = targetEl.getBoundingClientRect();
+        const popRect = pop.getBoundingClientRect();
+        const margin = 14;
+
+        let left = rect.left + rect.width / 2 - popRect.width / 2;
+        left = Math.max(12, Math.min(left, window.innerWidth - popRect.width - 12));
+
+        let top = rect.top - popRect.height - margin;
+        if (top < 12) {
+          top = rect.bottom + margin;
+          pop.classList.remove("tail-bottom");
+          pop.classList.add("tail-top");
+        } else {
+          pop.classList.remove("tail-top");
+          pop.classList.add("tail-bottom");
+        }
+
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+      }
+
+      function closeWordPopover() {
+        document.getElementById("wordPopover").classList.remove("is-open");
+        document.querySelectorAll(".word-token.is-selected").forEach((el) => el.classList.remove("is-selected"));
+        state.activePopoverWord = "";
+      }
+
+      document.getElementById("speakWordBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!state.activePopoverWord) return;
+        if (!("speechSynthesis" in window)) {
+          showToast("Browser voice is not supported here.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(state.activePopoverWord);
+        utter.lang = state.script === "zhTW" ? "zh-TW" : "zh-CN";
+        utter.rate = state.ttsSpeed;
+        window.speechSynthesis.speak(utter);
+      });
+
+      /* =========================================================
+         13. Student Submission Modal
+      ========================================================= */
+      document.getElementById("subImage").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        const infoEl = document.getElementById("subCompressInfo");
+        const wrap = document.getElementById("subImagePreviewWrap");
+        const preview = document.getElementById("subImagePreview");
+
+        if (!file) {
+          state.pendingSubImageDataUrl = "";
+          state.pendingSubImageBlob = null;
+          infoEl.textContent = "";
+          wrap.classList.add("hidden");
+          return;
+        }
+        try {
+          const res = await compressImageFile(file);
+          state.pendingSubImageDataUrl = res.dataUrl;
+          state.pendingSubImageBlob = res.blob;
+          infoEl.textContent = `Compressed: ${res.originalKB} KB -> ${res.compressedKB} KB (${res.width}x${res.height} WebP)`;
+          preview.src = res.dataUrl;
+          wrap.classList.remove("hidden");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      document.getElementById("studentSubmitForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("submitStoryActionBtn");
+        const titleZh = document.getElementById("subTitleZh").value.trim();
+        const titleEn = document.getElementById("subTitleEn").value.trim();
+        const authorName = document.getElementById("subAuthor").value.trim();
+        const grade = document.getElementById("subGrade").value.trim();
+        const hskLevel = Number(document.getElementById("subLevel").value);
+        const content = document.getElementById("subContent").value.trim();
+        const creatorNote = document.getElementById("subNote").value.trim();
+        if (!titleZh || !authorName || !content) return;
+
+        const fullAuthor = grade ? `${authorName}, ${grade}` : authorName;
+        const subId = "sub-" + Date.now();
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+
+        try {
+          let coverUrl = state.pendingSubImageDataUrl;
+          if (state.cloudLive && state.supabase) {
+            if (state.pendingSubImageBlob) {
+              coverUrl = await uploadFileToSupabase("artwork", `${subId}.webp`, state.pendingSubImageBlob, "image/webp");
+            }
+            const dbRow = {
+              id: subId,
+              title_zh: titleZh,
+              title_en: titleEn,
+              author: fullAuthor,
+              hsk_level: hskLevel,
+              content,
+              creator_note: creatorNote,
+              cover_image: coverUrl || "",
+              status: "Pending review",
+              feedback: ""
+            };
+            const { error } = await state.supabase.from("submissions").insert(dbRow);
+            if (error) throw error;
+          }
+
+          state.submissions.unshift({
+            id: subId,
+            titleZh,
+            titleEn,
+            author: fullAuthor,
+            hskLevel,
+            content,
+            creatorNote,
+            coverImage: coverUrl || "",
+            status: "Pending review",
+            feedback: "",
+            createdAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+          });
+
+          if (!state.cloudLive) persistLocalData();
+
+          e.target.reset();
+          state.pendingSubImageDataUrl = "";
+          state.pendingSubImageBlob = null;
+          document.getElementById("subCompressInfo").textContent = "";
+          document.getElementById("subImagePreviewWrap").classList.add("hidden");
+
+          showToast(state.cloudLive ? "Submitted to Supabase Cloud!" : "Submitted for teacher review.");
+          switchSubmitTab("status");
+        } catch (err) {
+          showToast("Submission failed: " + (err.message || "Unknown error"));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Submit for review";
+        }
+      });
+
+      function renderStudentStatus() {
+        const panel = document.getElementById("studentStatusPanel");
+        if (state.submissions.length === 0) {
+          panel.innerHTML = `<p class="text-base font-semibold text-muted py-6 text-center">No submissions yet. Switch to New submission to share your story.</p>`;
+          return;
+        }
+
+        const clsMap = {
+          "Pending review": "text-pinyin",
+          Published: "text-teal",
+          "Needs revision": "text-coral"
+        };
+
+        panel.innerHTML = state.submissions
+          .map((s) => {
+            const cls = clsMap[s.status] || "text-pinyin";
+            return `
+              <div class="ui-panel p-4 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-display text-base font-bold">${escapeHtml(s.titleZh)}${s.titleEn ? ` · ${escapeHtml(s.titleEn)}` : ""}</div>
+                  <div class="text-sm font-extrabold ${cls}">${escapeHtml(s.status)}</div>
+                </div>
+                <p class="text-sm font-semibold text-muted">By ${escapeHtml(s.author)} · HSK ${s.hskLevel} · ${escapeHtml(s.createdAt)}</p>
+                <p class="text-base">${escapeHtml(s.content)}</p>
+                ${s.creatorNote ? `<p class="text-sm text-muted">Creator note: ${escapeHtml(s.creatorNote)}</p>` : ""}
+                ${s.feedback ? `<p class="text-sm font-bold ui-soft-box px-3 py-2">Teacher feedback: ${escapeHtml(s.feedback)}</p>` : ""}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function switchSubmitTab(tabName) {
+        document.querySelectorAll(".submit-tab-btn").forEach((b) => {
+          b.classList.toggle("is-active", b.dataset.tab === tabName);
+        });
+        document.getElementById("studentSubmitForm").classList.toggle("hidden", tabName !== "form");
+        document.getElementById("studentStatusPanel").classList.toggle("hidden", tabName !== "status");
+        if (tabName === "status") renderStudentStatus();
+      }
+
+      document.querySelectorAll(".submit-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchSubmitTab(btn.dataset.tab));
+      });
+
+      /* =========================================================
+         14. Teacher Studio (PIN Gate, Review, Import AI JSON, Cloud, Backup)
+      ========================================================= */
+      function updateTeacherGateUI() {
+        const pinView = document.getElementById("teacherPinView");
+        const wbView = document.getElementById("teacherWorkbenchView");
+        const lockBtn = document.getElementById("teacherLockBtn");
+        const topLabel = document.getElementById("teacherBtnLabel");
+
+        if (state.teacherUnlocked) {
+          pinView.classList.add("hidden");
+          wbView.classList.remove("hidden");
+          lockBtn.classList.remove("hidden");
+          topLabel.textContent = "Teacher studio";
+          renderTeacherReviewQueue();
+        } else {
+          pinView.classList.remove("hidden");
+          wbView.classList.add("hidden");
+          lockBtn.classList.add("hidden");
+          topLabel.textContent = "Teacher studio";
+        }
+      }
+
+      document.getElementById("pinForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = document.getElementById("pinInput").value.trim();
+        const errEl = document.getElementById("pinErrorMsg");
+        if (val === TEACHER_PIN) {
+          state.teacherUnlocked = true;
+          errEl.textContent = "";
+          document.getElementById("pinInput").value = "";
+          updateTeacherGateUI();
+          showToast("Teacher studio unlocked.");
+        } else {
+          errEl.textContent = "Incorrect PIN. Default PIN is 1234.";
+        }
+      });
+
+      document.getElementById("teacherLockBtn").addEventListener("click", () => {
+        state.teacherUnlocked = false;
+        updateTeacherGateUI();
+        showToast("Teacher studio locked.");
+      });
+
+      document.querySelectorAll(".teacher-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll(".teacher-tab-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === tab));
+          document.getElementById("teacherReviewTab").classList.toggle("hidden", tab !== "review");
+          document.getElementById("teacherImportTab").classList.toggle("hidden", tab !== "import");
+          document.getElementById("teacherCloudTab").classList.toggle("hidden", tab !== "cloud");
+          document.getElementById("teacherBackupTab").classList.toggle("hidden", tab !== "backup");
+          if (tab === "review") renderTeacherReviewQueue();
+        });
+      });
+
+      function autoTokenizeStudentText(text, level) {
+        const punctRegex = /[，。！？、：「」『』“”‘’；（）,.!?\s]/;
+        const tokens = [];
+        for (const ch of text) {
+          if (ch === "\n") continue;
+          if (punctRegex.test(ch)) {
+            if (ch.trim()) tokens.push({ zhCN: ch, zhTW: ch, pinyin: "", en: "", hsk: 0 });
+          } else {
+            tokens.push({ zhCN: ch, zhTW: ch, pinyin: "", en: "Student story character", hsk: level });
+          }
+        }
+        return tokens;
+      }
+
+      function renderTeacherReviewQueue() {
+        const container = document.getElementById("teacherReviewTab");
+        const pending = state.submissions.filter((s) => s.status === "Pending review");
+
+        if (pending.length === 0) {
+          container.innerHTML = `<div class="ui-soft-box p-6 text-center text-base font-bold text-muted">No pending student submissions right now.</div>`;
+          return;
+        }
+
+        container.innerHTML = pending
+          .map((s) => {
+            const presetsHtml = REVISION_PRESETS.map(
+              (r) => `<button type="button" class="preset-chip" data-reason="${escapeHtml(r)}">${escapeHtml(r)}</button>`
+            ).join("");
+
+            return `
+              <div class="ui-panel p-4 space-y-3.5" data-sub-id="${escapeHtml(s.id)}">
+                <div class="flex flex-col sm:flex-row gap-4">
+                  ${s.coverImage ? `<img src="${escapeHtml(s.coverImage)}" alt="Student artwork" class="w-full sm:w-44 h-32 object-cover rounded-lg border-2 divider-line" />` : ""}
+                  <div class="flex-1">
+                    <div class="font-display text-lg font-extrabold">${escapeHtml(s.titleZh)}${s.titleEn ? ` · ${escapeHtml(s.titleEn)}` : ""}</div>
+                    <div class="text-sm font-semibold text-muted">By ${escapeHtml(s.author)} · HSK ${s.hskLevel} · ${escapeHtml(s.createdAt)}</div>
+                    <p class="text-base mt-2">${escapeHtml(s.content)}</p>
+                    ${s.creatorNote ? `<p class="text-sm text-muted mt-1">Creator note: ${escapeHtml(s.creatorNote)}</p>` : ""}
+                  </div>
+                </div>
+                <div class="pt-3 border-t-2 divider-line space-y-2.5">
+                  <div class="text-sm font-bold text-muted">Quick revision reasons:</div>
+                  <div class="flex flex-wrap gap-2">${presetsHtml}</div>
+                  <input type="text" class="ui-input reject-custom" placeholder="Custom feedback note..." />
+                  <div class="flex flex-wrap justify-end gap-2.5 pt-1">
+                    <button type="button" class="ui-btn ui-btn-surface reject-sub-btn">Request revision</button>
+                    <button type="button" class="ui-btn ui-btn-teal approve-sub-btn">Approve &amp; publish</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        container.querySelectorAll(".preset-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            btn.classList.toggle("is-picked");
+            const card = btn.closest("[data-sub-id]");
+            const picked = Array.from(card.querySelectorAll(".preset-chip.is-picked")).map((c) => c.dataset.reason);
+            card.querySelector(".reject-custom").value = picked.join("; ");
+          });
+        });
+
+        container.querySelectorAll(".approve-sub-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const card = btn.closest("[data-sub-id]");
+            const sub = state.submissions.find((x) => x.id === card.dataset.subId);
+            if (!sub) return;
+            btn.disabled = true;
+
+            const newBook = {
+              id: "student-" + Date.now(),
+              type: "student",
+              hskLevel: sub.hskLevel,
+              author: sub.author,
+              creatorNote: sub.creatorNote || "",
+              audioUrl: "",
+              title: { zhCN: sub.titleZh, zhTW: sub.titleZh, pinyin: "", en: sub.titleEn || "" },
+              coverImage: sub.coverImage || "",
+              coverSvgKey: "studentDefault",
+              tokens: autoTokenizeStudentText(sub.content, sub.hskLevel)
+            };
+
+            try {
+              if (state.cloudLive && state.supabase) {
+                const { error: bookErr } = await state.supabase.from("books").insert(mapAppBookToDb(newBook));
+                if (bookErr) throw bookErr;
+                const { error: subErr } = await state.supabase
+                  .from("submissions")
+                  .update({ status: "Published", feedback: "Approved and published to Student gallery." })
+                  .eq("id", sub.id);
+                if (subErr) throw subErr;
+              }
+              sub.status = "Published";
+              sub.feedback = "Approved and published to Student gallery.";
+              state.books.unshift(newBook);
+              if (!state.cloudLive) persistLocalData();
+              renderLibrary();
+              renderTeacherReviewQueue();
+              showToast(`Published "${sub.titleZh}" to Student gallery.`);
+            } catch (err) {
+              showToast("Publish failed: " + err.message);
+              btn.disabled = false;
+            }
+          });
+        });
+
+        container.querySelectorAll(".reject-sub-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const card = btn.closest("[data-sub-id]");
+            const sub = state.submissions.find((x) => x.id === card.dataset.subId);
+            if (!sub) return;
+            const feedback = card.querySelector(".reject-custom").value.trim();
+            if (!feedback) {
+              showToast("Select a quick reason or enter feedback first.");
+              return;
+            }
+            btn.disabled = true;
+            try {
+              if (state.cloudLive && state.supabase) {
+                const { error } = await state.supabase
+                  .from("submissions")
+                  .update({ status: "Needs revision", feedback })
+                  .eq("id", sub.id);
+                if (error) throw error;
+              }
+              sub.status = "Needs revision";
+              sub.feedback = feedback;
+              if (!state.cloudLive) persistLocalData();
+              renderTeacherReviewQueue();
+              showToast("Returned to student with feedback.");
+            } catch (err) {
+              showToast("Update failed: " + err.message);
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      // Copy Helper (execCommand fallback for iframe/offline reliability)
+      function copyTextToClipboard(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (err) {
+          showToast("Copy failed. Please copy manually.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById("copyPromptBtn").addEventListener("click", () => {
+        copyTextToClipboard(document.getElementById("aiPromptTemplate").textContent, "AI prompt template copied.");
+      });
+
+      document.getElementById("copySqlBtn").addEventListener("click", () => {
+        copyTextToClipboard(SUPABASE_SQL_SETUP, "Supabase SQL setup script copied.");
+      });
+
+      document.getElementById("loadSampleJsonBtn").addEventListener("click", () => {
+        document.getElementById("jsonPasteArea").value = JSON.stringify(SAMPLE_IMPORT_JSON, null, 2);
+        showToast("Sample JSON loaded.");
+      });
+
+      document.getElementById("importCoverInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        const infoEl = document.getElementById("importCompressInfo");
+        if (!file) {
+          state.pendingImportCoverDataUrl = "";
+          state.pendingImportCoverBlob = null;
+          infoEl.textContent = "";
+          return;
+        }
+        try {
+          const res = await compressImageFile(file);
+          state.pendingImportCoverDataUrl = res.dataUrl;
+          state.pendingImportCoverBlob = res.blob;
+          infoEl.textContent = `Cover compressed: ${res.originalKB} KB -> ${res.compressedKB} KB (WebP)`;
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      document.getElementById("importMp3Input").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        const infoEl = document.getElementById("importMp3Info");
+        if (!file) {
+          state.pendingImportMp3File = null;
+          infoEl.textContent = "";
+          return;
+        }
+        state.pendingImportMp3File = file;
+        infoEl.textContent = `MP3 ready: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+      });
+
+      document.getElementById("jsonImportForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const raw = document.getElementById("jsonPasteArea").value.trim();
+        if (!raw) {
+          showToast("Please paste story JSON first.");
+          return;
+        }
+        const btn = document.getElementById("publishJsonBtn");
+        btn.disabled = true;
+        btn.textContent = "Publishing...";
+
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.title || !Array.isArray(parsed.tokens)) {
+            throw new Error("JSON must include 'title' and a 'tokens' array.");
+          }
+
+          const bookId = parsed.id || "import-" + Date.now();
+          let coverUrl = state.pendingImportCoverDataUrl || "";
+          let audioUrl = "";
+
+          if (state.cloudLive && state.supabase) {
+            if (state.pendingImportCoverBlob) {
+              coverUrl = await uploadFileToSupabase("covers", `${bookId}.webp`, state.pendingImportCoverBlob, "image/webp");
+            }
+            if (state.pendingImportMp3File) {
+              audioUrl = await uploadFileToSupabase("audio", `${bookId}-${state.pendingImportMp3File.name}`, state.pendingImportMp3File, state.pendingImportMp3File.type || "audio/mpeg");
+            }
+          } else if (state.pendingImportMp3File) {
+            await saveLocalMp3(bookId, state.pendingImportMp3File);
+          }
+
+          const newBook = {
+            id: bookId,
+            type: "official",
+            hskLevel: Number(parsed.hskLevel) || 2,
+            author: parsed.author || "Teacher Lin",
+            creatorNote: "",
+            audioUrl,
+            title: {
+              zhCN: parsed.title.zhCN || parsed.title.zhTW || "Untitled Story",
+              zhTW: parsed.title.zhTW || parsed.title.zhCN || "Untitled Story",
+              pinyin: parsed.title.pinyin || "",
+              en: parsed.title.en || ""
+            },
+            coverImage: coverUrl,
+            coverSvgKey: "parkKite",
+            tokens: parsed.tokens
+          };
+
+          if (state.cloudLive && state.supabase) {
+            const { error } = await state.supabase.from("books").upsert(mapAppBookToDb(newBook));
+            if (error) throw error;
+          }
+
+          state.books.unshift(newBook);
+          if (!state.cloudLive) persistLocalData();
+          renderLibrary();
+
+          e.target.reset();
+          state.pendingImportCoverDataUrl = "";
+          state.pendingImportCoverBlob = null;
+          state.pendingImportMp3File = null;
+          document.getElementById("importCompressInfo").textContent = "";
+          document.getElementById("importMp3Info").textContent = "";
+          closeModal("teacherModal");
+          showToast(`Published "${newBook.title.en || newBook.title.zhCN}".`);
+        } catch (err) {
+          showToast("Publish failed: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Publish story";
+        }
+      });
+
+      // Cloud Sync Tab Actions
+      document.getElementById("sbConnectBtn").addEventListener("click", async () => {
+        const url = document.getElementById("sbUrlInput").value.trim();
+        const key = document.getElementById("sbKeyInput").value.trim();
+        if (!url || !key) {
+          showToast("Please enter both Supabase URL and Anon Key.");
+          return;
+        }
+        const btn = document.getElementById("sbConnectBtn");
+        btn.disabled = true;
+        btn.textContent = "Connecting...";
+        await connectSupabase(url, key, false);
+        btn.disabled = false;
+        btn.textContent = "Connect & Sync";
+      });
+
+      document.getElementById("sbDisconnectBtn").addEventListener("click", () => {
+        state.supabase = null;
+        state.cloudLive = false;
+        state.sbUrl = "";
+        state.sbKey = "";
+        try {
+          localStorage.removeItem(SB_CRED_KEY);
+        } catch (e) {}
+        loadLocalData();
+        updateCloudStatusUI();
+        renderLibrary();
+        renderTeacherReviewQueue();
+        showToast("Disconnected. Switched to Local Demo mode.");
+      });
+
+      document.getElementById("sbSeedBtn").addEventListener("click", async () => {
+        if (!state.cloudLive || !state.supabase) return;
+        const btn = document.getElementById("sbSeedBtn");
+        btn.disabled = true;
+        btn.textContent = "Pushing...";
+        try {
+          const rows = DEFAULT_BOOKS.map(mapAppBookToDb);
+          const { error } = await state.supabase.from("books").upsert(rows);
+          if (error) throw error;
+          await connectSupabase(state.sbUrl, state.sbKey, true);
+          showToast("4 sample books pushed to Supabase Cloud!");
+        } catch (err) {
+          showToast("Seed failed: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Push sample books to cloud";
+        }
+      });
+
+      // Library Backup Actions
+      document.getElementById("exportAllBtn").addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          books: state.books,
+          submissions: state.submissions
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "story-pop-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported story-pop-backup.json.");
+      });
+
+      document.getElementById("importBackupInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed.books)) throw new Error("Backup file is missing a valid 'books' array.");
+            state.books = parsed.books;
+            state.submissions = Array.isArray(parsed.submissions) ? parsed.submissions : [];
+            if (!state.cloudLive) persistLocalData();
+            renderLibrary();
+            renderTeacherReviewQueue();
+            showToast("Backup imported successfully.");
+          } catch (err) {
+            showToast("Backup import failed: " + err.message);
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+        e.target.value = "";
+      });
+
+      document.getElementById("resetDemoTriggerBtn").addEventListener("click", () => {
+        document.getElementById("resetConfirmBox").classList.remove("hidden");
+      });
+
+      document.getElementById("cancelResetBtn").addEventListener("click", () => {
+        document.getElementById("resetConfirmBox").classList.add("hidden");
+      });
+
+      document.getElementById("confirmResetBtn").addEventListener("click", async () => {
+        state.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+        state.submissions = [];
+        await clearAllLocalMp3s();
+        persistLocalData();
+        renderLibrary();
+        renderTeacherReviewQueue();
+        document.getElementById("resetConfirmBox").classList.add("hidden");
+        showToast("Local demo data reset.");
+      });
+
+      /* =========================================================
+         15. Global Event Listeners & Boot
+      ========================================================= */
+      function syncGlobalToggleButtons() {
+        document.querySelectorAll(".script-toggle-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.script === state.script);
+        });
+        document.querySelectorAll(".pinyin-toggle-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.pinyin === (state.showPinyin ? "show" : "hide"));
+        });
+        document.querySelectorAll(".size-toggle-btn").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.size === state.fontSize);
+        });
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("is-open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("is-open");
+      }
+
+      document.getElementById("brandHomeBtn").addEventListener("click", closeReader);
+      document.getElementById("backToLibraryBtn").addEventListener("click", closeReader);
+
+      document.getElementById("openSubmitBtn").addEventListener("click", () => {
+        switchSubmitTab("form");
+        openModal("submitModal");
+      });
+
+      document.getElementById("openTeacherBtn").addEventListener("click", () => {
+        updateTeacherGateUI();
+        openModal("teacherModal");
+      });
+
+      document.querySelectorAll(".close-modal-btn").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.target));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("is-open");
+        });
+      });
+
+      document.getElementById("shelfSearchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderLibrary();
+      });
+
+      document.querySelectorAll("#levelFilterBar .ui-seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#levelFilterBar .ui-seg-btn").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          state.filter = btn.dataset.filter;
+          renderLibrary();
+        });
+      });
+
+      document.querySelectorAll(".script-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.script = btn.dataset.script;
+          syncGlobalToggleButtons();
+          persistLocalData();
+          renderDailyProverb();
+          renderLibrary();
+          if (state.activeBookId) {
+            closeWordPopover();
+            renderActiveBook();
+          }
+        });
+      });
+
+      document.querySelectorAll(".pinyin-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.showPinyin = btn.dataset.pinyin === "show";
+          syncGlobalToggleButtons();
+          persistLocalData();
+          renderDailyProverb();
+          if (state.activeBookId) renderActiveBook();
+        });
+      });
+
+      document.querySelectorAll(".size-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fontSize = btn.dataset.size;
+          syncGlobalToggleButtons();
+          if (state.activeBookId) renderActiveBook();
+        });
+      });
+
+      document.getElementById("closePopoverBtn").addEventListener("click", closeWordPopover);
+      document.addEventListener("click", (e) => {
+        const pop = document.getElementById("wordPopover");
+        if (pop.classList.contains("is-open") && !pop.contains(e.target)) {
+          closeWordPopover();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeWordPopover();
+          closeModal("submitModal");
+          closeModal("teacherModal");
+        }
+      });
+
+      // Boot
+      loadLocalData();
+      renderDailyProverb();
+      renderLibrary();
+      bootCloudIfConfigured();
+    })();
+  </script>
+</body>
+</html>
