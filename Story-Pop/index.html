@@ -815,21 +815,15 @@
           </div>
         </div>
 
-        <!-- Persistent Audio Bar (Supabase Cloud MP3 / IndexedDB MP3 + Web Speech API) -->
-        <div class="ui-soft-box p-4 space-y-3">
+        <!-- Persistent Audio Bar (Supabase Cloud MP3 / IndexedDB MP3; Upload/Delete Teacher-Only) -->
+        <div id="readerAudioBar" class="ui-soft-box p-4 space-y-3 hidden">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
-              <button id="ttsPlayBtn" type="button" class="ui-btn ui-btn-sky">
-                <span id="ttsPlayLabel">Browser voice preview</span>
-              </button>
-              <button id="ttsStopBtn" type="button" class="ui-btn ui-btn-coral hidden">
-                <span>Stop</span>
-              </button>
-              <div class="ui-segmented" role="group" aria-label="Voice speed">
+              <div id="audioSpeedGroup" class="ui-segmented hidden" role="group" aria-label="Audio playback speed">
                 <button type="button" class="ui-seg-btn speed-toggle-btn" data-speed="0.8">0.8x</button>
                 <button type="button" class="ui-seg-btn speed-toggle-btn is-active" data-speed="1.0">1.0x</button>
               </div>
-              <label class="ui-btn ui-btn-surface cursor-pointer">
+              <label id="uploadMp3Label" class="ui-btn ui-btn-surface cursor-pointer hidden">
                 <span id="uploadMp3BtnLabel">Upload / Replace MP3</span>
                 <input id="readerMp3Input" type="file" accept="audio/*" class="hidden" />
               </label>
@@ -837,7 +831,7 @@
                 <span>Remove MP3</span>
               </button>
             </div>
-            <span id="audioStatusHint" class="text-sm font-bold text-muted">Ready for browser voice preview or MP3 upload.</span>
+            <span id="audioStatusHint" class="text-sm font-bold text-muted">Story audio narration</span>
           </div>
           <audio id="storyAudio" controls class="w-full hidden"></audio>
         </div>
@@ -1813,6 +1807,8 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         proverbIndex: TODAY_PROVERB_INDEX,
         isProverbShuffled: false,
         activeBookId: null,
+        activeBookHasAudio: false,
+        activeAudioSource: "",
         activeObjectUrl: "",
         activePopoverWord: "",
         teacherUnlocked: false,
@@ -2246,10 +2242,11 @@ create policy "Public delete story-media" on storage.objects for delete using (b
       /* =========================================================
          11. Interactive Reader & Persistent Audio Bar
       ========================================================= */
+      const readerAudioBar = document.getElementById("readerAudioBar");
+      const audioSpeedGroup = document.getElementById("audioSpeedGroup");
+      const uploadMp3Label = document.getElementById("uploadMp3Label");
       const audioEl = document.getElementById("storyAudio");
       const statusHint = document.getElementById("audioStatusHint");
-      const ttsPlayLabel = document.getElementById("ttsPlayLabel");
-      const ttsStopBtn = document.getElementById("ttsStopBtn");
       const removeMp3Btn = document.getElementById("removeMp3Btn");
 
       async function openReader(bookId) {
@@ -2272,6 +2269,8 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         revokeActiveObjectUrl();
         closeWordPopover();
         state.activeBookId = null;
+        state.activeBookHasAudio = false;
+        state.activeAudioSource = "";
         document.getElementById("readerView").classList.add("hidden");
         document.getElementById("libraryView").classList.remove("hidden");
       }
@@ -2330,14 +2329,41 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         });
       }
 
+      function updateReaderAudioUI() {
+        const hasAudio = state.activeBookHasAudio;
+        const isTeacher = state.teacherUnlocked;
+
+        readerAudioBar.classList.toggle("hidden", !hasAudio && !isTeacher);
+        audioEl.classList.toggle("hidden", !hasAudio);
+        audioSpeedGroup.classList.toggle("hidden", !hasAudio);
+        uploadMp3Label.classList.toggle("hidden", !isTeacher);
+        removeMp3Btn.classList.toggle("hidden", !(isTeacher && hasAudio));
+
+        if (hasAudio) {
+          if (isTeacher) {
+            statusHint.textContent =
+              state.activeAudioSource === "cloud"
+                ? "Cloud MP3 ready to play."
+                : "Saved local MP3 ready (persisted in browser).";
+          } else {
+            statusHint.textContent = "Story audio narration";
+          }
+        } else if (isTeacher) {
+          statusHint.textContent = "Teacher mode: upload an MP3 narration for this story.";
+        } else {
+          statusHint.textContent = "";
+        }
+      }
+
       async function setupAudioForBook(book) {
         revokeActiveObjectUrl();
 
         if (book.audioUrl) {
           audioEl.src = book.audioUrl;
-          audioEl.classList.remove("hidden");
-          removeMp3Btn.classList.remove("hidden");
-          statusHint.textContent = "Cloud MP3 ready to play.";
+          audioEl.playbackRate = state.ttsSpeed;
+          state.activeBookHasAudio = true;
+          state.activeAudioSource = "cloud";
+          updateReaderAudioUI();
           return;
         }
 
@@ -2345,17 +2371,18 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         if (localBlob) {
           state.activeObjectUrl = URL.createObjectURL(localBlob);
           audioEl.src = state.activeObjectUrl;
-          audioEl.classList.remove("hidden");
-          removeMp3Btn.classList.remove("hidden");
-          statusHint.textContent = "Saved local MP3 ready (persisted in browser).";
+          audioEl.playbackRate = state.ttsSpeed;
+          state.activeBookHasAudio = true;
+          state.activeAudioSource = "local";
+          updateReaderAudioUI();
           return;
         }
 
         audioEl.removeAttribute("src");
         audioEl.load();
-        audioEl.classList.add("hidden");
-        removeMp3Btn.classList.add("hidden");
-        statusHint.textContent = "Ready for browser voice preview or MP3 upload.";
+        state.activeBookHasAudio = false;
+        state.activeAudioSource = "";
+        updateReaderAudioUI();
       }
 
       function stopAudioAndTts() {
@@ -2363,11 +2390,20 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
         }
-        ttsPlayLabel.textContent = "Browser voice preview";
-        ttsStopBtn.classList.add("hidden");
       }
 
+      audioEl.addEventListener("loadedmetadata", () => {
+        audioEl.playbackRate = state.ttsSpeed;
+      });
+      audioEl.addEventListener("play", () => {
+        audioEl.playbackRate = state.ttsSpeed;
+      });
+
       document.getElementById("readerMp3Input").addEventListener("change", async (e) => {
+        if (!state.teacherUnlocked) {
+          e.target.value = "";
+          return;
+        }
         const file = e.target.files[0];
         if (!file || !state.activeBookId) return;
         const book = state.books.find((b) => b.id === state.activeBookId);
@@ -2398,6 +2434,7 @@ create policy "Public delete story-media" on storage.objects for delete using (b
       });
 
       removeMp3Btn.addEventListener("click", async () => {
+        if (!state.teacherUnlocked) return;
         const book = state.books.find((b) => b.id === state.activeBookId);
         if (!book) return;
         stopAudioAndTts();
@@ -2416,44 +2453,14 @@ create policy "Public delete story-media" on storage.objects for delete using (b
         }
       });
 
-      document.getElementById("ttsPlayBtn").addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) {
-          showToast("Browser voice preview is not supported here.");
-          return;
-        }
-        const book = state.books.find((b) => b.id === state.activeBookId);
-        if (!book) return;
-
-        window.speechSynthesis.cancel();
-        audioEl.pause();
-
-        const fullText = book.tokens.map((t) => t[state.script] || t.zhCN || t.zhTW).join("");
-        const utter = new SpeechSynthesisUtterance(fullText);
-        utter.lang = state.script === "zhTW" ? "zh-TW" : "zh-CN";
-        utter.rate = state.ttsSpeed;
-        utter.onend = () => {
-          ttsPlayLabel.textContent = "Browser voice preview";
-          ttsStopBtn.classList.add("hidden");
-        };
-        utter.onerror = () => {
-          ttsPlayLabel.textContent = "Browser voice preview";
-          ttsStopBtn.classList.add("hidden");
-        };
-
-        ttsPlayLabel.textContent = "Playing voice...";
-        ttsStopBtn.classList.remove("hidden");
-        window.speechSynthesis.speak(utter);
-      });
-
-      ttsStopBtn.addEventListener("click", stopAudioAndTts);
-
       document.querySelectorAll(".speed-toggle-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.ttsSpeed = Number(btn.dataset.speed);
+          audioEl.playbackRate = state.ttsSpeed;
           document.querySelectorAll(".speed-toggle-btn").forEach((b) => {
             b.classList.toggle("is-active", Number(b.dataset.speed) === state.ttsSpeed);
           });
-          showToast(`Voice speed set to ${state.ttsSpeed.toFixed(1)}x`);
+          showToast(`Audio speed set to ${state.ttsSpeed.toFixed(1)}x`);
         });
       });
 
@@ -2673,13 +2680,16 @@ create policy "Public delete story-media" on storage.objects for delete using (b
           pinView.classList.add("hidden");
           wbView.classList.remove("hidden");
           lockBtn.classList.remove("hidden");
-          topLabel.textContent = "Teacher studio";
+          topLabel.textContent = "Teacher studio · Unlocked";
           renderTeacherReviewQueue();
         } else {
           pinView.classList.remove("hidden");
           wbView.classList.add("hidden");
           lockBtn.classList.add("hidden");
           topLabel.textContent = "Teacher studio";
+        }
+        if (state.activeBookId) {
+          updateReaderAudioUI();
         }
       }
 
